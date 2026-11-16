@@ -103,6 +103,13 @@ fun HomeShell(editor: Editor, actions: HomeActions, backstageView: BackstageView
     // Agenda (ou cancela) o backup automático diário conforme a preferência.
     val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.LaunchedEffect(Unit) { com.app.cadernodigital.platform.LocalBackups.schedule(context) }
+    // Um favorito tocado: espera a nota abrir e vai para a página dele.
+    androidx.compose.runtime.LaunchedEffect(editor.noteOpen, editor.pageCount) {
+        if (editor.noteOpen && editor.pendingPage != null) {
+            kotlinx.coroutines.delay(250)
+            editor.consumePendingPage()
+        }
+    }
     val root = editor.browseRoot
     val data by produceState<HomeData?>(null, root, editor.noteOpen, refresh) {
         value = root?.let { r -> withContext(Dispatchers.IO) { runCatching { loadHomeData(editor, r) }.getOrNull() } }

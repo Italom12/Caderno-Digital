@@ -315,6 +315,7 @@ class DocumentCodec(
             j.beginObject()
             j.name("page").value(b.page)
             j.name("label").value(b.label)
+            b.color?.let { j.name("color").value(Rgba.toHex(it)) }
             j.endObject()
         }
         j.endArray()
@@ -1048,16 +1049,18 @@ class DocumentCodec(
             }
             var page = 0
             var label = ""
+            var color: Rgba? = null
             p.beginObject()
             while (p.hasNext()) {
                 when (p.nextName()) {
                     "page" -> page = intOr(p, 0)
                     "label" -> label = stringOr(p, "")
+                    "color" -> color = Rgba.fromHex(stringOr(p, ""))
                     else -> p.skipValue()
                 }
             }
             p.endObject()
-            out.add(Bookmark(page, label))
+            out.add(Bookmark(page, label, color))
         }
         p.endArray()
     }

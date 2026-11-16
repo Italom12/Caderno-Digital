@@ -111,6 +111,7 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
     val trashedMsg = stringResource(R.string.home_moved_to_trash)
     val docs = data?.byRecent?.take(MAX_RECENT).orEmpty()
     val now = remember(data) { System.currentTimeMillis() }
+    val favs = remember(data) { com.app.cadernodigital.platform.FavoritePages.all(editor.appCtx) }
 
     LazyVerticalGrid(
         columns = if (list) GridCells.Fixed(1) else GridCells.Adaptive(170.dp),
@@ -124,6 +125,20 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "metricas") {
             MetricCards(data, now)
+        }
+        val reading = data?.continueReading.orEmpty()
+        if (reading.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "continuar") {
+                ContinueReadingRow(editor, reading) { actions.openFile(it.entry.documentUri) }
+            }
+        }
+        if (favs.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "favoritas") {
+                FavoritePagesRow(favs) { f ->
+                    editor.pendingPage = f.uri to f.page
+                    actions.openFile(f.uri)
+                }
+            }
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "titulo") {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {

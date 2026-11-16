@@ -10,7 +10,7 @@ import com.app.cadernodigital.ui.TrashItem
 enum class DocType { CADERNO, PDF, TELA }
 
 /** Um documento do caderno com o que a tela inicial precisa saber dele. */
-class HomeDoc(val entry: BrowseEntry, val type: DocType, val pages: Int, val folder: String?)
+class HomeDoc(val entry: BrowseEntry, val type: DocType, val pages: Int, val folder: String?, val progress: com.app.cadernodigital.platform.ReadingProgress.Entry? = null)
 
 /** O retrato do caderno usado pelas abas Notas, Armazenamento e IA. */
 class HomeData(
@@ -20,6 +20,8 @@ class HomeData(
     val cacheBytes: Long,
 ) {
     val byRecent: List<HomeDoc> get() = docs.sortedByDescending { it.entry.modified }
+    /** As notas lidas por último, com a página onde pararam. */
+    val continueReading: List<HomeDoc> get() = docs.filter { it.progress != null && it.type != DocType.TELA }.sortedByDescending { it.progress!!.at }.take(8)
     fun bytesOf(t: DocType): Long = docs.filter { it.type == t }.sumOf { it.entry.size }
     val trashBytes: Long get() = trash.sumOf { it.entry.size }
     fun editedSince(ms: Long): Int = docs.count { it.entry.modified >= ms }
@@ -38,7 +40,7 @@ fun loadHomeData(editor: Editor, root: String): HomeData {
             else -> DocType.CADERNO
         }
         // Notas soltas na pasta principal não mostram nome de pasta.
-        HomeDoc(e, type, meta?.pages ?: 0, tree.folderNames[e.parentDocId].takeIf { e.parentDocId != rootId })
+        HomeDoc(e, type, meta?.pages ?: 0, tree.folderNames[e.parentDocId].takeIf { e.parentDocId != rootId }, editor.readingProgress(e.documentUri))
     }
     val trash = runCatching { editor.listTrash(root) }.getOrDefault(emptyList())
     return HomeData(docs, (tree.folderNames.size - 1).coerceAtLeast(0), trash, runCatching { editor.thumbnailCacheBytes() }.getOrDefault(0L))

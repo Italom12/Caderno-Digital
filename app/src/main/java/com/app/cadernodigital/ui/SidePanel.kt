@@ -966,11 +966,32 @@ private fun BookmarkMenu(editor: Editor, mark: com.app.cadernodigital.core.model
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            // Cor do favorito: aparece aqui e na tela inicial.
+            androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                (listOf<com.app.cadernodigital.core.model.Rgba?>(null) + BOOKMARK_COLORS).forEach { c ->
+                    val on = mark.color == c
+                    Box(
+                        Modifier.size(26.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .border(if (on) 2.dp else 1.dp, if (on) palette.text.toComposeColor() else palette.border.toComposeColor(), androidx.compose.foundation.shape.CircleShape)
+                            .padding(3.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(c?.toComposeColor() ?: palette.surface.toComposeColor())
+                            .clickable { editor.setBookmarkColor(mark, c); open = false },
+                    )
+                }
+            }
             DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = menuIcon(XnotesIcons.edit), onClick = { open = false; onRename() })
             DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = menuIcon(XnotesIcons.trash), onClick = { open = false; editor.removeBookmark(mark) })
         }
     }
 }
+
+/** Cores de favorito de página. */
+private val BOOKMARK_COLORS = listOf(
+    com.app.cadernodigital.core.model.Rgba(239, 68, 68), com.app.cadernodigital.core.model.Rgba(249, 115, 22),
+    com.app.cadernodigital.core.model.Rgba(234, 179, 8), com.app.cadernodigital.core.model.Rgba(34, 197, 94),
+    com.app.cadernodigital.core.model.Rgba(59, 130, 246), com.app.cadernodigital.core.model.Rgba(168, 85, 247),
+    com.app.cadernodigital.core.model.Rgba(236, 72, 153),
+)
 
 @Composable
 internal fun EmptyHint(text: String) {

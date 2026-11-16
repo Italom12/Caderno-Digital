@@ -3607,6 +3607,41 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.document.dirty = true
         bookmarkVersion++
         dirty = true
+        syncFavoritePages()
+    }
+
+    /** Dá (ou tira, com null) uma cor ao favorito [mark]. */
+    fun setBookmarkColor(mark: Bookmark, color: com.app.cadernodigital.core.model.Rgba?) {
+        val found = state.document.bookmarks.firstOrNull { it === mark } ?: return
+        if (found.color == color) return
+        found.color = color
+        state.document.dirty = true
+        bookmarkVersion++
+        dirty = true
+        syncFavoritePages()
+    }
+
+    /** Atualiza o índice de páginas favoritas da tela inicial com os favoritos desta nota. */
+    fun syncFavoritePages() {
+        val uri = currentUri ?: return
+        val key = viewKey(uri) ?: return
+        val marks = state.document.bookmarks.map { Triple(it.page, it.label, it.color) }
+        runCatching { com.app.cadernodigital.platform.FavoritePages.update(appContext, key, uri, title, marks) }
+    }
+
+    /** O contexto do app, para as telas que guardam coisas no aparelho. */
+    val appCtx: android.content.Context get() = appContext
+
+    /** Página para onde ir assim que a nota pedida terminar de abrir (favorito tocado na tela inicial). */
+    var pendingPage: Pair<String, Int>? = null
+
+    /** Vai para a página pendente se a nota aberta for a pedida. */
+    fun consumePendingPage() {
+        val (uri, page) = pendingPage ?: return
+        val cur = currentUri ?: return
+        if (!isSameDocument(cur, uri)) return
+        pendingPage = null
+        goToPage(page.coerceIn(0, (state.document.pages.size - 1).coerceAtLeast(0)))
     }
 
     fun renameBookmark(mark: Bookmark, label: String) {
@@ -3616,6 +3651,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.document.dirty = true
         bookmarkVersion++
         dirty = true
+        syncFavoritePages()
     }
 
     fun removeBookmark(mark: Bookmark) {
@@ -3625,6 +3661,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.document.dirty = true
         bookmarkVersion++
         dirty = true
+        syncFavoritePages()
     }
 
     // --- file operations (SAF streams provided by the activity) ---
@@ -5354,7 +5391,14 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (!state.didInitialFit || state.viewportW <= 0) return // nothing meaningful established yet
         val key = viewKey(currentUri) ?: return
         viewStates.put(key, state.zoom, state.scrollX, state.scrollY, viewOverrides)
+        syncFavoritePages()
+        // A página onde parou, para o "Continuar lendo" da tela inicial.
+        com.app.cadernodigital.platform.ReadingProgress.put(appContext, key, state.currentPageIndex(), state.document.pages.size)
     }
+
+    /** Onde a nota em [uri] ficou na última leitura (página e total), ou null. */
+    fun readingProgress(uri: String): com.app.cadernodigital.platform.ReadingProgress.Entry? =
+        runCatching { com.app.cadernodigital.platform.ReadingProgress.get(appContext, documentKey(uri)) }.getOrNull()
 
     /** Update the global View-menu defaults (the menu's "Default for all notes" checkbox),
      *  persist them, and re-resolve the open note — a note only follows the change where it
@@ -7009,7 +7053,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
         val firstAt = (index + 1).coerceIn(0, doc.pages.size)
         val cmds = pages.mapIndexed { n, page -> AddPage(doc, page, firstAt + n).also { it.redo() } }
-        for (b in marks) doc.bookmarks.add(Bookmark(firstAt + b.page, b.label))
+        for (b in marks) doc.bookmarks.add(Bookmark(firstAt + b.page, b.label, b.color))
         history.push(CompositeCommand(cmds))
         afterPageEdit()
         goToPage(firstAt)
@@ -7101,7 +7145,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val pages = cargo.unpack(note, if (pdf != null) 0 else null, textMeasurer)
         if (cargo.cover) pages.firstOrNull()?.cover = true
         note.pages.addAll(pages)
-        note.bookmarks.addAll(cargo.bookmarks.map { Bookmark(it.page, it.label) })
+        note.bookmarks.addAll(cargo.bookmarks.map { Bookmark(it.page, it.label, it.color) })
         val name = uniqueDocumentName(root, parentId, rawName, com.app.cadernodigital.core.util.DocumentKind.NOTE)
         val uri = createNoteFile(root, parentId, name) { codec.write(note, it) } ?: return null
         return MadeFile(uri, name)
@@ -7181,7 +7225,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                 }
                 val offset = merged.pages.size
                 merged.pages.addAll(cargo.unpack(merged, base, textMeasurer))
-                for (b in cargo.bookmarks) merged.bookmarks.add(Bookmark(offset + b.page, b.label))
+                for (b in cargo.bookmarks) merged.bookmarks.add(Bookmark(offset + b.page, b.label, b.color))
                 com.app.cadernodigital.core.text.FlowMerge.append(merged.flow, doc.flow, offset + flowStart(doc))
             }
             merged.pdfFile = pdf
