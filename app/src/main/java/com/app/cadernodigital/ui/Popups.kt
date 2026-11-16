@@ -1,5 +1,6 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1146,12 +1147,14 @@ fun ColorSwitcherPopup(host: ToolPopupHost, index: Int, onDismiss: () -> Unit) {
 
 @Composable
 internal fun PopupTitle(text: String) {
+    // Rótulo de seção discreto, em maiúsculas, como os da barra lateral.
     Text(
-        text,
-        color = LocalPalette.current.accent.toComposeColor(),
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        modifier = Modifier.padding(vertical = 4.dp),
+        text.uppercase(),
+        color = LocalPalette.current.textDim.toComposeColor(),
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 11.sp,
+        letterSpacing = 1.2.sp,
+        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
     )
 }
 
@@ -1160,18 +1163,22 @@ internal fun PopupTitle(text: String) {
 private fun PopupBackLink(text: String, onBack: () -> Unit) {
     Text(
         text,
-        color = LocalPalette.current.accent.toComposeColor(),
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        modifier = Modifier.clip(MaterialTheme.shapes.extraSmall).clickable(onClick = onBack).padding(vertical = 4.dp),
+        color = LocalPalette.current.text.toComposeColor(),
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
 
 @Composable
 internal fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.width(220.dp)) {
-        Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
-        Switch(checked = checked, onCheckedChange = onChange)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.width(240.dp).clip(MaterialTheme.shapes.small).clickable { onChange(!checked) }.padding(vertical = 2.dp),
+    ) {
+        Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange, colors = appSwitchColors())
     }
 }
 
@@ -1189,12 +1196,20 @@ internal fun SliderRow(
     // A stepped row lands on its stops, so its label is the value given, not a rounding of it.
     val shown = if (step > 0f) snapTo(value, range, step) else value
     val number = if (step % 1f != 0f) "%.1f".format(shown).trimEnd('0').trimEnd('.', ',') else "%.0f".format(shown)
+    val palette = LocalPalette.current
     Column {
-        Text(
-            "$label  $number$suffix",
-            color = (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor(),
-            fontSize = 12.sp,
-        )
+        // Nome à esquerda e o valor numa pílula ao lado.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = (if (enabled) palette.text else palette.textDim).toComposeColor(), fontSize = 14.sp, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "$number$suffix",
+                color = palette.text.toComposeColor(),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(CircleShape).background(palette.surface.toComposeColor()).padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
         Slider(
             value = shown,
             onValueChange = { if (step > 0f) onChange(snapTo(it, range, step)) else onChange(it) },
@@ -1233,16 +1248,16 @@ internal fun KindChip(icon: ImageVector, label: String, selected: Boolean, onCli
     Tooltip(label) {
         Box(
             Modifier
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
-                .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
+                .clip(MaterialTheme.shapes.small)
+                .background(if (selected) palette.text.toComposeColor() else palette.surface.toComposeColor())
+                .border(1.dp, if (selected) Color.Transparent else palette.border.toComposeColor(), MaterialTheme.shapes.small)
                 .clickable(onClick = onClick)
-                .padding(8.dp),
+                .padding(10.dp),
         ) {
             Icon(
                 icon,
                 contentDescription = label,
-                tint = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor(),
+                tint = if (selected) palette.bg.toComposeColor() else palette.text.toComposeColor(),
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -1275,6 +1290,8 @@ internal fun DropdownMenu(
         properties = properties,
         containerColor = palette.menuBg.toComposeColor(),
         border = BorderStroke(1.dp, palette.border.toComposeColor()),
+        shape = RoundedCornerShape(20.dp),
+        shadowElevation = 14.dp,
     ) {
         // A menu or tip opened from inside this one hangs off its own row, not beside the rail.
         CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW) { content() }
@@ -1295,7 +1312,7 @@ internal fun AlertDialog(
     dismissButton: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = RoundedCornerShape(28.dp),
     containerColor: Color = LocalPalette.current.menuBg.toComposeColor(),
 ) {
     if (Eyedropper.target != null) return
@@ -1326,7 +1343,9 @@ internal fun ChoiceMenuItem(
         text = { text(fg) },
         onClick = onClick,
         trailingIcon = trailingIcon?.let { icon -> { icon(fg) } },
-        modifier = if (selected) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier,
+        // A escolha atual ganha um destaque arredondado por dentro do menu.
+        modifier = Modifier.padding(horizontal = 6.dp).clip(MaterialTheme.shapes.small)
+            .then(if (selected) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier),
     )
 }
 
@@ -1335,17 +1354,17 @@ internal fun ModeChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Box(
         Modifier
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
-            .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
+            .clip(CircleShape)
+            .background(if (selected) palette.text.toComposeColor() else palette.surface.toComposeColor())
+            .border(1.dp, if (selected) Color.Transparent else palette.border.toComposeColor(), CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
             label,
-            color = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor(),
+            color = if (selected) palette.bg.toComposeColor() else palette.text.toComposeColor(),
             fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
         )
     }
 }
@@ -1375,4 +1394,18 @@ fun FontMenuItems(
             Text(fontLabel(choice.face), color = fg, style = TextStyle(fontFamily = choice.face.toComposeFamily(), fontSize = 14.sp))
         }
     }
+}
+
+/** Interruptor no visual do app: trilho na cor do texto quando ligado, botão na cor do fundo. */
+@Composable
+internal fun appSwitchColors(): androidx.compose.material3.SwitchColors {
+    val palette = LocalPalette.current
+    return androidx.compose.material3.SwitchDefaults.colors(
+        checkedThumbColor = palette.bg.toComposeColor(),
+        checkedTrackColor = palette.text.toComposeColor(),
+        checkedBorderColor = palette.text.toComposeColor(),
+        uncheckedThumbColor = palette.textDim.toComposeColor(),
+        uncheckedTrackColor = palette.surface.toComposeColor(),
+        uncheckedBorderColor = palette.border.toComposeColor(),
+    )
 }

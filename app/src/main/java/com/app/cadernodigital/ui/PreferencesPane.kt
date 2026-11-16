@@ -1,5 +1,24 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.NoteAdd
+import androidx.compose.material.icons.rounded.Handyman
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.ExpandMore
+import com.app.cadernodigital.ui.home.NAV_SPACE
+import androidx.compose.material3.Switch
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.ColumnScope
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -222,7 +241,7 @@ fun PreferencesPane(
                 .onGloballyPositioned { viewport = it.boundsInRoot() },
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            SectionTitle(stringResource(R.string.pref_general))
+            SettingsCard(stringResource(R.string.pref_general), Icons.Rounded.Tune) {
             FieldLabel(stringResource(R.string.pref_ui_theme))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(stringResource(R.string.theme_system), prefs.uiAppearance == "system") { update(prefs.copy(uiAppearance = "system")) }
@@ -245,7 +264,6 @@ fun PreferencesPane(
                     modifier = Modifier.width(280.dp),
                 )
             }
-            Text(stringResource(R.string.colours_neutral_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
             FieldLabel(stringResource(R.string.pref_corners))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((style, label) in listOf(CornerStyle.SHARP to R.string.corners_sharp, CornerStyle.ROUNDED to R.string.corners_rounded, CornerStyle.SOFT to R.string.corners_soft)) {
@@ -254,8 +272,8 @@ fun PreferencesPane(
             }
             CheckRow(stringResource(R.string.pref_start_fullscreen), editor.fullscreen) { editor.setFullscreenPref(it) }
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_input))
+            }
+            SettingsCard(stringResource(R.string.pref_input), Icons.Rounded.Draw) {
             CheckRow(stringResource(R.string.pref_finger_draws), prefs.fingerDraws) { update(prefs.copy(fingerDraws = it)) }
             FieldLabel(stringResource(R.string.pref_zoom_lock_pan))
             FlowRow(
@@ -303,8 +321,8 @@ fun PreferencesPane(
             }
             CheckRow(stringResource(R.string.pref_volume_keys_turn_pages), prefs.volumeKeysTurnPages) { update(prefs.copy(volumeKeysTurnPages = it)) }
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_new_notes))
+            }
+            SettingsCard(stringResource(R.string.pref_new_notes), Icons.Rounded.NoteAdd) {
             FieldLabel(stringResource(R.string.pref_filename_template))
             Text(
                 stringResource(R.string.pref_filename_template_help),
@@ -330,8 +348,8 @@ fun PreferencesPane(
                 fontSize = 12.sp,
             )
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_page))
+            }
+            SettingsCard(stringResource(R.string.pref_page), Icons.Rounded.Description) {
             FieldLabel(stringResource(R.string.pref_default_page_size))
             SizeDropdown(prefs.defaultPageSize) { it?.let { size -> update(prefs.copy(defaultPageSize = size)) } }
             if (prefs.defaultPageSize == PageSize.CUSTOM) {
@@ -374,8 +392,8 @@ fun PreferencesPane(
                 update(prefs.copy(pageColor = if (it) null else editor.swatches(SwatchRole.PAPER).first()))
             }
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_home_explorer))
+            }
+            SettingsCard(stringResource(R.string.pref_home_explorer), Icons.Rounded.Folder) {
             Text(
                 stringResource(R.string.pref_home_explorer_help),
                 color = palette.textDim.toComposeColor(),
@@ -458,14 +476,14 @@ fun PreferencesPane(
             CheckRow(stringResource(R.string.pref_show_folder_counts), prefs.showFolderCounts) { updateHome(prefs.copy(showFolderCounts = it)) }
             CheckRow(stringResource(R.string.pref_show_extensions), prefs.showExtensions) { updateHome(prefs.copy(showExtensions = it)) }
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_pdf_export))
+            }
+            SettingsCard(stringResource(R.string.pref_pdf_export), Icons.Rounded.PictureAsPdf) {
             CheckRow(stringResource(R.string.pref_pdf_heading_bookmarks), prefs.pdfHeadingBookmarks) {
                 updateHome(prefs.copy(pdfHeadingBookmarks = it))
             }
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_performance))
+            }
+            SettingsCard(stringResource(R.string.pref_performance), Icons.Rounded.Speed) {
             FieldLabel(stringResource(R.string.pref_max_cache_px, prefs.maxCacheResolution))
             Slider(
                 value = prefs.maxCacheResolution.toFloat(),
@@ -488,9 +506,9 @@ fun PreferencesPane(
                 fontSize = 12.sp,
             )
 
+            }
             if (editor.treeSitterAvailable) {
-                HorizontalDivider(color = palette.border.toComposeColor())
-                SectionTitle(stringResource(R.string.pref_code_highlighting))
+                SettingsCard(stringResource(R.string.pref_code_highlighting), Icons.Rounded.Code) {
 
                 val langOptions = editor.scmLanguages().map { it to it }
                 FieldLabel(stringResource(R.string.pref_default_code_language))
@@ -520,10 +538,9 @@ fun PreferencesPane(
                     }
                 }
                 TextButton(onClick = { onImportCodeTheme() }) { Text(stringResource(R.string.import_theme), fontSize = 13.sp) }
+                }
             }
-
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_fonts))
+            SettingsCard(stringResource(R.string.pref_fonts), Icons.Rounded.TextFields) {
             Text(
                 stringResource(R.string.pref_fonts_help),
                 color = palette.textDim.toComposeColor(),
@@ -545,8 +562,8 @@ fun PreferencesPane(
                 }
             }
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_toolbar))
+            }
+            SettingsCard(stringResource(R.string.pref_toolbar), Icons.Rounded.Handyman) {
             // The look, like the swatch count below, is one setting for both bars.
             val look = prefs.toolbarLook
             FieldLabel(stringResource(R.string.pref_toolbar_style))
@@ -664,14 +681,15 @@ fun PreferencesPane(
                 },
             )
 
-            HorizontalDivider(color = palette.border.toComposeColor())
-            SectionTitle(stringResource(R.string.pref_backup))
+            }
+            SettingsCard(stringResource(R.string.pref_backup), Icons.Rounded.Backup) {
             Text(stringResource(R.string.pref_backup_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { onBackup(true) }) { Text(stringResource(R.string.export_settings), fontSize = 13.sp) }
                 TextButton(onClick = { onBackup(false) }) { Text(stringResource(R.string.import_settings), fontSize = 13.sp) }
             }
-            Spacer(Modifier.size(8.dp))
+            }
+            Spacer(Modifier.size(NAV_SPACE))
         }
     }
         // The dragged chip/section's floating copy: a pane-root sibling so the scroll never clips it.
@@ -711,14 +729,43 @@ fun PreferencesPane(
     }
 }
 
+/**
+ * Uma seção das configurações como cartão: ícone e título no topo, opções dentro, cantos de 24dp
+ * e sombra suave no tema claro — o mesmo visual dos cartões da tela inicial.
+ */
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = LocalPalette.current.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+private fun SettingsCard(title: String, icon: ImageVector, content: @Composable ColumnScope.() -> Unit) {
+    val palette = LocalPalette.current
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        Modifier.fillMaxWidth().widthIn(max = 820.dp)
+            .shadow(if (palette.isDark) 0.dp else 10.dp, shape, ambientColor = Color(0x1A000000), spotColor = Color(0x1A000000))
+            .clip(shape)
+            .background(if (palette.isDark) Color(0xFF141416) else Color.White)
+            .border(1.dp, palette.border.toComposeColor(), shape)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(palette.surface.toComposeColor()), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = palette.text.toComposeColor(), modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(title, color = palette.text.toComposeColor(), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        }
+        content()
+    }
 }
 
 @Composable
+private fun SectionTitle(text: String) {
+    Text(text, color = LocalPalette.current.text.toComposeColor(), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+}
+
+/** O nome de uma opção, acima do controle dela. */
+@Composable
 private fun FieldLabel(text: String) {
-    Text(text, color = LocalPalette.current.accent.toComposeColor(), fontSize = 13.sp)
+    Text(text, color = LocalPalette.current.text.toComposeColor(), fontWeight = FontWeight.Medium, fontSize = 14.sp)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -770,16 +817,16 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Box(
         Modifier
-            .clip(MaterialTheme.shapes.small)
-            .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
-            .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.small)
+            .clip(CircleShape)
+            .background(if (selected) palette.text.toComposeColor() else palette.surface.toComposeColor())
+            .border(1.dp, if (selected) Color.Transparent else palette.border.toComposeColor(), CircleShape)
             .semantics { this.selected = selected }
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {
         Text(
             label,
-            color = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor(),
+            color = if (selected) palette.bg.toComposeColor() else palette.text.toComposeColor(),
             fontSize = 14.sp,
             maxLines = 1,
             softWrap = false,
@@ -915,10 +962,13 @@ internal fun PageColorGridPopup(initial: Rgba?, onDismiss: () -> Unit, onPick: (
 
 @Composable
 private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!checked) }) {
-        Checkbox(checked = checked, onCheckedChange = onChange)
-        Spacer(Modifier.width(2.dp))
-        Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 14.sp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable { onChange(!checked) }.padding(vertical = 2.dp),
+    ) {
+        Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onChange, colors = appSwitchColors())
     }
 }
 
@@ -950,14 +1000,17 @@ private fun OptionDropdown(options: List<Pair<String, String>>, selectedId: Stri
     val palette = LocalPalette.current
     val label = options.firstOrNull { it.first == selectedId }?.second ?: options.first().second
     Box {
-        Box(
+        Row(
             Modifier
-                .clip(MaterialTheme.shapes.small)
-                .border(1.dp, palette.border.toComposeColor(), MaterialTheme.shapes.small)
+                .clip(CircleShape)
+                .background(palette.surface.toComposeColor())
+                .border(1.dp, palette.border.toComposeColor(), CircleShape)
                 .clickable { expanded = true }
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(start = 16.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, color = palette.text.toComposeColor(), fontSize = 14.sp)
+            Icon(Icons.Rounded.ExpandMore, null, tint = palette.textDim.toComposeColor(), modifier = Modifier.padding(start = 4.dp).size(18.dp))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { (id, lbl) ->

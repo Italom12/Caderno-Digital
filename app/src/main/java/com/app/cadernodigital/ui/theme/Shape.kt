@@ -9,10 +9,11 @@ import com.app.cadernodigital.settings.CornerStyle
 fun uiShapes(style: CornerStyle): Shapes {
     val k = style.scale
     return Shapes(
-        extraSmall = RoundedCornerShape((4 * k).dp),
-        small = RoundedCornerShape((8 * k).dp),
-        medium = RoundedCornerShape((12 * k).dp),
-        large = RoundedCornerShape((16 * k).dp),
-        extraLarge = RoundedCornerShape((28 * k).dp),
+        // Visual do Caderno Digital: cantos generosos, como nos cartões da tela inicial.
+        extraSmall = RoundedCornerShape((10 * k).dp),
+        small = RoundedCornerShape((14 * k).dp),
+        medium = RoundedCornerShape((18 * k).dp),
+        large = RoundedCornerShape((24 * k).dp),
+        extraLarge = RoundedCornerShape((32 * k).dp),
     )
 }
