@@ -1052,6 +1052,7 @@ private fun EditorScreen(
                     showBackstage = { backstageView = it },
                     exitApp = { (context as? android.app.Activity)?.finish() },
                 ),
+                backstageView = backstageView,
             ) { createRequest ->
             com.app.cadernodigital.ui.Backstage(
                 editor = editor,

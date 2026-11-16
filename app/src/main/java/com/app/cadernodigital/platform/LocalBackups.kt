@@ -31,6 +31,13 @@ object LocalBackups {
     private const val KEY_LAST = "ultimo_local"
     private const val KEY_AUTO = "automatico_diario"
     private const val WORK = "backup-diario"
+    private const val KEY_WEEKLY = "semanal"
+    private const val KEY_DAY = "dia_da_semana"
+    private const val KEY_HOUR = "hora"
+    private const val KEY_MINUTE = "minuto"
+
+    /** Quando o backup automático roda: todo dia ou uma vez por semana ([day] 1 = segunda … 7 = domingo), às [hour]:[minute]. */
+    data class Plan(val weekly: Boolean = false, val day: Int = 7, val hour: Int = 2, val minute: Int = 0)
 
     /** Um backup só por vez (o manual e o automático nunca se sobrepõem, nem com uma restauração). */
     val lock = Mutex()
@@ -44,7 +51,28 @@ object LocalBackups {
 
     fun setAuto(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean(KEY_AUTO, on).apply()
-        schedule(ctx)
+        schedule(ctx, replace = true)
+    }
+
+    fun plan(ctx: Context): Plan = prefs(ctx).let {
+        Plan(it.getBoolean(KEY_WEEKLY, false), it.getInt(KEY_DAY, 7), it.getInt(KEY_HOUR, 2), it.getInt(KEY_MINUTE, 0))
+    }
+
+    fun setPlan(ctx: Context, p: Plan) {
+        prefs(ctx).edit().putBoolean(KEY_WEEKLY, p.weekly).putInt(KEY_DAY, p.day.coerceIn(1, 7))
+            .putInt(KEY_HOUR, p.hour.coerceIn(0, 23)).putInt(KEY_MINUTE, p.minute.coerceIn(0, 59)).apply()
+        schedule(ctx, replace = true)
+    }
+
+    /** Milissegundos de [now] até a próxima vez do [plan] (sempre no futuro). */
+    fun delayUntilNext(plan: Plan, now: java.time.ZonedDateTime): Long {
+        var next = now.withHour(plan.hour).withMinute(plan.minute).withSecond(0).withNano(0)
+        if (plan.weekly) {
+            val want = java.time.DayOfWeek.of(plan.day)
+            next = next.with(java.time.temporal.TemporalAdjusters.nextOrSame(want))
+            if (!next.isAfter(now)) next = next.plusWeeks(1)
+        } else if (!next.isAfter(now)) next = next.plusDays(1)
+        return java.time.Duration.between(now, next).toMillis()
     }
 
     /** O caminho mostrado para o usuário. */
@@ -112,17 +140,26 @@ object LocalBackups {
         }
     }
 
-    /** Liga ou desliga o backup automático diário conforme a preferência. */
-    fun schedule(ctx: Context) {
+    /**
+     * Liga ou desliga o backup automático conforme as preferências: todo dia ou toda semana, a
+     * partir do próximo horário escolhido. [replace] reagenda (depois de mudar o plano); sem ele,
+     * um agendamento que já existe é mantido.
+     */
+    fun schedule(ctx: Context, replace: Boolean = false) {
         val wm = WorkManager.getInstance(ctx)
         if (!autoEnabled(ctx)) {
             wm.cancelUniqueWork(WORK)
             return
         }
-        val req = PeriodicWorkRequestBuilder<DailyBackupWorker>(1, TimeUnit.DAYS)
+        // O agendamento antigo (sem horário) é refeito uma vez com o plano.
+        val refresh = replace || !prefs(ctx).getBoolean("plano_v1", false)
+        prefs(ctx).edit().putBoolean("plano_v1", true).apply()
+        val p = plan(ctx)
+        val req = PeriodicWorkRequestBuilder<DailyBackupWorker>(if (p.weekly) 7L else 1L, TimeUnit.DAYS)
+            .setInitialDelay(delayUntilNext(p, java.time.ZonedDateTime.now()), TimeUnit.MILLISECONDS)
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .build()
-        wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, req)
+        wm.enqueueUniquePeriodicWork(WORK, if (refresh) ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE else ExistingPeriodicWorkPolicy.KEEP, req)
     }
 }
 

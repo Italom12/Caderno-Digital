@@ -91,7 +91,7 @@ val NAV_SPACE = 92.dp
  * A aba Pastas é o explorador de arquivos ([folders]).
  */
 @Composable
-fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (createRequest: Int) -> Unit) {
+fun HomeShell(editor: Editor, actions: HomeActions, backstageView: BackstageView, folders: @Composable (createRequest: Int) -> Unit) {
     val palette = LocalPalette.current
     var tab by rememberSaveable { mutableIntStateOf(HomeTab.NOTAS.ordinal) }
     var createRequest by remember { mutableIntStateOf(0) }
@@ -116,9 +116,21 @@ fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (create
         go(t)
         instant = true
     }
+    // De onde veio quem abriu Configurações, Lixeira ou Sobre: ao voltar dessas telas, volta para lá.
+    var returnTo by rememberSaveable { mutableStateOf<Int?>(null) }
     val toBackstage: (BackstageView) -> Unit = { v ->
+        val from = tab
+        jump(HomeTab.PASTAS) // volta o explorador ao início; por isso vem antes de abrir a tela pedida
         actions.showBackstage(v)
-        tab = HomeTab.PASTAS.ordinal
+        returnTo = from
+    }
+    androidx.compose.runtime.LaunchedEffect(backstageView) {
+        val back = returnTo
+        if (backstageView == BackstageView.HOME && back != null) {
+            returnTo = null
+            instant = true
+            tab = back
+        }
     }
     // Fora de Pastas (que trata o próprio voltar), voltar leva às Notas e de lá sai do app.
     BackHandler(enabled = tab != HomeTab.PASTAS.ordinal) {

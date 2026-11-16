@@ -1,5 +1,7 @@
 package com.app.cadernodigital.ui.home
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -81,6 +83,9 @@ fun BackupScreen(editor: Editor, onImport: () -> Unit, onSaveCopy: () -> Unit, o
     var busy by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var confirm by remember { mutableStateOf<LocalBackups.Entry?>(null) }
     var auto by remember { mutableStateOf(LocalBackups.autoEnabled(ctx)) }
+    var plan by remember { mutableStateOf(LocalBackups.plan(ctx)) }
+    var pickingTime by remember { mutableStateOf(false) }
+    val setPlan: (LocalBackups.Plan) -> Unit = { plan = it; LocalBackups.setPlan(ctx, it) }
     val backups by produceState(emptyList<LocalBackups.Entry>(), reload) {
         value = withContext(Dispatchers.IO) { runCatching { LocalBackups.list(ctx) }.getOrDefault(emptyList()) }
     }
@@ -170,11 +175,16 @@ fun BackupScreen(editor: Editor, onImport: () -> Unit, onSaveCopy: () -> Unit, o
                             Text(stringResource(R.string.backup_auto), color = Color.White, fontSize = 14.sp)
                             Text(stringResource(R.string.backup_auto_sub), color = Color(0x73FFFFFF), fontSize = 12.sp)
                         }
+                        Spacer(Modifier.width(12.dp))
                         // Cores claras: o interruptor fica sobre o painel escuro.
                         Switch(auto, { auto = it; LocalBackups.setAuto(ctx, it) }, colors = androidx.compose.material3.SwitchDefaults.colors(
                             checkedTrackColor = Color.White, checkedThumbColor = Color.Black, checkedBorderColor = Color.White,
                             uncheckedTrackColor = Color(0x14FFFFFF), uncheckedThumbColor = Color(0x99FFFFFF), uncheckedBorderColor = Color(0x33FFFFFF),
                         ))
+                    }
+                    if (auto) {
+                        Spacer(Modifier.height(10.dp))
+                        ScheduleControls(plan, setPlan, onPickTime = { pickingTime = true })
                     }
                 }
 
@@ -227,7 +237,75 @@ fun BackupScreen(editor: Editor, onImport: () -> Unit, onSaveCopy: () -> Unit, o
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+    if (pickingTime) {
+        TimePickDialog(plan.hour, plan.minute, onDismiss = { pickingTime = false }) { h, m ->
+            pickingTime = false
+            setPlan(plan.copy(hour = h, minute = m))
+        }
+    }
     LaunchedEffect(Unit) { reload++ }
+}
+
+/** Pílula de escolha sobre o painel escuro: a escolhida fica branca. */
+@Composable
+private fun DarkChoice(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.clip(CircleShape)
+            .background(if (selected) Color.White else Color(0x14FFFFFF))
+            .border(1.dp, if (selected) Color.Transparent else Color(0x26FFFFFF), CircleShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = if (selected) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+}
+
+/** Todo dia ou uma vez por semana (com o dia), e o horário. */
+@Composable
+private fun ScheduleControls(plan: LocalBackups.Plan, onChange: (LocalBackups.Plan) -> Unit, onPickTime: () -> Unit) {
+    val days = androidx.compose.ui.res.stringArrayResource(R.array.backup_days_short)
+    val dayNames = androidx.compose.ui.res.stringArrayResource(R.array.backup_days_long)
+    val everyDay = androidx.compose.ui.res.stringArrayResource(R.array.backup_days_every)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.backup_how_often), color = Color(0x8CFFFFFF), fontSize = 12.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DarkChoice(stringResource(R.string.backup_daily), !plan.weekly) { onChange(plan.copy(weekly = false)) }
+            DarkChoice(stringResource(R.string.backup_weekly), plan.weekly) { onChange(plan.copy(weekly = true)) }
+        }
+        if (plan.weekly) {
+            // Segunda a domingo, como no calendário brasileiro de trabalho (1 = segunda … 7 = domingo).
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (d in 1..7) {
+                    DarkChoice(days[d - 1], plan.day == d, Modifier.weight(1f).described(dayNames[d - 1])) { onChange(plan.copy(day = d)) }
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.backup_at_time), color = Color(0x8CFFFFFF), fontSize = 12.sp, modifier = Modifier.weight(1f))
+            DarkChoice(String.format(java.util.Locale.ROOT, "%02d:%02d", plan.hour, plan.minute), true, onClick = onPickTime)
+        }
+        Text(
+            if (plan.weekly) stringResource(R.string.backup_plan_weekly, everyDay[plan.day - 1], plan.hour, plan.minute)
+            else stringResource(R.string.backup_plan_daily, plan.hour, plan.minute),
+            color = Color(0x73FFFFFF), fontSize = 12.sp,
+        )
+    }
+}
+
+private fun Modifier.described(label: String): Modifier =
+    this.then(Modifier.semantics { contentDescription = label })
+
+/** Escolher o horário num relógio de 24 horas. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun TimePickDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onPick: (Int, Int) -> Unit) {
+    val state = androidx.compose.material3.rememberTimePickerState(hour, minute, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.backup_pick_time)) },
+        text = { androidx.compose.material3.TimePicker(state) },
+        confirmButton = { TextButton(onClick = { onPick(state.hour, state.minute) }) { Text(stringResource(R.string.backup_time_set)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

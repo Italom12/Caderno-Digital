@@ -112,8 +112,8 @@
     <string name="backup_working">Fazendo backup…</string>
     <string name="backup_import">Importar backup</string>
     <string name="backup_save_copy">Salvar cópia em…</string>
-    <string name="backup_auto">Backup automático todo dia</string>
-    <string name="backup_auto_sub">Roda sozinho uma vez por dia, com a bateria boa</string>
+    <string name="backup_auto">Backup automático</string>
+    <string name="backup_auto_sub">Roda sozinho no dia e horário escolhidos, com a bateria boa</string>
     <string name="backup_list">Backups neste aparelho</string>
     <string name="backup_list_empty">Ainda não há backups. Toque em Fazer backup agora.</string>
     <string name="backup_restore">Restaurar</string>
@@ -125,4 +125,40 @@
     <string name="backup_drive">Google Drive</string>
     <string name="backup_drive_sub">Em breve. Para ligar, o projeto precisa de um ID de cliente OAuth do app novo no Google Cloud.</string>
     <string name="backup_not_backup">Este arquivo não é um backup do Caderno Digital.</string>
+    <string name="backup_how_often">Com que frequência</string>
+    <string name="backup_daily">Todo dia</string>
+    <string name="backup_weekly">Uma vez por semana</string>
+    <string name="backup_at_time">Horário</string>
+    <string name="backup_pick_time">Horário do backup</string>
+    <string name="backup_time_set">Definir</string>
+    <string name="backup_plan_daily">Todos os dias às %1$02d:%2$02d</string>
+    <string name="backup_plan_weekly">%1$s às %2$02d:%3$02d</string>
+    <string-array name="backup_days_short">
+        <item>S</item>
+        <item>T</item>
+        <item>Q</item>
+        <item>Q</item>
+        <item>S</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+    <!-- "Toda" ou "Todo" conforme o dia, para o resumo da agenda. -->
+    <string-array name="backup_days_every">
+        <item>Toda segunda-feira</item>
+        <item>Toda terça-feira</item>
+        <item>Toda quarta-feira</item>
+        <item>Toda quinta-feira</item>
+        <item>Toda sexta-feira</item>
+        <item>Todo sábado</item>
+        <item>Todo domingo</item>
+    </string-array>
+    <string-array name="backup_days_long">
+        <item>segunda-feira</item>
+        <item>terça-feira</item>
+        <item>quarta-feira</item>
+        <item>quinta-feira</item>
+        <item>sexta-feira</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
 </resources>
