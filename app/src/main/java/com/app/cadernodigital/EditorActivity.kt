@@ -204,6 +204,11 @@ class EditorActivity : ComponentActivity() {
                             SideEffect { launched = true }
                         }
                         com.app.cadernodigital.ui.EyedropperOverlay()
+                        // O menu circular da caneta, por cima da nota aberta (coordenadas da janela inteira).
+                        val radialAt = ed.radialMenuAt
+                        if (radialAt != null && ed.noteOpen) {
+                            com.app.cadernodigital.ui.RadialPenMenu(ed, radialAt) { ed.radialMenuAt = null }
+                        }
                         // Lê prefsVersion para redesenhar quando o modo leitura muda.
                         ed.prefsVersion
                         com.app.cadernodigital.ui.ReadingFilterOverlay(ed.preferences.readingFilter, ed.preferences.readingIntensity)
@@ -230,7 +235,14 @@ class EditorActivity : ComponentActivity() {
     // stroke made with the S-Pen button held with proprietary action codes instead of DOWN/MOVE/UP,
     // so the view tree never opens a touch target and the whole stroke is dropped. Rewrite them
     // here, the last point they are intact, and dispatch normally. A no-op on every other device.
+    // A caneta pairando sobre a tela também conta: o menu circular abre onde a ponta está.
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        com.app.cadernodigital.ui.PenTip.update(ev)
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        com.app.cadernodigital.ui.PenTip.update(ev)
         StylusButtonLatch.clicks.onTouch(ev) // a side-button press with the pen tip down is a hold, never a click
         val standard = standardPenAction(ev.actionMasked)
         if (standard < 0 || ev.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) {

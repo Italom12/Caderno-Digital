@@ -6340,6 +6340,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Run the action a two/three-finger tap or stylus double-tap is mapped to; "none" does nothing. */
     private fun dispatchTapGesture(action: String) = when {
+        // O menu circular abre onde a ponta da caneta está (ou no meio da tela, se não houver posição).
+        action == com.app.cadernodigital.settings.Preferences.RADIAL_MENU && !canvasOpen -> openRadialMenu()
         // The pen's taps arrive here whichever surface is up; a canvas on top must not edit the note under it.
         canvasOpen -> infinite.dispatchTapGesture(action)
         action == "undo" -> undo()
@@ -6349,6 +6351,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         action == "toggle_lasso" -> toggleTool(Tool.LASSO)
         action == "toggle_previous" -> toggleToPreviousTool()
         else -> Unit
+    }
+
+    /** Onde o menu circular está aberto (pixels da janela), ou null fechado; [Offset.Unspecified] = meio da tela. */
+    var radialMenuAt by mutableStateOf<androidx.compose.ui.geometry.Offset?>(null)
+
+    fun openRadialMenu() {
+        radialMenuAt = PenTip.position ?: androidx.compose.ui.geometry.Offset.Unspecified
     }
 
     /** Arm [target], or if it is already armed, return to the previous tool (no-op if none yet). */

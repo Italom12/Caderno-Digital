@@ -50,13 +50,13 @@ data class Preferences(
     val threeFingerTap: String = "none",
     /** Action mapped to a stylus barrel double-tap (pens with no side button, e.g. Huawei M-Pencil
      *  whose double-tap arrives as keycode 718); "none" (default) disables it. */
-    val stylusDoubleTap: String = "none",
+    val stylusDoubleTap: String = RADIAL_MENU,
     /** Action mapped to a momentary stylus side-button click (pens that report the button as a vendor
      *  key press rather than a held state, e.g. HONOR Magic-Pencil whose click arrives as keycode
      *  333); "none" (default) disables it. */
-    val stylusButtonTap: String = "none",
+    val stylusButtonTap: String = RADIAL_MENU,
     /** Action mapped to the first page-key side button (keycode 92); "none" disables it. */
-    val stylusButton1Tap: String = "none",
+    val stylusButton1Tap: String = RADIAL_MENU,
     /** Action mapped to the second page-key side button (keycode 93); "none" disables it. */
     val stylusButton2Tap: String = "none",
     /** Whether the volume keys turn pages in a note (up for the previous page, down for the next). */
@@ -148,6 +148,7 @@ data class Preferences(
         .put("two_finger_tap", twoFingerTap)
         .put("three_finger_tap", threeFingerTap)
         .put("stylus_double_tap", stylusDoubleTap)
+        .put("menu_circular_v1", true)
         .put("stylus_button_tap", stylusButtonTap)
         .put("stylus_button_1_tap", stylusButton1Tap)
         .put("stylus_button_2_tap", stylusButton2Tap)
@@ -221,6 +222,9 @@ data class Preferences(
         /** [trashDays] for keeping deleted items until Trash is emptied by hand. */
         const val TRASH_FOREVER = -1
 
+        /** Ação de toque que abre o menu circular na ponta da caneta. */
+        const val RADIAL_MENU = "radial_menu"
+
         /** Limites da intensidade do modo leitura, em porcentagem. */
         const val READING_MIN = 10
         const val READING_MAX = 90
@@ -237,8 +241,11 @@ data class Preferences(
                 .let { if (it == "oled") "dark" else if (it == "dark" || it == "light") it else "system" }
             val template = o.optString("default_template", "color").let { if (it == "pdf") "pdf" else "color" }
             val zoomLockPan = o.optString("zoom_lock_pan", "single").let { if (it == "double" || it == "none") it else "single" }
-            val tapActions = setOf("none", "undo", "redo", "toggle_pan", "toggle_eraser", "toggle_lasso", "toggle_previous")
+            val tapActions = setOf("none", "undo", "redo", "toggle_pan", "toggle_eraser", "toggle_lasso", "toggle_previous", RADIAL_MENU)
             fun tapAction(key: String) = o.optString(key, "none").let { if (it in tapActions) it else "none" }
+            // Uma vez: o toque duplo e o botão da caneta que estavam em "nenhum" passam a abrir o menu circular.
+            val radialFirst = !o.has("menu_circular_v1")
+            fun penTap(key: String) = tapAction(key).let { if (radialFirst && it == "none") RADIAL_MENU else it }
             val legacySeed = Rgba.fromHex(o.optString("material_seed"))
             val legacyDual = o.optBoolean("material_dual_tone", false)
             // Configurações salvas antes do visual preto e branco passam uma vez para ele.
@@ -292,9 +299,9 @@ data class Preferences(
                 penButtonHover = o.optBoolean("pen_button_hover", false),
                 twoFingerTap = tapAction("two_finger_tap"),
                 threeFingerTap = tapAction("three_finger_tap"),
-                stylusDoubleTap = tapAction("stylus_double_tap"),
-                stylusButtonTap = tapAction("stylus_button_tap"),
-                stylusButton1Tap = tapAction("stylus_button_1_tap"),
+                stylusDoubleTap = penTap("stylus_double_tap"),
+                stylusButtonTap = penTap("stylus_button_tap"),
+                stylusButton1Tap = penTap("stylus_button_1_tap"),
                 stylusButton2Tap = tapAction("stylus_button_2_tap"),
                 volumeKeysTurnPages = o.optBoolean("volume_keys_turn_pages", false),
                 sideMargin = o.optDouble("side_margin", 16.0).coerceIn(0.0, 80.0),

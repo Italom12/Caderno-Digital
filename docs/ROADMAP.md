@@ -22,7 +22,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Caderno com páginas: estilos de página, tamanhos de papel, rolagem vertical/horizontal. (5.1) (xnotes)
 - [ ] Motor de escrita: pressão, baixa latência, previsão, **estabilização**, borracha (traço/área/rabisco),
       laço com edição de traços, desfazer/refazer, rejeição de palma, dedo liga/desliga. (3.1, 3.2)
-- [ ] Canetas, paletas, presets; **menu circular na ponta da caneta**. (3.3, 3.4)
+- [x] **Menu circular na ponta da caneta**: botão lateral / toque duplo / botão na barra; ferramentas, cores, arcos de espessura e transparência, prévia ao vivo. (3.4)
+- [ ] Presets de caneta (salvar tipo + cor + espessura) e conta-gotas no menu circular. (3.3)
 - [ ] Zoom até 1000%; barra de rolagem rápida; localizador de páginas. (5.1) (xnotes)
 - [ ] Texto digitado básico, imagens, formas simples. (4) (xnotes)
 - [x] Importar PDF e anotar; exportar PDF (sempre pergunta a qualidade, máxima por padrão); imprimir. (6) (xnotes)

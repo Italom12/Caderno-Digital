@@ -1,5 +1,6 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Spacer
@@ -160,6 +161,8 @@ fun Toolbar(
                 if (si > 0) Separator()
                 section.visibleEntries.forEach { entry -> itemView(entry.item) }
             }
+            Separator()
+            ToolbarIcon(androidx.compose.material.icons.Icons.Rounded.DonutLarge, stringResource(R.string.radial_menu)) { editor.openRadialMenu() }
         }
     }
 
@@ -201,7 +204,11 @@ private fun TwoRowToolbar(editor: Editor, onClosePane: (() -> Unit)?, itemView: 
         Row(Modifier.fillMaxWidth().height(bar.thickness).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ToolbarFrame(armed = null, bare = true) { lead.forEach { itemView(it) } }
             Spacer(Modifier.weight(1f).widthIn(min = 16.dp))
-            ToolbarFrame(armed = null, bare = true) { trail.forEach { itemView(it) } }
+            ToolbarFrame(armed = null, bare = true) {
+                trail.forEach { itemView(it) }
+                // O menu circular também abre por aqui (para quem usa o dedo ou caneta sem botão).
+                ToolbarIcon(androidx.compose.material.icons.Icons.Rounded.DonutLarge, stringResource(R.string.radial_menu)) { editor.openRadialMenu() }
+            }
             onClosePane?.let { ClosePaneButton(it) }
         }
         if (tools.isNotEmpty()) {

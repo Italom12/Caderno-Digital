@@ -161,4 +161,11 @@
         <item>sábado</item>
         <item>domingo</item>
     </string-array>
+    <!-- Menu circular na ponta da caneta -->
+    <string name="radial_menu_action">Abrir menu circular</string>
+    <string name="radial_menu">Menu circular</string>
+    <string name="radial_width">Espessura</string>
+    <string name="radial_opacity">Transparência</string>
+    <string name="radial_close">Fechar menu circular</string>
+    <string name="radial_more_colors">Mais cores</string>
 </resources>

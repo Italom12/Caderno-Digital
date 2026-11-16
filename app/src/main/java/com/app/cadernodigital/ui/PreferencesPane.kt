@@ -124,6 +124,7 @@ private val tapGestureOptions = listOf(
     "toggle_eraser" to R.string.toggle_eraser,
     "toggle_lasso" to R.string.toggle_lasso,
     "toggle_previous" to R.string.toggle_previous,
+    com.app.cadernodigital.settings.Preferences.RADIAL_MENU to R.string.radial_menu_action,
 )
 
 /**
