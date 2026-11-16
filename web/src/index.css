@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* O tema escuro vale quando <html> tem a classe "dark". */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Sistema de design do Caderno Digital.
+ * Base preto e branco: fundo branco no claro, preto no escuro. Cor só onde ela tem função
+ * (azul da navegação ativa, cartões pastel de métricas, roxo/azul da IA).
+ */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f6f7;
+  --card: #ffffff;
+  --card-2: #f1f1f3;
+  --line: #ececee;
+  --ink: #0b0b0c;
+  --dim: #6e6e73;
+  --faint: #a1a1a6;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-line: rgba(255, 255, 255, 0.9);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #000000;
+  --surface: #0b0b0c;
+  --card: #141416;
+  --card-2: #1c1c1f;
+  --line: #1f1f22;
+  --ink: #f5f5f7;
+  --dim: #8e8e93;
+  --faint: #5a5a5f;
+  --glass: rgba(38, 38, 42, 0.55);
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-faint: var(--faint);
+  --color-glass: var(--glass);
+  --color-glass-line: var(--glass-line);
+
+  --color-nav: #3b82f6;
+  --color-pastel-blue: #c9d8f6;
+  --color-pastel-pink: #f6c9dd;
+  --color-pastel-lilac: #ddd0f7;
+  --color-brain-purple: #a855f7;
+  --color-brain-blue: #60a5fa;
+
+  --radius-card: 22px;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-pixel: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Sombra suave padrão dos cartões. */
+.shadow-soft {
+  box-shadow: var(--shadow);
+}
+
+/* Prata escovado: listras finas horizontais sobre um degradê metálico. */
+.brushed-silver {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(0, 0, 0, 0.04) 1px 2px),
+    linear-gradient(135deg, #f4f4f6 0%, #c9cbd1 28%, #f7f7f9 52%, #b4b7be 76%, #e9eaee 100%);
+}
+
+/* Esconde a barra de rolagem sem perder a rolagem. */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Imagem em pixel: sem suavização ao ampliar. */
+.pixelated {
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

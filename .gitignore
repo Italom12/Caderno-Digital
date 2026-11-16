@@ -34,3 +34,7 @@ secrets.properties
 *.gguf
 models/*.bin
 build-log.txt
+
+# Protótipo web
+web/node_modules/
+web/dist/
