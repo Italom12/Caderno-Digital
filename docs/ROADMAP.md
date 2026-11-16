@@ -32,7 +32,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Abas de notas abertas. (1.3)
 - [x] Backup local com restauração por junção, automático diário, importar/salvar cópia. (12.1)
 - [ ] Backup no Google Drive (precisa do ID de cliente OAuth Android do pacote `com.app.cadernodigital`). (12.1)
-- [ ] Bolinha flutuante de atalhos; gestos básicos; modo foco. (11)
+- [x] Bolinha flutuante de atalhos (arrastável, gruda na borda, esconde como tracinho, transparente ao escrever). (11)
+- [ ] Escolher os atalhos da bolinha; gestos de 4 dedos (modo foco); modo foco/Pomodoro. (11, 8)
 
 ## Fase 2 — Produtividade e organização
 - [ ] Notas rápidas estilo Keep + lembretes. (2.2)

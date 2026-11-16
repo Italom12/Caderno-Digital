@@ -205,6 +205,8 @@ class EditorActivity : ComponentActivity() {
                         }
                         com.app.cadernodigital.ui.EyedropperOverlay()
                         // O menu circular da caneta, por cima da nota aberta (coordenadas da janela inteira).
+                        // A bolinha de atalhos (por baixo do menu circular, que pode abrir a partir dela).
+                        if (ed.noteOpen && ed.preferences.shortcutBubble) com.app.cadernodigital.ui.ShortcutBubble(ed)
                         val radialAt = ed.radialMenuAt
                         if (radialAt != null && ed.noteOpen) {
                             com.app.cadernodigital.ui.RadialPenMenu(ed, radialAt) { ed.radialMenuAt = null }

@@ -173,4 +173,8 @@
     <string name="radial_preset">Caneta favorita: %1$s (toque longo para remover)</string>
     <string name="pref_radial_on_hold">Abrir o menu circular segurando a caneta parada</string>
     <string name="pref_radial_on_hold_help">Encoste a caneta e espere um instante sem mexer. Desligado por padrão, para não atrapalhar o ajuste de formas.</string>
+    <!-- Bolinha flutuante de atalhos -->
+    <string name="bubble_shortcuts">Atalhos</string>
+    <string name="bubble_finger">Desenhar com o dedo</string>
+    <string name="pref_shortcut_bubble">Mostrar a bolinha de atalhos nas notas (arraste para a borda para esconder)</string>
 </resources>
