@@ -113,6 +113,10 @@ data class Preferences(
     val showExtensions: Boolean = false,
     /** Whether an exported PDF gets a bookmark for each heading of the note's text. */
     val pdfHeadingBookmarks: Boolean = true,
+    /** Modo leitura: um filtro por cima de toda a tela. "off" | "dim" (mais escuro) | "warm" (amarelado). */
+    val readingFilter: String = "off",
+    /** Força do filtro do modo leitura, em porcentagem ([READING_MIN]..[READING_MAX]). */
+    val readingIntensity: Int = 40,
 ) {
     /**
      * A new note's page size in document pixels. A named size is laid out under
@@ -198,6 +202,8 @@ data class Preferences(
         .put("show_folder_counts", showFolderCounts)
         .put("show_extensions", showExtensions)
         .put("pdf_heading_bookmarks", pdfHeadingBookmarks)
+        .put("reading_filter", readingFilter)
+        .put("reading_intensity", readingIntensity)
 
     companion object {
         /** The accent a two-tone setting saved without a seed of its own has always loaded as. */
@@ -213,6 +219,11 @@ data class Preferences(
 
         /** [trashDays] for keeping deleted items until Trash is emptied by hand. */
         const val TRASH_FOREVER = -1
+
+        /** Limites da intensidade do modo leitura, em porcentagem. */
+        const val READING_MIN = 10
+        const val READING_MAX = 90
+        val READING_FILTERS = setOf("off", "dim", "warm")
 
         /** Settable range of the min/max zoom limits, in percent (within the hard zoom bounds). */
         const val ZOOM_LIMIT_MIN_PCT = 20
@@ -315,6 +326,8 @@ data class Preferences(
                 showFolderCounts = o.optBoolean("show_folder_counts", true),
                 showExtensions = o.optBoolean("show_extensions", false),
                 pdfHeadingBookmarks = o.optBoolean("pdf_heading_bookmarks", true),
+                readingFilter = o.optString("reading_filter", "off").let { if (it in READING_FILTERS) it else "off" },
+                readingIntensity = o.optInt("reading_intensity", 40).coerceIn(READING_MIN, READING_MAX),
             )
         }
     }

@@ -230,6 +230,22 @@ fun PreferencesPane(
                 Chip(stringResource(R.string.theme_light), prefs.uiAppearance == "light") { update(prefs.copy(uiAppearance = "light")) }
                 Chip(stringResource(R.string.theme_oled), prefs.uiAppearance == "oled") { update(prefs.copy(uiAppearance = "oled")) }
             }
+            FieldLabel(stringResource(R.string.reading_mode))
+            Text(stringResource(R.string.reading_mode_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((id, label) in listOf("off" to R.string.reading_off, "dim" to R.string.reading_dim, "warm" to R.string.reading_warm)) {
+                    Chip(stringResource(label), prefs.readingFilter == id) { updateHome(prefs.copy(readingFilter = id)) }
+                }
+            }
+            if (prefs.readingFilter != "off") {
+                FieldLabel(stringResource(R.string.reading_intensity, prefs.readingIntensity))
+                Slider(
+                    value = prefs.readingIntensity.toFloat(),
+                    onValueChange = { updateHome(prefs.copy(readingIntensity = it.toInt())) },
+                    valueRange = Preferences.READING_MIN.toFloat()..Preferences.READING_MAX.toFloat(),
+                    modifier = Modifier.width(280.dp),
+                )
+            }
             val systemColours = prefs.materialMode == MaterialColourMode.SYSTEM
             FieldLabel(stringResource(R.string.material_tone))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

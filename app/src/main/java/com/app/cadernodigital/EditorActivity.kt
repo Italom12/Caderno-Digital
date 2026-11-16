@@ -204,6 +204,9 @@ class EditorActivity : ComponentActivity() {
                             SideEffect { launched = true }
                         }
                         com.app.cadernodigital.ui.EyedropperOverlay()
+                        // Lê prefsVersion para redesenhar quando o modo leitura muda.
+                        ed.prefsVersion
+                        com.app.cadernodigital.ui.ReadingFilterOverlay(ed.preferences.readingFilter, ed.preferences.readingIntensity)
                     }
                 }
             }

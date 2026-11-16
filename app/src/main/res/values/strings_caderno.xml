@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos novos do Caderno Digital (o que não veio da base do xnotes). -->
+<resources>
+    <string name="reading_mode">Modo leitura</string>
+    <string name="reading_mode_help">Um filtro por cima de toda a tela para ler com conforto. Não altera suas notas nem os arquivos exportados.</string>
+    <string name="reading_off">Desligado</string>
+    <string name="reading_dim">Mais escuro</string>
+    <string name="reading_warm">Amarelado</string>
+    <string name="reading_intensity">Intensidade: %1$d%%</string>
+</resources>
