@@ -115,7 +115,7 @@ internal fun GridBody(b: ExplorerBody, state: LazyGridState, columns: Int, chips
             item(key = "pinned", span = { GridItemSpan(maxLineSpan) }, contentType = "pinned") { PinnedShelf(b, whole = b.view.thumb == ThumbShape.PAGE) }
         }
         if (b.folders.isNotEmpty()) {
-            items(b.folders, key = { it.documentUri }, contentType = { "folder" }) { FolderChipTile(b, it) }
+            items(b.folders, key = { it.documentUri }, contentType = { "folder" }) { FolderGlassTile(b, it, Modifier.animateItem()) }
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "gap") { Spacer(Modifier.height(4.dp)) }
         }
         b.groups.forEach { g ->
@@ -125,7 +125,7 @@ internal fun GridBody(b: ExplorerBody, state: LazyGridState, columns: Int, chips
                 }
             }
             items(g.items, key = { it.documentUri }, contentType = { if (it.isDir) "folderCard" else "file" }) { e ->
-                if (e.isDir) FolderCardTile(b, e) else GridFileTile(b, e)
+                if (e.isDir) FolderGlassTile(b, e, Modifier.animateItem()) else GridFileTile(b, e, Modifier.animateItem())
             }
         }
     }

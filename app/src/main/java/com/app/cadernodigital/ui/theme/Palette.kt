@@ -93,6 +93,54 @@ data class Palette(
             )
         }
 
+        /**
+         * O visual padrão do Caderno Digital: preto e branco, sem tons coloridos. Claro = fundo
+         * branco com cinzas muito suaves; escuro = fundo preto com superfícies grafite. Botões
+         * principais e seleção forte são a cor oposta ao fundo (pílula preta no claro, branca no escuro).
+         */
+        fun neutral(appearance: String): Palette {
+            val dark = appearance != "light"
+            val base = MaterialColors.seeded(hex(0x808080), dark, com.app.cadernodigital.settings.MaterialStyle.MONOCHROME)
+            return if (!dark) {
+                val ink = hex(0x0B0B0C)
+                val m = base.copy(
+                    primary = ink, onPrimary = hex(0xFFFFFF),
+                    primaryContainer = hex(0xEFEFF1), onPrimaryContainer = ink,
+                    secondaryContainer = hex(0xEFEFF1), onSecondaryContainer = ink,
+                    background = hex(0xFFFFFF), onBackground = ink,
+                    surface = hex(0xFFFFFF), onSurface = ink, onSurfaceVariant = hex(0x6E6E73),
+                    surfaceContainerLowest = hex(0xFFFFFF), surfaceContainerLow = hex(0xFAFAFA),
+                    surfaceContainer = hex(0xF6F6F7), surfaceContainerHigh = hex(0xF1F1F3), surfaceContainerHighest = hex(0xEBEBED),
+                    outline = hex(0xD4D4D8), outlineVariant = hex(0xE7E7EA),
+                )
+                Palette(
+                    bg = hex(0xFFFFFF), panel = hex(0xFAFAFA), paper = hex(0xFFFFFF), paperBorder = hex(0xE4E4E7),
+                    accent = ink, border = hex(0xECECEE), text = ink, textDim = hex(0x6E6E73),
+                    surface = hex(0xF4F4F5), surfaceHi = hex(0xEBEBED), menuBg = hex(0xFFFFFF),
+                    isDark = false, materialColors = m,
+                )
+            } else {
+                val ink = hex(0xF5F5F7)
+                val black = hex(0x000000)
+                val m = base.copy(
+                    primary = hex(0xFFFFFF), onPrimary = black,
+                    primaryContainer = hex(0x1E1E21), onPrimaryContainer = ink,
+                    secondaryContainer = hex(0x1E1E21), onSecondaryContainer = ink,
+                    background = black, onBackground = ink,
+                    surface = black, onSurface = ink, onSurfaceVariant = hex(0x8E8E93),
+                    surfaceContainerLowest = black, surfaceContainerLow = hex(0x0B0B0C),
+                    surfaceContainer = hex(0x111113), surfaceContainerHigh = hex(0x18181B), surfaceContainerHighest = hex(0x1F1F23),
+                    outline = hex(0x3A3A3F), outlineVariant = hex(0x26262A),
+                )
+                Palette(
+                    bg = black, panel = hex(0x0A0A0B), paper = hex(0x141416), paperBorder = hex(0x2A2A2E),
+                    accent = hex(0xFFFFFF), border = hex(0x1F1F22), text = ink, textDim = hex(0x8E8E93),
+                    surface = hex(0x141416), surfaceHi = hex(0x1C1C1F), menuBg = hex(0x111113),
+                    isDark = true, materialColors = m,
+                ).let { if (appearance == "oled") it.copy(panel = black, paper = black, menuBg = black) else it }
+            }
+        }
+
         private fun hex(rgb: Int): Rgba =
             Rgba((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF, 255)
     }

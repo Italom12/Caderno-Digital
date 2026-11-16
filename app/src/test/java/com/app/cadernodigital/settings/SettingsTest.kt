@@ -417,19 +417,21 @@ class SettingsTest {
         }
     }
 
-    @Test fun materialDefaultsUseSystemWithFirstPresetsReady() {
+    @Test fun materialDefaultsUseNeutralWithFirstPresetsReady() {
         val defaults = Preferences.fromJson(JSONObject())
-        assertEquals(MaterialColourMode.SYSTEM, defaults.materialMode)
+        assertEquals(MaterialColourMode.NEUTRAL, defaults.materialMode)
         assertEquals(Rgba(244, 67, 54), defaults.materialSingleSeed)
         assertEquals(Rgba(255, 107, 154), defaults.materialDualSeed)
         assertEquals(Rgba(122, 92, 255), defaults.materialSurfaceSeed)
-        for (key in listOf("material_mode", "material_seed", "material_single_seed", "material_dual_seed", "material_surface_seed")) {
+        // O modo de cor sempre é gravado (com a marca do visual preto e branco); as sementes padrão não.
+        assertEquals("neutral", defaults.toJson().getString("material_mode"))
+        for (key in listOf("material_seed", "material_single_seed", "material_dual_seed", "material_surface_seed")) {
             assertFalse(defaults.toJson().has(key))
         }
     }
 
     @Test fun legacySingleToneMigratesOnlyItsOwnAccent() {
-        val loaded = Preferences.fromJson(JSONObject().put("material_seed", "#2196f3"))
+        val loaded = Preferences.fromJson(JSONObject().put("caderno_look", 1).put("material_seed", "#2196f3"))
         assertEquals(MaterialColourMode.SINGLE, loaded.materialMode)
         assertEquals(Rgba(33, 150, 243), loaded.materialSingleSeed)
         assertEquals(Preferences.DEFAULT_MATERIAL_DUAL, loaded.materialDualSeed)
@@ -438,7 +440,7 @@ class SettingsTest {
     }
 
     @Test fun legacyDualToneMigratesOnlyItsOwnColours() {
-        val loaded = Preferences.fromJson(JSONObject()
+        val loaded = Preferences.fromJson(JSONObject().put("caderno_look", 1)
             .put("material_dual_tone", true).put("material_seed", "#800000")
             .put("material_surface_seed", "#000080"))
         assertEquals(MaterialColourMode.DUAL, loaded.materialMode)
@@ -458,9 +460,16 @@ class SettingsTest {
         assertEquals(classicAccent, Preferences.fromJson(classicAccent.toJson()))
     }
 
+    @Test fun configuracoesAntigasPassamParaOPretoEBrancoUmaVez() {
+        val antiga = Preferences.fromJson(JSONObject().put("material_mode", "dual"))
+        assertEquals(MaterialColourMode.NEUTRAL, antiga.materialMode)
+        val escolhida = Preferences.fromJson(Preferences(materialMode = MaterialColourMode.DUAL).toJson())
+        assertEquals(MaterialColourMode.DUAL, escolhida.materialMode)
+    }
+
     @Test fun untouchedMorningMovesToBubblegum() {
         // What a two-tone install that never changed its colours saved while Morning was the default.
-        val loaded = Preferences.fromJson(JSONObject().put("material_mode", "dual")
+        val loaded = Preferences.fromJson(JSONObject().put("caderno_look", 1).put("material_mode", "dual")
             .put("material_seed", "#9a7c42").put("material_dual_tone", true).put("material_surface_seed", "#3d75e6"))
         assertEquals(MaterialColourMode.DUAL, loaded.materialMode)
         assertEquals(Preferences.DEFAULT_MATERIAL_DUAL, loaded.materialDualSeed)
@@ -496,7 +505,7 @@ class SettingsTest {
                 .put("material_mode", value).put("material_dual_tone", value)
                 .put("material_seed", value).put("material_single_seed", value)
                 .put("material_dual_seed", value).put("material_surface_seed", value))
-            assertEquals(MaterialColourMode.SYSTEM, loaded.materialMode)
+            assertEquals(MaterialColourMode.NEUTRAL, loaded.materialMode)
             assertEquals(Preferences.DEFAULT_MATERIAL_SINGLE, loaded.materialSingleSeed)
             assertEquals(Preferences.DEFAULT_MATERIAL_DUAL, loaded.materialDualSeed)
             assertEquals(Preferences.DEFAULT_MATERIAL_SURFACE, loaded.materialSurfaceSeed)

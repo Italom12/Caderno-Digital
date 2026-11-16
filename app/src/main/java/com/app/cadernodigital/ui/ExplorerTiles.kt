@@ -1,5 +1,13 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -249,7 +257,7 @@ internal fun ThumbBadges(b: ExplorerBody, e: BrowseEntry, inset: Dp = 8.dp) {
 }
 
 @Composable
-private fun EntryMenuButton(b: ExplorerBody, e: BrowseEntry, tint: Color, size: Dp = 32.dp) {
+internal fun EntryMenuButton(b: ExplorerBody, e: BrowseEntry, tint: Color, size: Dp = 32.dp) {
     var open by remember { mutableStateOf(false) }
     Box {
         Tooltip(stringResource(R.string.more)) {
@@ -285,29 +293,34 @@ internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, on
 
 /** Keeps a tile's coordinates registered for hit-testing a drag, and drops them when it leaves. */
 @Composable
-private fun Modifier.registered(b: ExplorerBody, e: BrowseEntry): Modifier {
+internal fun Modifier.registered(b: ExplorerBody, e: BrowseEntry): Modifier {
     DisposableEffect(e.documentUri) { onDispose { b.host.onPlaced(e, null) } }
     return this.onPlaced { b.host.onPlaced(e, it) }
 }
 
 /** A file in the grid: the outlined thumbnail with its badges, and under it, outside the outline, the name, date and ⋮. */
 @Composable
-internal fun GridFileTile(b: ExplorerBody, e: BrowseEntry) {
+internal fun GridFileTile(b: ExplorerBody, e: BrowseEntry, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val selecting = b.host.selecting()
     val selected = b.host.isSelected(e)
     val code = b.colorOf(e)?.let { codeTint(it, palette) }
     val accent = palette.accent.toComposeColor()
-    val shape = MaterialTheme.shapes.medium
+    val shape = RoundedCornerShape(18.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.965f else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "aperto")
     Column(
-        Modifier
+        modifier
+            .graphicsLayer { scaleX = press; scaleY = press }
             .alpha(if (b.host.isCut(e)) 0.4f else 1f)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { b.host.onClick(e) }
+            .clickable(interactionSource = interaction, indication = null) { b.host.onClick(e) }
             .registered(b, e),
     ) {
-        // Only the thumbnail is outlined, so the colour code and selection show on it alone.
+        // Só a miniatura tem contorno, então a cor e a seleção aparecem nela; a sombra suave a descola do fundo.
         Box(
             Modifier.fillMaxWidth().aspectRatio(if (b.view.thumb == ThumbShape.PAGE) 100f / 141f else 1f)
+                .shadow(if (palette.isDark) 0.dp else 8.dp, shape, ambientColor = Color(0x22000000), spotColor = Color(0x22000000))
                 .clip(shape).border(if (selected) 2.dp else 1.dp, if (selected) accent else (code ?: palette.border.toComposeColor()), shape),
         ) {
             EntryThumb(b.editor, e, b.view.thumb, Modifier.fillMaxSize())
@@ -439,6 +452,82 @@ internal fun FolderCardTile(b: ExplorerBody, e: BrowseEntry) {
             }
             if (!selecting) EntryMenuButton(b, e, palette.textDim.toComposeColor())
         }
+    }
+}
+
+/**
+ * Uma pasta como pasta de vidro (grade): as notas mais recentes dela aparecem como folhas atrás do
+ * painel fosco e se abrem em leque ao tocar; nome, quantidade e ⋯ ficam sobre o vidro. Selecionada
+ * (ou sob uma seleção arrastada) ganha um contorno; um mover solto nela dá um pulinho.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun FolderGlassTile(b: ExplorerBody, e: BrowseEntry, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val selecting = b.host.selecting()
+    val active = b.host.isSelected(e) || b.host.isDropTarget(e)
+    val code = b.colorOf(e)?.let { codeTint(it, palette) }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "aperto")
+    val pulse = remember { Animatable(1f) }
+    val pulsing = b.host.isPulsing(e)
+    LaunchedEffect(pulsing) {
+        if (pulsing) {
+            pulse.animateTo(1.06f, tween(110))
+            pulse.animateTo(1f, spring(dampingRatio = 0.5f))
+            b.host.onPulseDone(e)
+        }
+    }
+    // As três notas mais recentes da pasta viram as folhas que aparecem por trás do vidro.
+    val children by produceState(emptyList<BrowseEntry>(), e.documentUri, e.modified) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val root = b.editor.browseRoot ?: return@runCatching emptyList()
+                b.editor.browseChildren(root, b.editor.browseDocId(e.documentUri))
+                    .filter { !it.isDir && DocumentKind.isDocument(it.name) }
+                    .sortedByDescending { it.modified }
+                    .take(3)
+            }.getOrDefault(emptyList())
+        }
+    }
+    val sheets = children.map { c -> key(c.documentUri) { rememberThumb(b.editor, c, whole = false) } }
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(1.06f)
+            .graphicsLayer { val s = press * pulse.value; scaleX = s; scaleY = s }
+            .alpha(if (b.host.isCut(e)) 0.4f else 1f)
+            .registered(b, e)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = { b.host.onClick(e) },
+                onLongClick = { b.host.onLongClick(e) },
+            ),
+    ) {
+        GlassFolder(sheets, open = if (pressed || active) 1f else 0f, tint = code, modifier = Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().padding(start = 14.dp, end = 8.dp, bottom = 10.dp)) {
+                Column(Modifier.align(Alignment.BottomStart).padding(end = 44.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(b.label(e), color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val meta = b.metaOverride?.invoke(e) ?: b.counts[e.documentUri]?.let { itemsLabel(b.words, it) }
+                    if (meta != null) Text(meta, color = palette.textDim.toComposeColor(), fontSize = 12.sp, maxLines = 1)
+                }
+                Row(Modifier.align(Alignment.BottomEnd), verticalAlignment = Alignment.CenterVertically) {
+                    if (b.host.isPinned(e)) Icon(XnotesIcons.pin, stringResource(R.string.pinned_to_sidebar), tint = palette.textDim.toComposeColor(), modifier = Modifier.size(14.dp))
+                    if (selecting) {
+                        CheckRing(b.host.isSelected(e), Modifier.padding(6.dp))
+                    } else {
+                        // O ⋯ num círculo da cor oposta ao fundo, como os botões compactos dos cartões de referência.
+                        Box(Modifier.size(34.dp).clip(CircleShape).background(palette.text.toComposeColor()), contentAlignment = Alignment.Center) {
+                            EntryMenuButton(b, e, palette.bg.toComposeColor(), size = 34.dp)
+                        }
+                    }
+                }
+            }
+        }
+        if (active) Box(Modifier.fillMaxSize().border(2.dp, palette.accent.toComposeColor(), shape))
     }
 }
 

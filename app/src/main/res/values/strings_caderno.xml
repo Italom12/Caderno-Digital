@@ -15,4 +15,6 @@
     <string name="sidebar_subtitle">Suas notas e cadernos</string>
     <string name="sidebar_library">Biblioteca</string>
     <string name="quick_look">Aparência</string>
+    <string name="colours_neutral">Padrão (preto e branco)</string>
+    <string name="colours_neutral_help">Fundo branco no tema claro e preto no tema escuro, sem cores fortes.</string>
 </resources>

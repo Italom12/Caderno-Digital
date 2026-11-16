@@ -13,7 +13,7 @@ import org.json.JSONObject
  */
 data class Preferences(
     val uiAppearance: String = "system", // "system" (follows OS dark/light) | "dark" | "light" | "oled"
-    val materialMode: MaterialColourMode = MaterialColourMode.DUAL,
+    val materialMode: MaterialColourMode = MaterialColourMode.NEUTRAL,
     val materialSingleSeed: Rgba = DEFAULT_MATERIAL_SINGLE,
     val materialDualSeed: Rgba = DEFAULT_MATERIAL_DUAL,
     val materialStyle: MaterialStyle = MaterialStyle.TONAL_SPOT,
@@ -163,12 +163,13 @@ data class Preferences(
         .put("max_cache_resolution", maxCacheResolution)
         .put("disable_front_buffering", disableFrontBuffering)
         .apply {
-            if (materialMode != MaterialColourMode.SYSTEM) put("material_mode", materialMode.id)
+            put("material_mode", materialMode.id)
+            put("caderno_look", 1)
             if (materialSingleSeed != DEFAULT_MATERIAL_SINGLE) put("material_single_seed", Rgba.toHex(materialSingleSeed))
             if (materialDualSeed != DEFAULT_MATERIAL_DUAL) put("material_dual_seed", Rgba.toHex(materialDualSeed))
             // Keep the active colours readable by versions with a shared accent seed.
             when (materialMode) {
-                MaterialColourMode.SYSTEM -> Unit
+                MaterialColourMode.NEUTRAL, MaterialColourMode.SYSTEM -> Unit
                 MaterialColourMode.SINGLE -> put("material_seed", Rgba.toHex(materialSingleSeed))
                 MaterialColourMode.DUAL -> put("material_seed", Rgba.toHex(materialDualSeed)).put("material_dual_tone", true)
             }
@@ -239,10 +240,11 @@ data class Preferences(
             fun tapAction(key: String) = o.optString(key, "none").let { if (it in tapActions) it else "none" }
             val legacySeed = Rgba.fromHex(o.optString("material_seed"))
             val legacyDual = o.optBoolean("material_dual_tone", false)
-            val materialMode = MaterialColourMode.fromId(o.optString("material_mode")) ?: when {
+            // Configurações salvas antes do visual preto e branco passam uma vez para ele.
+            val materialMode = if (!o.has("caderno_look")) MaterialColourMode.NEUTRAL else MaterialColourMode.fromId(o.optString("material_mode")) ?: when {
                 legacyDual -> MaterialColourMode.DUAL
                 legacySeed != null -> MaterialColourMode.SINGLE
-                else -> MaterialColourMode.SYSTEM
+                else -> MaterialColourMode.NEUTRAL
             }
             val legacyDualAccent = legacySeed ?: Rgba.fromHex(o.optString("accent_color")) ?: LEGACY_ACCENT
             var dualSeed = Rgba.fromHex(o.optString("material_dual_seed"))

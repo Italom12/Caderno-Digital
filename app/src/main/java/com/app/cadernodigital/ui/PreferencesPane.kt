@@ -249,6 +249,9 @@ fun PreferencesPane(
             val systemColours = prefs.materialMode == MaterialColourMode.SYSTEM
             FieldLabel(stringResource(R.string.material_tone))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(stringResource(R.string.colours_neutral), prefs.materialMode == MaterialColourMode.NEUTRAL) {
+                    update(prefs.copy(materialMode = MaterialColourMode.NEUTRAL))
+                }
                 Chip(stringResource(R.string.material_system_colours), systemColours) {
                     update(prefs.copy(materialMode = MaterialColourMode.SYSTEM))
                 }
@@ -259,7 +262,9 @@ fun PreferencesPane(
                     update(prefs.copy(materialMode = MaterialColourMode.DUAL))
                 }
             }
-            if (!systemColours) {
+            if (prefs.materialMode == MaterialColourMode.NEUTRAL) {
+                Text(stringResource(R.string.colours_neutral_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+            } else if (!systemColours) {
                 key(prefs.materialMode) { MaterialColourPicker(prefs, ::update) }
                 CustomMaterialControls(prefs, ::update)
             } else if (Build.VERSION.SDK_INT < 31) {
