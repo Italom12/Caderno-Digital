@@ -1,18 +1,25 @@
 # Android / Gradle
 .gradle/
 build/
-*/build/
+**/build/
+# A pasta build/ do PDFium é código-fonte copiado, não saída de compilação.
+!app/src/main/cpp/pdfium/build/
 local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+output.json
 *.apk
 *.aab
+*.log
 
 # IDE
 .idea/
 *.iml
+*.iws
+*.ipr
 .vscode/
+.DS_Store
 
 # Segredos — NUNCA enviar
 keystore.properties
@@ -24,5 +31,6 @@ secrets.properties
 # Modelos de IA baixados (grandes)
 *.task
 *.tflite
-*.bin
 *.gguf
+models/*.bin
+build-log.txt
