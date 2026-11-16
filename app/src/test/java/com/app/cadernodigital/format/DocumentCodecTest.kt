@@ -690,13 +690,25 @@ class DocumentCodecTest {
         assertFalse(line.dashed)
     }
 
+    @Test fun aNoteKeepsItsIdentityAcrossSaves() {
+        val doc = Document(dpi = 150)
+        doc.pages.add(Page(100.0, 200.0))
+        val first = ByteArrayOutputStream().also { codec.write(doc, it) }.toByteArray()
+        val loaded = codec.read(ByteArrayInputStream(first))
+        // A mesma nota, lida de novo, tem o mesmo uuid e a data da primeira gravação.
+        assertEquals(doc.uuid, loaded.uuid)
+        assertTrue(loaded.lastModifiedAt > 0)
+        val again = ByteArrayOutputStream().also { codec.write(loaded, it) }.toByteArray()
+        assertEquals(loaded.uuid, codec.read(ByteArrayInputStream(again)).uuid)
+    }
+
     @Test fun manifestBytesMatchTheHistoricalForm() {
         // The streaming writer must emit the form the org.json DOM produced on Android
         // (key order, integral doubles as longs, escaped slashes); the only departure is
         // that sample values serialize rounded (x/y 2dp, pressure 3dp). The writer stamp is
         // the versionCode, so it is read from the codec rather than typed in: spelled out it
         // turns every release bump into a failing test.
-        val doc = Document(dpi = 150)
+        val doc = Document(dpi = 150, uuid = "00000000-0000-0000-0000-000000000001", lastModifiedAt = 1_700_000_000_000L)
         doc.style = PageStyle(template = PagePattern.LINES.id, spacing = 48.0)
         doc.bookmarks.add(Bookmark(0, "Intro"))
         val page = Page(100.0, 200.0)
@@ -724,7 +736,8 @@ class DocumentCodecTest {
             }
         }
         assertEquals(
-            "{\"format\":\"xnote\",\"version\":1,\"writer\":${DocumentCodec.WRITER},\"dpi\":150,\"has_pdf\":false," +
+            "{\"format\":\"xnote\",\"version\":1,\"writer\":${DocumentCodec.WRITER}," +
+                "\"uuid\":\"00000000-0000-0000-0000-000000000001\",\"last_modified_at\":1700000000000,\"dpi\":150,\"has_pdf\":false," +
                 "\"bookmarks\":[{\"page\":0,\"label\":\"Intro\"}]," +
                 "\"pages\":[{\"width\":100,\"height\":200,\"pdf_page\":null,\"items\":[" +
                 "{\"kind\":\"stroke\",\"tool\":\"speed\",\"config\":{\"base_width\":3.5," +

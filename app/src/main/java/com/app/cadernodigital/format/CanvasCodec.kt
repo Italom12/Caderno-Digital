@@ -138,6 +138,10 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
         j.name("version").value(VERSION)
         j.name("writer").value(WRITER)
         doc.created?.let { j.name("created").value(java.time.Instant.ofEpochMilli(it).toString()) }
+        j.name("uuid").value(doc.uuid)
+        // Quem marca a edição é a cópia para salvar (snapshot); aqui só a primeira gravação ganha data.
+        if (doc.lastModifiedAt == 0L) doc.lastModifiedAt = System.currentTimeMillis()
+        j.name("last_modified_at").value(doc.lastModifiedAt)
         j.name("dpi").value(doc.dpi)
         writeBackground(j, doc.background)
         // The last view and the waypoints are written only when there is something to say.
@@ -538,6 +542,8 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
 
         val doc = InfiniteDocument(dpi = m.dpi)
         doc.created = m.created
+        m.uuid?.let { doc.uuid = it }
+        doc.lastModifiedAt = m.lastModifiedAt
         doc.background = m.background
         doc.lastView = m.view
         doc.waypoints.addAll(m.waypoints)
@@ -610,6 +616,8 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
         var formatOk = false
         var writer = 0
         var created: Long? = null
+        var uuid: String? = null
+        var lastModifiedAt = 0L
         var dpi = PageSize.DEFAULT_DPI
         var background = CanvasBackground()
         var view: Waypoint? = null
@@ -661,6 +669,8 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
                 }
                 "writer" -> m.writer = intOr(p, 0)
                 "created" -> m.created = stringOrNull(p)?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+                "uuid" -> m.uuid = stringOrNull(p)?.takeIf { it.isNotBlank() }
+                "last_modified_at" -> m.lastModifiedAt = longOr(p, 0L)
                 "dpi" -> m.dpi = intOr(p, PageSize.DEFAULT_DPI)
                 "background" -> m.background = parseBackground(p)
                 "view" -> m.view = parseWaypoint(p, named = false)
@@ -1219,6 +1229,16 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
     }
 
     private fun intOr(p: JsonPull, def: Int): Int = intOrNull(p) ?: def
+
+    /** Um número grande (como uma data em ms); o Double guarda inteiros até 2^53 sem perda. */
+    private fun longOr(p: JsonPull, def: Long): Long = when (p.peek()) {
+        JsonPull.Token.NUMBER -> p.nextDouble().toLong()
+        JsonPull.Token.STRING -> p.nextString().toLongOrNull() ?: def
+        else -> {
+            p.skipValue()
+            def
+        }
+    }
 
     private fun intOrNull(p: JsonPull): Int? = when (p.peek()) {
         JsonPull.Token.NUMBER -> p.nextInt()

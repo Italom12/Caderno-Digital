@@ -70,6 +70,13 @@ internal class JsonWrite(private val out: Writer) {
         return this
     }
 
+    /** Inteiro grande (datas em ms), escrito sem casas decimais. */
+    fun value(v: Long): JsonWrite {
+        element()
+        out.write(v.toString())
+        return this
+    }
+
     fun value(v: Boolean): JsonWrite {
         element()
         out.write(if (v) "true" else "false")

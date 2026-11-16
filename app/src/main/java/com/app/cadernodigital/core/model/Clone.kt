@@ -80,6 +80,8 @@ fun Document.deepCopy(measurer: TextMeasurer): Document = Document(
     // The flow must be cloned too or the autosave snapshot would race live edits.
     flow = flow.deepCopy(),
     created = created,
+    uuid = uuid,
+    lastModifiedAt = lastModifiedAt,
     templates = templates,
     templatePackages = templatePackages,
     newPageSize = newPageSize,
@@ -99,7 +101,13 @@ fun Document.deepCopy(measurer: TextMeasurer): Document = Document(
  * The flow is the exception: it is a tree of mutable lists with no such discipline, so it is still
  * deep-copied. It is small. Use [deepCopy] wherever the copy has to be independently editable.
  */
-fun Document.snapshot(): Document = Document(
+fun Document.snapshot(): Document {
+    // Uma edição pendente vira a nova data de modificação, levada junto para o arquivo.
+    if (dirty) lastModifiedAt = System.currentTimeMillis()
+    return snapshotCopy()
+}
+
+private fun Document.snapshotCopy(): Document = Document(
     pages = pages.mapTo(mutableListOf()) { p ->
         Page(p.width, p.height, ArrayList(p.items), p.pdfPage, p.style, p.margins, p.markups, p.pdfTurn, p.rooms).also { it.cover = p.cover }
     },
@@ -113,6 +121,8 @@ fun Document.snapshot(): Document = Document(
     margins = margins,
     flow = flow.deepCopy(),
     created = created,
+    uuid = uuid,
+    lastModifiedAt = lastModifiedAt,
     templates = templates,
     templatePackages = templatePackages,
     newPageSize = newPageSize,

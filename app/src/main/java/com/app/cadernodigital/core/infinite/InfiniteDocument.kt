@@ -55,6 +55,10 @@ class InfiniteDocument(
     var lastView: Waypoint? = null,
     /** When the canvas was created (epoch ms), or null for files written before this was recorded. */
     var created: Long? = null,
+    /** Identidade permanente da nota (sobrevive a renomear e mover); usada pela restauração que junta. */
+    var uuid: String = java.util.UUID.randomUUID().toString(),
+    /** Última vez que a nota foi gravada (epoch ms); 0 se nunca foi. */
+    var lastModifiedAt: Long = 0L,
 ) {
 
     /** Something that must be patched when the item list changes: the GL geometry store. */
@@ -111,7 +115,9 @@ class InfiniteDocument(
      * drawn or edited.
      */
     fun snapshotForWrite(): InfiniteDocument {
-        val copy = InfiniteDocument(dpi, path, displayName, dirty, background, waypoints.toMutableList(), lastView, created)
+        // Uma edição pendente vira a nova data de modificação, levada junto para o arquivo.
+        if (dirty) lastModifiedAt = System.currentTimeMillis()
+        val copy = InfiniteDocument(dpi, path, displayName, dirty, background, waypoints.toMutableList(), lastView, created, uuid, lastModifiedAt)
         copy.backing.addAll(backing)
         return copy
     }

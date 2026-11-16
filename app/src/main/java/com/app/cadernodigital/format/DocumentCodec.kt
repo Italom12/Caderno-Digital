@@ -304,6 +304,10 @@ class DocumentCodec(
         j.name("version").value(VERSION)
         j.name("writer").value(WRITER)
         doc.created?.let { j.name("created").value(java.time.Instant.ofEpochMilli(it).toString()) }
+        j.name("uuid").value(doc.uuid)
+        // Quem marca a edição é a cópia para salvar (snapshot); aqui só a primeira gravação ganha data.
+        if (doc.lastModifiedAt == 0L) doc.lastModifiedAt = System.currentTimeMillis()
+        j.name("last_modified_at").value(doc.lastModifiedAt)
         j.name("dpi").value(doc.dpi)
         j.name("has_pdf").value(doc.pdfFile != null)
         j.name("bookmarks").beginArray()
@@ -838,6 +842,8 @@ class DocumentCodec(
 
         val doc = Document(dpi = m.dpi)
         doc.created = m.created
+        m.uuid?.let { doc.uuid = it }
+        doc.lastModifiedAt = m.lastModifiedAt
         doc.templates = templates
         doc.templatePackages = packages
         doc.style = m.style
@@ -914,6 +920,8 @@ class DocumentCodec(
         var formatOk = false
         var writer = 0
         var created: Long? = null
+        var uuid: String? = null
+        var lastModifiedAt = 0L
         var dpi = PageSize.DEFAULT_DPI
         var hasPdf = false
         var style = PageStyle()
@@ -1014,6 +1022,8 @@ class DocumentCodec(
                 }
                 "writer" -> m.writer = intOr(p, 0)
                 "created" -> m.created = stringOrNull(p)?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+                "uuid" -> m.uuid = stringOrNull(p)?.takeIf { it.isNotBlank() }
+                "last_modified_at" -> m.lastModifiedAt = longOr(p, 0L)
                 "dpi" -> m.dpi = intOr(p, PageSize.DEFAULT_DPI)
                 "has_pdf" -> m.hasPdf = boolOr(p, false)
                 "style" -> m.style = parseStyle(p)
@@ -1731,6 +1741,16 @@ class DocumentCodec(
     }
 
     private fun intOr(p: JsonPull, def: Int): Int = intOrNull(p) ?: def
+
+    /** Um número grande (como uma data em ms); o Double guarda inteiros até 2^53 sem perda. */
+    private fun longOr(p: JsonPull, def: Long): Long = when (p.peek()) {
+        JsonPull.Token.NUMBER -> p.nextDouble().toLong()
+        JsonPull.Token.STRING -> p.nextString().toLongOrNull() ?: def
+        else -> {
+            p.skipValue()
+            def
+        }
+    }
 
     private fun intOrNull(p: JsonPull): Int? = when (p.peek()) {
         JsonPull.Token.NUMBER -> p.nextInt()

@@ -9,8 +9,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Interface inteira em pt-BR (idioma padrão).
 - [x] Modo leitura (mais escuro / amarelado, com intensidade) + atalho na barra lateral.
 - [x] Barra lateral nova com ícones, seções e cartão Aparência (ver `docs/DESIGN.md`).
-- [ ] Modelo de dados com **UUID + lastModifiedAt** em tudo (Room): pasta, nota, página, camada, traço/elemento,
-      ligação, marcador, etiqueta, lembrete, sessão de foco.
+- [x] **UUID + lastModifiedAt** em cada nota e tela infinita (no manifesto do arquivo); a restauração junta pelo UUID.
+- [ ] UUID + lastModifiedAt nos demais itens persistidos (pastas, marcadores, etiquetas, lembretes, sessões de foco) quando forem criados.
 - [ ] Formato de arquivo das notas (pacote por nota: metadados JSON + traços binários + anexos).
 - [x] Assinatura release lida de `keystore.properties` (fora do Git). Falta criar a chave nova.
 - [x] Tema (seguir o aparelho/claro/escuro/OLED, cor de destaque, Material You) e navegação base.

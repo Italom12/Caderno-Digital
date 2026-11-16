@@ -40,6 +40,10 @@ class Document(
     val flow: TextFlow = TextFlow(),
     /** When the note was created (epoch ms), or null for files written before this was recorded. */
     var created: Long? = null,
+    /** Identidade permanente da nota (sobrevive a renomear e mover); usada pela restauração que junta. */
+    var uuid: String = java.util.UUID.randomUUID().toString(),
+    /** Última vez que a nota foi gravada (epoch ms); 0 se nunca foi. */
+    var lastModifiedAt: Long = 0L,
     /**
      * The `.xtemplate` files this note's styles name, by key, carried inside the bundle so the note
      * draws the same on any device. Built-in rulings are never here. Replaced whole, never mutated.

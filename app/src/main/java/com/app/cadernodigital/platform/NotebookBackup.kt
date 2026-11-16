@@ -33,6 +33,32 @@ object NotebookBackup {
 
     private class Child(val id: String, val name: String, val dir: Boolean, val modified: Long, val size: Long)
 
+    private fun isNote(name: String) = name.endsWith(".xnote", true) || name.endsWith(".xcanvas", true)
+
+    /** O uuid gravado no manifesto de uma nota, ou null (nota antiga ou arquivo ilegível). */
+    internal fun uuidOf(input: InputStream): String? = runCatching {
+        ZipInputStream(input.buffered()).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: return@use null
+                if (e.name == "manifest.json") {
+                    // O uuid fica no começo do manifesto; basta ler um pedaço, sem carregar as páginas.
+                    val head = ByteArray(4096)
+                    var n = 0
+                    while (n < head.size) {
+                        val r = z.read(head, n, head.size - n)
+                        if (r <= 0) break
+                        n += r
+                    }
+                    return@use Regex("\"uuid\"\\s*:\\s*\"([^\"]+)\"").find(String(head, 0, n, Charsets.UTF_8))?.groupValues?.get(1)
+                }
+            }
+            @Suppress("UNREACHABLE_CODE") null
+        }
+    }.getOrNull()
+
+    private fun uuidOfDoc(context: Context, tree: Uri, id: String): String? =
+        runCatching { context.contentResolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id))?.use { uuidOf(it) } }.getOrNull()
+
     private fun children(context: Context, tree: Uri, parentId: String): List<Child> {
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId)
         val cols = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE)
@@ -75,12 +101,14 @@ object NotebookBackup {
         }
         walk(root, "", true)
         var bytes = 0L
+        val uuids = JSONObject()
+        for ((rel, c) in files) if (isNote(c.name)) uuidOfDoc(context, tree, c.id)?.let { uuids.put(rel, it) }
         ZipOutputStream(out.buffered(1 shl 16)).use { zip ->
             val now = System.currentTimeMillis()
             zip.putNextEntry(ZipEntry(INFO))
             zip.write(
-                JSONObject().put("formato", 1).put("criado", now).put("aparelho", "${Build.MANUFACTURER} ${Build.MODEL}")
-                    .put("arquivos", files.size).put("bytes", files.sumOf { it.second.size })
+                JSONObject().put("formato", 2).put("criado", now).put("aparelho", "${Build.MANUFACTURER} ${Build.MODEL}")
+                    .put("arquivos", files.size).put("bytes", files.sumOf { it.second.size }).put("uuids", uuids)
                     .toString().toByteArray(Charsets.UTF_8),
             )
             zip.closeEntry()
@@ -149,9 +177,22 @@ object NotebookBackup {
             return id
         }
 
+        // Todas as notas do aparelho por uuid (só as que têm um uuid só: cópias idênticas ficam de fora).
+        class Here(val id: String, val modified: Long)
+        val byUuid = HashMap<String, Here?>()
+        fun index(id: String) {
+            for (c in children(context, tree, id)) {
+                if (c.dir) { if (c.name != SIDECAR) index(c.id) }
+                else if (isNote(c.name)) uuidOfDoc(context, tree, c.id)?.let { u -> byUuid[u] = if (byUuid.containsKey(u)) null else Here(c.id, c.modified) }
+            }
+        }
+        index(root)
+
         ZipInputStream(input.buffered(1 shl 16)).use { zip ->
             // O arquivo de informações vem primeiro: sem ele, nada é gravado.
             if (zip.nextEntry?.name != INFO) error("Este arquivo não é um backup do Caderno Digital.")
+            val info = runCatching { JSONObject(zip.readBytes().toString(Charsets.UTF_8)) }.getOrNull() ?: JSONObject()
+            val backupUuids = info.optJSONObject("uuids") ?: JSONObject()
             seenInfo = true
             var n = 0
             while (true) {
@@ -164,7 +205,18 @@ object NotebookBackup {
                 val folderPath = rel.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
                 val name = rel.substringAfterLast('/')
                 val parent = dirFor(folderPath)
-                val existing = children(context, tree, parent).firstOrNull { !it.dir && it.name == name }
+                val sameName = children(context, tree, parent).firstOrNull { !it.dir && it.name == name }
+                // A mesma nota pelo uuid, mesmo que tenha sido renomeada ou mudado de pasta.
+                val uuid = backupUuids.optString(rel).takeIf { it.isNotEmpty() }
+                val twin = uuid?.let { byUuid[it] }
+                val sameNameUuid = if (uuid != null && sameName != null && isNote(name)) uuidOfDoc(context, tree, sameName.id) else null
+                val existing: Child? = when {
+                    twin != null -> Child(twin.id, name, false, twin.modified, 0)
+                    // Nome igual mas outra nota (uuid diferente): as duas ficam; a do backup entra com outro nome.
+                    sameName != null && uuid != null && sameNameUuid != null && sameNameUuid != uuid -> null
+                    else -> sameName
+                }
+                val target = if (existing == null && sameName != null) restoredName(name) else name
                 when {
                     name == COLORS && folderPath.endsWith("$SIDECAR/") && existing != null -> {
                         // Cores: soma as do backup às do aparelho, sem trocar as que já existem.
@@ -179,7 +231,7 @@ object NotebookBackup {
                     }
                     existing == null -> {
                         val made = DocumentsContract.createDocument(
-                            context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, parent), "application/octet-stream", name,
+                            context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, parent), "application/octet-stream", target,
                         ) ?: continue
                         context.contentResolver.openOutputStream(made, "wt")?.use { zip.copyTo(it, 1 shl 16) }
                         added++
@@ -195,5 +247,11 @@ object NotebookBackup {
         }
         check(seenInfo)
         return Result(added, updated, kept)
+    }
+
+    /** "Aula.xnote" → "Aula (restaurada).xnote". */
+    internal fun restoredName(name: String): String {
+        val dot = name.lastIndexOf('.')
+        return if (dot <= 0) "$name (restaurada)" else name.substring(0, dot) + " (restaurada)" + name.substring(dot)
     }
 }
