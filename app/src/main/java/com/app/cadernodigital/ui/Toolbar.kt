@@ -516,7 +516,7 @@ internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
         progress.snapTo(0f)
         progress.animateTo(1f, tween((GLIDE_BASE_MS + hopDp * GLIDE_MS_PER_DP).toInt().coerceAtMost(GLIDE_MAX_MS), easing = LinearEasing))
     }
-    val fill = LocalPalette.current.selectionBackground.toComposeColor()
+    val fill = LocalPalette.current.text.toComposeColor() // o círculo que desliza tem a cor do texto, como o botão ativo
     return onPlaced { glide.row = it }.drawBehind {
         if (shown.value == 0f) return@drawBehind
         val t = progress.value
@@ -563,7 +563,8 @@ internal fun ToolbarIcon(
     val tint by animateColorAsState(
         when {
             !enabled -> palette.disabled.toComposeColor()
-            active -> palette.selectionForeground.toComposeColor()
+            // Ferramenta ativa: ícone na cor do fundo sobre o círculo na cor do texto (preto no claro, branco no escuro).
+            active -> palette.bg.toComposeColor()
             else -> palette.textDim.toComposeColor()
         },
         // A gliding circle takes a moment to arrive, so the icon turns with it rather than ahead of it.
@@ -571,7 +572,7 @@ internal fun ToolbarIcon(
     )
     val fill by animateFloatAsState(if (active && glide == null) 1f else 0f, tween(SELECT_FADE_MS), label = "toolFill")
     if (glide != null) DisposableEffect(glide, glideKey) { onDispose { glide.centers.remove(glideKey) } }
-    val circle = palette.selectionBackground.toComposeColor()
+    val circle = palette.text.toComposeColor()
     // No ripple: the circle is the feedback, and a white flash over it reads as a glitch.
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
