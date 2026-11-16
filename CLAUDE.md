@@ -49,7 +49,8 @@ O dono do projeto fala **português (Brasil)**: responda, comente e escreva os t
 ## Segredos (NUNCA no Git)
 `keystore.properties`, arquivos `.jks`/`.p12`, chaves de API (Unsplash/Pixabay). Já estão no `.gitignore`.
 
-## Decisões ainda pendentes (perguntar ao dono antes de implementar)
-- Nome final do app (provisório: "Notas+").
-- Caminho A (do zero) ou B (partir do xnotes).
-- Extensão de página: também para cima/baixo? Incluir área extra no PDF exportado? Cor da área extra?
+## Decisões tomadas (16/11/2026)
+- Nome do app: **Caderno Digital**.
+- Caminho **B**: partir do xnotes (github.com/shardulvs/xnotes-android, MIT), após avaliação da arquitetura.
+- Extensão de página: nas **quatro direções** (lados e cima/baixo); na exportação PDF o app **pergunta na hora**
+  se inclui a área extra; a área extra tem a **mesma cor do fundo** da página.

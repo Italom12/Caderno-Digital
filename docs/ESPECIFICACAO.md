@@ -148,12 +148,12 @@ Ver seções 3 a 6.
 - **Barra de rolagem rápida com miniaturas.**
 - **Inserir espaço no meio da página** (arrastar para abrir espaço, inclusive no meio de um PDF).
 
-### 5.2 Estender a página para os lados
-- Arrastar a borda esquerda/direita de qualquer página (nota ou PDF) para ganhar área em branco.
+### 5.2 Estender a página
+- Arrastar qualquer borda (esquerda, direita, cima ou baixo) de qualquer página (nota ou PDF) para ganhar área em branco.
 - O conteúdo original (PDF/escrita) não muda de posição nem de tamanho.
 - Extensão por página; recolher se a área estiver vazia; conteúdo escrito na área extra é salvo com a página.
-- **PENDENTE (perguntar ao usuário):** também para cima/baixo? Na exportação PDF, incluir a área extra
-  (ou perguntar na hora)? Cor da área extra igual ao fundo ou diferente?
+- A área extra tem a **mesma cor do fundo** da página.
+- Na exportação PDF, o app **pergunta na hora** se inclui a área extra (com opção de lembrar a escolha).
 
 ### 5.3 Marcadores e leitura
 - **Páginas favoritas** (nome e cor), painel de marcadores no documento, viram marcadores do PDF exportado.
