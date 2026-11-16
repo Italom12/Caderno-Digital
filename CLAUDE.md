@@ -34,7 +34,7 @@ O dono do projeto fala **português (Brasil)**: responda, comente e escreva os t
   (pacote novo + SHA-1 da chave debug E da chave release).
 
 ## Convenções
-- Package base: definir na Fase 0 (ex.: `com.seunome.notasplus`). Um módulo `app` no começo;
+- Package base: `com.app.cadernodigital`. Um módulo `app` no começo;
   separar `core-ink`, `core-pdf`, `core-data` quando crescer.
 - Strings em `res/values/strings.xml` (pt-BR). Sem strings fixas no código de UI.
 - Commits pequenos, em português, descrevendo o que mudou.
@@ -51,6 +51,13 @@ O dono do projeto fala **português (Brasil)**: responda, comente e escreva os t
 
 ## Decisões tomadas (16/11/2026)
 - Nome do app: **Caderno Digital**.
-- Caminho **B**: partir do xnotes (github.com/shardulvs/xnotes-android, MIT), após avaliação da arquitetura.
+- Caminho **B**: o código do xnotes (MIT) foi importado como base **própria** (sem ligação com o original,
+  sem puxar atualizações). Crédito obrigatório em `LICENSE-XNOTES` e na tela Sobre.
+- Pacote / applicationId: `com.app.cadernodigital`.
+- Modelo de dados **híbrido**: notas continuam como arquivos `.xnote` (zip com `manifest.json`) numa pasta do usuário;
+  cada arquivo ganha `uuid` + `lastModifiedAt` no manifest; o que não cabe no arquivo (cor/ícone de pasta, etiquetas,
+  favoritos, lembretes, sessões de foco) vai para um banco Room, também com `uuid` + `lastModifiedAt`.
+- Textos novos vão em `res/values/strings_caderno.xml` (pt-BR é o idioma padrão do app).
+- Direção visual: `docs/DESIGN.md`. Tema segue o aparelho ou é escolhido manualmente; há modo leitura.
 - Extensão de página: nas **quatro direções** (lados e cima/baixo); na exportação PDF o app **pergunta na hora**
   se inclui a área extra; a área extra tem a **mesma cor do fundo** da página.

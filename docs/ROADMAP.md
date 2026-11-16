@@ -4,26 +4,29 @@ Cada fase termina com um **APK testável**. Não avançar de fase com bugs grave
 Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses são as seções).
 
 ## Fase 0 — Fundação (antes de qualquer função)
-- [ ] Decidir caminho: **A** (do zero) ou **B** (partir do xnotes, MIT: github.com/shardulvs/xnotes-android).
-      Para B: clonar, ler a arquitetura, compilar, avaliar se comporta o modelo de dados abaixo.
-- [ ] Projeto Android (Kotlin + Jetpack Compose), minSdk 29, targetSdk atual, Gradle Kotlin DSL.
+- [x] Decidir caminho: **B** — o código do xnotes (MIT) virou a base própria do app (sem puxar atualizações dele).
+- [x] Projeto Android (Kotlin + Jetpack Compose), minSdk 26, targetSdk 36, Gradle Kotlin DSL; pacote `com.app.cadernodigital`.
+- [x] Interface inteira em pt-BR (idioma padrão).
+- [x] Modo leitura (mais escuro / amarelado, com intensidade) + atalho na barra lateral.
+- [x] Barra lateral nova com ícones, seções e cartão Aparência (ver `docs/DESIGN.md`).
 - [ ] Modelo de dados com **UUID + lastModifiedAt** em tudo (Room): pasta, nota, página, camada, traço/elemento,
       ligação, marcador, etiqueta, lembrete, sessão de foco.
 - [ ] Formato de arquivo das notas (pacote por nota: metadados JSON + traços binários + anexos).
-- [ ] Assinatura release configurada via `keystore.properties` (fora do Git).
-- [ ] Tema (claro/escuro/OLED, cor de destaque, Material You) e navegação base.
+- [x] Assinatura release lida de `keystore.properties` (fora do Git). Falta criar a chave nova.
+- [x] Tema (seguir o aparelho/claro/escuro/OLED, cor de destaque, Material You) e navegação base.
 
 ## Fase 1 — Base (o app já substitui o uso diário)
+> Itens marcados com (xnotes) já vieram prontos da base e só precisam de revisão/ajuste visual.
 - [ ] Pastas e subpastas com cor/ícone; lista de notas (grade/lista); busca simples; lixeira;
       seleção em massa (mover/copiar/excluir); compartilhar por qualquer app. (1.1, 1.3)
-- [ ] Caderno com páginas: estilos de página, tamanhos de papel, rolagem vertical/horizontal. (5.1)
+- [ ] Caderno com páginas: estilos de página, tamanhos de papel, rolagem vertical/horizontal. (5.1) (xnotes)
 - [ ] Motor de escrita: pressão, baixa latência, previsão, **estabilização**, borracha (traço/área/rabisco),
       laço com edição de traços, desfazer/refazer, rejeição de palma, dedo liga/desliga. (3.1, 3.2)
 - [ ] Canetas, paletas, presets; **menu circular na ponta da caneta**. (3.3, 3.4)
-- [ ] Zoom até 1000%; barra de rolagem rápida; localizador de páginas. (5.1)
-- [ ] Texto digitado básico, imagens, formas simples. (4)
-- [ ] Importar PDF e anotar; exportar PDF em qualidade total; imprimir. (6)
-- [ ] Estender página para os lados; inserir espaço no meio. (5.2, 5.1)
+- [ ] Zoom até 1000%; barra de rolagem rápida; localizador de páginas. (5.1) (xnotes)
+- [ ] Texto digitado básico, imagens, formas simples. (4) (xnotes)
+- [ ] Importar PDF e anotar; exportar PDF em qualidade total; imprimir. (6) (xnotes)
+- [ ] Estender página para os lados; inserir espaço no meio. (5.2, 5.1) (xnotes)
 - [ ] Favoritos de página, "onde eu parei", marcador de leitura. (5.3)
 - [ ] Abas de notas abertas. (1.3)
 - [ ] **Backup local + Google Drive com restauração por junção** (reaproveitar `referencia/backup/`). (12.1)

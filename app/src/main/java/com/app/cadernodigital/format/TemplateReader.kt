@@ -98,7 +98,7 @@ object TemplateReader {
                 style(top), Expr.ZERO, Expr.ZERO, Expr.FULL, Expr.FULL, null, false, children(items, 1),
             )
             return Template(
-                name = (top["name"] as? String)?.takeIf { it.isNotBlank() } ?: "Untitled",
+                name = (top["name"] as? String)?.takeIf { it.isNotBlank() } ?: "Sem título",
                 id = top["id"] as? String,
                 description = top["description"] as? String,
                 author = top["author"] as? String,

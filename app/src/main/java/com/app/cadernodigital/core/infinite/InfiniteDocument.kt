@@ -98,7 +98,7 @@ class InfiniteDocument(
     val title: String
         get() = displayName?.let { Paths.stem(it) }
             ?: path?.let { Paths.stem(it) }
-            ?: "Untitled"
+            ?: "Sem título"
 
     /**
      * A pointer snapshot for the writer: this document's metadata, its own copy of the item list and

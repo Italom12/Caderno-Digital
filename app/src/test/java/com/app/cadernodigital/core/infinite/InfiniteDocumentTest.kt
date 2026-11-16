@@ -227,7 +227,7 @@ class InfiniteDocumentTest {
     }
 
     @Test fun titleFallsBackThroughDisplayNameThenPath() {
-        assertEquals("Untitled", InfiniteDocument().title)
+        assertEquals("Sem título", InfiniteDocument().title)
         assertEquals("plan", InfiniteDocument(path = "/x/plan.xcanvas").title)
         assertEquals("real", InfiniteDocument(path = "/x/plan.xcanvas", displayName = "real.xcanvas").title)
     }

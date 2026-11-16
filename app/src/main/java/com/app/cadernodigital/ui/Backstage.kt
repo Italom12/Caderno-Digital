@@ -1,5 +1,14 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Brightness4
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -309,7 +318,7 @@ private fun BackstageContent(
     LaunchedEffect(editor.browseRoot) { editor.browseRoot?.let { r -> withContext(Dispatchers.IO) { editor.purgeExpiredTrash(r, prefs.trashDays) } } }
     // Kept while its inputs hold, so folding the sidebar never recomposes the rail or the sidebar.
     val showRecent = prefs.sidebarRecent && editor.browseRoot != null
-    val nav = remember(view, shownColors, activeColor, pins, activePin, trashCount, showRecent, recentActive) {
+    val nav = remember(view, shownColors, activeColor, pins, activePin, trashCount, showRecent, recentActive, prefs.uiAppearance, prefs.readingFilter) {
         SidebarNav(
             view = view,
             homeSelected = view == BackstageView.HOME && activePin < 0 && activeColor == null && !recentActive,
@@ -327,6 +336,10 @@ private fun BackstageContent(
             onForgetColor = { c -> scope.launch { withContext(Dispatchers.IO) { editor.setColorName(c, null) } } },
             onOpenPin = { selectView(BackstageView.HOME); explorerNav = ExplorerNav(it.uri) },
             onUnpin = { editor.unpinFolder(it.uri) },
+            appearance = prefs.uiAppearance,
+            onAppearance = { editor.applyPreferences(editor.preferences.copy(uiAppearance = it)) },
+            readingFilter = prefs.readingFilter,
+            onReading = { editor.applyHomePreferences(editor.preferences.copy(readingFilter = it)) },
         )
     }
     renamingColor?.let { c -> ColorNameDialog(editor, c) { renamingColor = null } }
@@ -441,6 +454,12 @@ private class SidebarNav(
     val onForgetColor: (Rgba) -> Unit,
     val onOpenPin: (PinnedFolder) -> Unit,
     val onUnpin: (PinnedFolder) -> Unit,
+    /** Tema escolhido ("system" | "light" | "dark" | "oled") e a troca rápida pelo cartão Aparência. */
+    val appearance: String = "system",
+    val onAppearance: (String) -> Unit = {},
+    /** Filtro do modo leitura ("off" | "dim" | "warm") e a troca rápida. */
+    val readingFilter: String = "off",
+    val onReading: (String) -> Unit = {},
 )
 
 /** The full sidebar: a pane on wide screens, a slide-over drawer on phones. */
@@ -449,11 +468,15 @@ private fun BackstageSidebar(modifier: Modifier, nav: SidebarNav, onCollapse: ()
     val palette = LocalPalette.current
     Column(modifier.fillMaxHeight().background(palette.panel.toComposeColor()).padding(vertical = 12.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 18.dp, end = 6.dp, bottom = 6.dp),
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("xnotes", color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Spacer(Modifier.weight(1f))
+            AppBadge()
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.app_name), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+                Text(stringResource(R.string.sidebar_subtitle), color = palette.textDim.toComposeColor(), fontSize = 12.sp, maxLines = 1)
+            }
             Tooltip(stringResource(R.string.collapse_sidebar)) {
                 IconButton(onClick = onCollapse) {
                     Icon(XnotesIcons.prev, stringResource(R.string.collapse_sidebar), tint = palette.text.toComposeColor(), modifier = Modifier.size(22.dp))
@@ -462,6 +485,7 @@ private fun BackstageSidebar(modifier: Modifier, nav: SidebarNav, onCollapse: ()
         }
         Spacer(Modifier.height(6.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            SidebarLabel(stringResource(R.string.sidebar_library))
             Command(XnotesIcons.home, stringResource(R.string.home), selected = nav.homeSelected) { nav.onHome() }
             nav.recent?.let { on -> Command(XnotesIcons.clock, stringResource(R.string.recent), selected = on) { nav.onRecent() } }
             if (nav.colors.isNotEmpty()) {
@@ -492,6 +516,8 @@ private fun BackstageSidebar(modifier: Modifier, nav: SidebarNav, onCollapse: ()
         }
         Command(XnotesIcons.sliders, stringResource(R.string.preferences), selected = nav.view == BackstageView.PREFERENCES) { nav.onSelectView(BackstageView.PREFERENCES) }
         Command(XnotesIcons.info, stringResource(R.string.about), selected = nav.view == BackstageView.ABOUT) { nav.onSelectView(BackstageView.ABOUT) }
+        Spacer(Modifier.height(8.dp))
+        QuickLookCard(nav)
     }
 }
 
@@ -590,25 +616,110 @@ private fun BackstageMain(
 @Composable
 private fun Command(icon: ImageVector, label: String, selected: Boolean = false, count: String? = null, onClick: () -> Unit) {
     val palette = LocalPalette.current
+    val pill = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .padding(horizontal = 10.dp, vertical = 1.dp)
+            .height(44.dp)
+            .clip(pill)
             .then(if (selected) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = label, tint = (if (selected) palette.selectionForeground else palette.accent).toComposeColor(), modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(14.dp))
         Text(
             label,
             color = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor(),
             fontSize = 15.sp,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        if (count != null) Text(count, color = palette.textDim.toComposeColor(), fontSize = 13.sp)
+        if (count != null) {
+            Text(
+                count,
+                color = palette.textDim.toComposeColor(),
+                fontSize = 12.sp,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(palette.border.toComposeColor().copy(alpha = 0.5f))
+                    .padding(horizontal = 7.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+/** O selo do app no topo da barra lateral: um quadrado arredondado na cor de destaque com o ícone de caderno. */
+@Composable
+private fun AppBadge() {
+    val palette = LocalPalette.current
+    Box(
+        Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(palette.selectionBackground.toComposeColor()),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.AutoStories, null, tint = palette.selectionForeground.toComposeColor(), modifier = Modifier.size(20.dp))
+    }
+}
+
+/**
+ * O cartão Aparência no rodapé da barra lateral: tema (seguir o aparelho, claro, escuro) e modo
+ * leitura (desligado, mais escuro, amarelado) a um toque, sem abrir as configurações.
+ */
+@Composable
+private fun QuickLookCard(nav: SidebarNav) {
+    val palette = LocalPalette.current
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(palette.border.toComposeColor().copy(alpha = 0.35f))
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.quick_look), color = palette.textDim.toComposeColor(), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        QuickRow(
+            listOf(
+                Triple("system", Icons.Rounded.BrightnessAuto, R.string.theme_system),
+                Triple("light", Icons.Rounded.LightMode, R.string.theme_light),
+                Triple("dark", Icons.Rounded.DarkMode, R.string.theme_dark),
+            ),
+            selected = if (nav.appearance == "oled") "dark" else nav.appearance,
+            onPick = nav.onAppearance,
+        )
+        QuickRow(
+            listOf(
+                Triple("off", Icons.Rounded.VisibilityOff, R.string.reading_off),
+                Triple("dim", Icons.Rounded.Brightness4, R.string.reading_dim),
+                Triple("warm", Icons.Rounded.WbTwilight, R.string.reading_warm),
+            ),
+            selected = nav.readingFilter,
+            onPick = nav.onReading,
+        )
+    }
+}
+
+/** Uma fileira segmentada de ícones; o escolhido ganha o fundo de seleção. */
+@Composable
+private fun QuickRow(options: List<Triple<String, ImageVector, Int>>, selected: String, onPick: (String) -> Unit) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.panel.toComposeColor()).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        for ((id, icon, label) in options) {
+            val on = id == selected
+            val name = stringResource(label)
+            Box(
+                Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(10.dp))
+                    .background(if (on) palette.selectionBackground.toComposeColor() else Color.Transparent)
+                    .clickable(onClickLabel = name) { onPick(id) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, name, tint = (if (on) palette.selectionForeground else palette.textDim).toComposeColor(), modifier = Modifier.size(18.dp))
+            }
+        }
     }
 }
 
@@ -651,12 +762,12 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean = false
 @Composable
 private fun SidebarLabel(text: String) {
     Text(
-        text,
+        text.uppercase(),
         color = LocalPalette.current.textDim.toComposeColor(),
         fontSize = 12.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.4.sp,
-        modifier = Modifier.padding(start = 18.dp, top = 16.dp, bottom = 6.dp),
+        letterSpacing = 0.8.sp,
+        modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 6.dp),
     )
 }
 
@@ -903,7 +1014,7 @@ private fun ExplorerSection(
                         }
                     }
                     Spacer(Modifier.width(4.dp))
-                    Text("xnotes", color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Text(stringResource(R.string.app_name), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 }
             }
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {

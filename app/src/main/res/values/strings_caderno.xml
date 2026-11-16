@@ -7,4 +7,12 @@
     <string name="reading_dim">Mais escuro</string>
     <string name="reading_warm">Amarelado</string>
     <string name="reading_intensity">Intensidade: %1$d%%</string>
+    <string name="about_credits">Créditos</string>
+    <string name="about_based_on">O Caderno Digital foi construído a partir do xnotes, de Shardul Vikram Singh, distribuído sob a licença MIT.</string>
+    <string name="about_xnotes_license">Licença do xnotes</string>
+    <string name="about_xnotes_source">Código original</string>
+    <string name="about_libraries">Também usa PdfBox-Android e PDFium (Apache 2.0 / BSD), CommonMark, AndroidSVG, Tree-sitter, Material Color Utilities e fontes com licença OFL/Apache, cada uma com sua licença incluída no app.</string>
+    <string name="sidebar_subtitle">Suas notas e cadernos</string>
+    <string name="sidebar_library">Biblioteca</string>
+    <string name="quick_look">Aparência</string>
 </resources>

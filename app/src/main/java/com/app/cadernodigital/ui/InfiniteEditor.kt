@@ -174,7 +174,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     var zoomLocked by mutableStateOf(false)
         private set
 
-    var title by mutableStateOf("Untitled")
+    var title by mutableStateOf("Sem título")
         private set
 
     var canUndo by mutableStateOf(false)

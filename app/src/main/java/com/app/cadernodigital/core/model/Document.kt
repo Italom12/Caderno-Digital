@@ -60,7 +60,7 @@ class Document(
     val title: String
         get() = displayName?.let { Paths.stem(it) }
             ?: path?.let { Paths.stem(it) }
-            ?: "Untitled"
+            ?: "Sem título"
 
     val hasPdf: Boolean get() = pdfFile != null
 

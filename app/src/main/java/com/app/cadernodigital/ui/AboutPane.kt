@@ -58,17 +58,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val REPO_URL = "https://github.com/shardulvs/xnotes-android"
-private const val SPONSOR_URL = "https://github.com/sponsors/shardulvs"
-private const val ISSUES_URL = "https://github.com/shardulvs/xnotes-android/issues/new"
-private const val FDROID_URL = "https://f-droid.org/en/packages/com.app.cadernodigital"
 private const val LICENSE_URL = "https://github.com/shardulvs/xnotes-android/blob/master/LICENSE"
-private const val MIN_FILL_MS = 120L
 
 /**
- * The About backstage pane: app identity + the one place that points users back at the
- * project. Since the app ships with no accounts or telemetry, these links are the only
- * feedback channel. The bug/feature links open GitHub's new-issue form with the body
- * pre-filled (app version + device + OS for bug reports). Back from here returns to Home.
+ * A tela Sobre: nome e versão do app e os créditos de código aberto (a base xnotes, MIT, e as
+ * bibliotecas usadas). Voltar daqui leva ao Início.
  */
 @Composable
 fun AboutPane() {
@@ -100,9 +94,9 @@ fun AboutPane() {
             Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(top = 16.dp, bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppIconImage(icon, 72.dp, "xnotes", Modifier.holdForIconPicker(openPicker))
+            AppIconImage(icon, 72.dp, stringResource(R.string.app_name), Modifier.holdForIconPicker(openPicker))
             Spacer(Modifier.height(16.dp))
-            Text("xnotes", color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 24.sp)
+            Text(stringResource(R.string.app_name), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 24.sp)
             Spacer(Modifier.height(5.dp))
             Text(
                 stringResource(R.string.app_tagline),
@@ -124,127 +118,41 @@ fun AboutPane() {
             }
 
             Spacer(Modifier.height(28.dp))
-            Text(stringResource(R.string.help_make_better), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(Modifier.height(14.dp))
-
-            // Three buttons, side by side; each fills with the selection container while pressed.
-            Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Crédito obrigatório da licença MIT da base do app.
+            Column(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+                    .border(1.dp, palette.border.toComposeColor(), MaterialTheme.shapes.large)
+                    .padding(18.dp),
             ) {
-                AboutButton(XnotesIcons.bug, stringResource(R.string.report_bug)) { open(bugReportUrl(version)) }
-                AboutButton(XnotesIcons.idea, stringResource(R.string.request_feature)) { open(featureRequestUrl()) }
-                AboutButton(XnotesIcons.heart, stringResource(R.string.sponsor)) { open(SPONSOR_URL) }
-            }
-
-            Spacer(Modifier.height(26.dp))
-            // Quiet, single-line growth nudge (a link, never a popup).
-            Row(
-                Modifier.clickable { open(REPO_URL) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.enjoying_xnotes), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
-                Text(stringResource(R.string.star_on_github), color = palette.accent.toComposeColor(), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            }
-
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.mit_license), color = palette.textDim.toComposeColor(), fontSize = 11.sp, modifier = Modifier.clickable { open(LICENSE_URL) })
-                Text("   ·   ", color = palette.textDim.toComposeColor(), fontSize = 11.sp)
-                Text("F-Droid", color = palette.textDim.toComposeColor(), fontSize = 11.sp, modifier = Modifier.clickable { open(FDROID_URL) })
+                Text(stringResource(R.string.about_credits), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.about_based_on), color = palette.textDim.toComposeColor(), fontSize = 13.sp, lineHeight = 18.sp)
+                Spacer(Modifier.height(10.dp))
+                Row {
+                    Text(
+                        stringResource(R.string.about_xnotes_license),
+                        color = palette.accent.toComposeColor(), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clickable { open(LICENSE_URL) },
+                    )
+                    Text("   ·   ", color = palette.textDim.toComposeColor(), fontSize = 13.sp)
+                    Text(
+                        stringResource(R.string.about_xnotes_source),
+                        color = palette.accent.toComposeColor(), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clickable { open(REPO_URL) },
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.about_libraries), color = palette.textDim.toComposeColor(), fontSize = 12.sp, lineHeight = 16.sp)
             }
         }
     }
     if (picking) IconPicker(icon, onPick = { AppIcons.apply(ctx, it); icon = it }, onDismiss = { picking = false })
 }
 
-/** A link button: line glyph above a label. Fills with the selection container while pressed. */
-@Composable
-private fun RowScope.AboutButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    val interaction = remember { MutableInteractionSource() }
-    // Keep the pressed fill visible for a minimum time so even a millisecond tap registers.
-    var pressed by remember { mutableStateOf(false) }
-    LaunchedEffect(interaction) {
-        val scope = this
-        var pressedAt = 0L
-        var clearJob: Job? = null
-        interaction.interactions.collect { event ->
-            when (event) {
-                is PressInteraction.Press -> {
-                    clearJob?.cancel()
-                    pressedAt = System.currentTimeMillis()
-                    pressed = true
-                }
-                is PressInteraction.Release, is PressInteraction.Cancel -> {
-                    val remaining = MIN_FILL_MS - (System.currentTimeMillis() - pressedAt)
-                    clearJob?.cancel()
-                    clearJob = scope.launch {
-                        if (remaining > 0) delay(remaining)
-                        pressed = false
-                    }
-                }
-            }
-        }
-    }
-    val accent = palette.accent.toComposeColor()
-    val onAccent = palette.selectionForeground.toComposeColor()
-    Column(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .clip(MaterialTheme.shapes.medium)
-            .background(if (pressed) palette.selectionBackground.toComposeColor() else Color.Transparent)
-            .border(1.dp, if (pressed) accent else palette.border.toComposeColor(), MaterialTheme.shapes.medium)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, null, tint = if (pressed) onAccent else accent, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            label,
-            color = if (pressed) onAccent else palette.text.toComposeColor(),
-            fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.Center,
-        )
-    }
-}
-
 private fun copyVersion(ctx: Context, version: String) {
     runCatching {
         val clip = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clip.setPrimaryClip(ClipData.newPlainText("xnotes version", "xnotes $version"))
+        clip.setPrimaryClip(ClipData.newPlainText(ctx.getString(R.string.app_name), ctx.getString(R.string.app_name) + " " + version))
         Toast.makeText(ctx, ctx.getString(R.string.version_copied), Toast.LENGTH_SHORT).show()
     }
-}
-
-/** GitHub new-issue link with a bug template and the reporter's version/device/OS pre-filled. */
-private fun bugReportUrl(version: String): String {
-    val body = """
-        **What happened?**
-
-
-        **Steps to reproduce**
-        1.
-        2.
-
-        **What did you expect instead?**
-
-
-        ---
-        xnotes ${version.ifEmpty { "(unknown)" }}
-        ${Build.MANUFACTURER} ${Build.MODEL}
-        Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
-    """.trimIndent()
-    return "$ISSUES_URL?title=${Uri.encode("[Bug] ")}&body=${Uri.encode(body)}"
-}
-
-/** GitHub new-issue link with a lightweight feature template. */
-private fun featureRequestUrl(): String {
-    val body = """
-        **What would you like xnotes to do?**
-
-    """.trimIndent()
-    return "$ISSUES_URL?title=${Uri.encode("[Feature] ")}&body=${Uri.encode(body)}"
 }
