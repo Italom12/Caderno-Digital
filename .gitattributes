@@ -1,0 +1,14 @@
+# Quebras de linha padronizadas
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+gradlew text eol=lf
+
+# Binários
+*.png binary
+*.jpg binary
+*.webp binary
+*.pdf binary
+*.jar binary
+*.ttf binary
+*.otf binary

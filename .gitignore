@@ -1,0 +1,28 @@
+# Android / Gradle
+.gradle/
+build/
+*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Segredos — NUNCA enviar
+keystore.properties
+*.jks
+*.keystore
+*.p12
+secrets.properties
+
+# Modelos de IA baixados (grandes)
+*.task
+*.tflite
+*.bin
+*.gguf
