@@ -307,6 +307,8 @@ fun PreferencesPane(
             OptionDropdown(tapOptions, prefs.threeFingerTap) { update(prefs.copy(threeFingerTap = it)) }
             FieldLabel(stringResource(R.string.pref_stylus_double_tap))
             OptionDropdown(tapOptions, prefs.stylusDoubleTap) { update(prefs.copy(stylusDoubleTap = it)) }
+            CheckRow(stringResource(R.string.pref_radial_on_hold), prefs.radialOnHold) { update(prefs.copy(radialOnHold = it)) }
+            Text(stringResource(R.string.pref_radial_on_hold_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
             FieldLabel(stringResource(R.string.pref_stylus_button_tap))
             OptionDropdown(tapOptions, prefs.stylusButtonTap) { update(prefs.copy(stylusButtonTap = it)) }
             FieldLabel(stringResource(R.string.pref_redmi_buttons))

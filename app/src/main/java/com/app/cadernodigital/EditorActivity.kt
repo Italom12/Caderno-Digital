@@ -241,8 +241,59 @@ class EditorActivity : ComponentActivity() {
         return super.dispatchGenericMotionEvent(ev)
     }
 
+    // Segurar a caneta parada abre o menu circular (quando a opção está ligada).
+    private val holdHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var holdStart: android.graphics.PointF? = null
+    private var holdFired = false
+    private val holdOpen = Runnable {
+        val ed = editor ?: return@Runnable
+        holdFired = true
+        // Desfaz o traço que tinha começado e abre o menu onde a caneta está.
+        val now = android.os.SystemClock.uptimeMillis()
+        val p = holdStart ?: android.graphics.PointF(0f, 0f)
+        val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, p.x, p.y, 0)
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
+        ed.openRadialMenu()
+    }
+
+    /** True quando o evento foi usado pelo gesto de segurar (e não deve chegar à página). */
+    private fun holdForRadial(ev: MotionEvent): Boolean {
+        val ed = editor ?: return false
+        val stylus = ev.pointerCount > 0 && ev.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                holdFired = false
+                holdHandler.removeCallbacks(holdOpen)
+                if (stylus && ed.noteOpen && ed.radialMenuAt == null && ed.preferences.radialOnHold) {
+                    holdStart = android.graphics.PointF(ev.x, ev.y)
+                    holdHandler.postDelayed(holdOpen, HOLD_FOR_RADIAL_MS)
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (holdFired) return true
+                val s = holdStart
+                val slop = 10f * resources.displayMetrics.density
+                if (s != null && kotlin.math.hypot(ev.x - s.x, ev.y - s.y) > slop) {
+                    holdHandler.removeCallbacks(holdOpen)
+                    holdStart = null
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                holdHandler.removeCallbacks(holdOpen)
+                holdStart = null
+                if (holdFired) {
+                    holdFired = false
+                    return true
+                }
+            }
+        }
+        return holdFired
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         com.app.cadernodigital.ui.PenTip.update(ev)
+        if (holdForRadial(ev)) return true
         StylusButtonLatch.clicks.onTouch(ev) // a side-button press with the pen tip down is a hold, never a click
         val standard = standardPenAction(ev.actionMasked)
         if (standard < 0 || ev.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) {
@@ -2109,3 +2160,6 @@ private fun displayNameOf(resolver: android.content.ContentResolver, uri: Uri): 
         } else null
     }
 }.getOrNull()
+
+/** Quanto a caneta precisa ficar parada para abrir o menu circular. */
+private const val HOLD_FOR_RADIAL_MS = 550L

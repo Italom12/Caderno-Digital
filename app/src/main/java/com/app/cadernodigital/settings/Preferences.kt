@@ -51,6 +51,8 @@ data class Preferences(
     /** Action mapped to a stylus barrel double-tap (pens with no side button, e.g. Huawei M-Pencil
      *  whose double-tap arrives as keycode 718); "none" (default) disables it. */
     val stylusDoubleTap: String = RADIAL_MENU,
+    /** Abrir o menu circular ao encostar a caneta e segurar parada (desligado: não atrapalha o ajuste de formas). */
+    val radialOnHold: Boolean = false,
     /** Action mapped to a momentary stylus side-button click (pens that report the button as a vendor
      *  key press rather than a held state, e.g. HONOR Magic-Pencil whose click arrives as keycode
      *  333); "none" (default) disables it. */
@@ -149,6 +151,7 @@ data class Preferences(
         .put("three_finger_tap", threeFingerTap)
         .put("stylus_double_tap", stylusDoubleTap)
         .put("menu_circular_v1", true)
+        .put("radial_on_hold", radialOnHold)
         .put("stylus_button_tap", stylusButtonTap)
         .put("stylus_button_1_tap", stylusButton1Tap)
         .put("stylus_button_2_tap", stylusButton2Tap)
@@ -300,6 +303,7 @@ data class Preferences(
                 twoFingerTap = tapAction("two_finger_tap"),
                 threeFingerTap = tapAction("three_finger_tap"),
                 stylusDoubleTap = penTap("stylus_double_tap"),
+                radialOnHold = o.optBoolean("radial_on_hold", false),
                 stylusButtonTap = penTap("stylus_button_tap"),
                 stylusButton1Tap = penTap("stylus_button_1_tap"),
                 stylusButton2Tap = tapAction("stylus_button_2_tap"),

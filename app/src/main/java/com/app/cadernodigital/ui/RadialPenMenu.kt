@@ -1,5 +1,6 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -71,6 +72,10 @@ private val R_COLORS = 124.dp
 private val R_ARC = 152.dp
 private val MENU_RADIUS = 170.dp
 
+/** Espaço acima do disco para o carrossel das favoritas, e quanto do arco ele ocupa (graus). */
+private val CAROUSEL_SPACE = 64.dp
+private const val CAROUSEL_SPAN = 110f
+
 /** Os arcos de ajuste, em graus do Compose (0 = direita, sentido horário): espessura à esquerda, transparência à direita. */
 private const val ARC_SPAN = 100f
 private const val LEFT_START = 130f
@@ -94,6 +99,7 @@ private fun toolIcon(t: Tool): ImageVector = when (t) {
  * transparência (direita). Abre com mola a partir de [at] (pixels da janela), longe das bordas,
  * e fecha ao tocar fora.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
     val palette = LocalPalette.current
@@ -103,6 +109,8 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
     var moreColors by remember { mutableStateOf(false) }
     // Sobe a cada ajuste nos arcos, para reler a configuração da ferramenta.
     var bump by remember { mutableStateOf(0) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var presets by remember { mutableStateOf(com.app.cadernodigital.platform.PenPresets.list(ctx)) }
 
     val tool = editor.tool
     val stroke = tool.isStroke
@@ -113,6 +121,10 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
     val ink = colors.getOrNull(active)?.toComposeColor() ?: palette.text.toComposeColor()
     val widthFrac = ((cfg.baseWidth - range.start) / (range.endInclusive - range.start)).toFloat().coerceIn(0f, 1f)
     val alphaFrac = ((ink.alpha - 0.1f) / 0.9f).coerceIn(0f, 1f)
+    // O arrasto nos arcos lê os valores de agora sem reiniciar o gesto a cada mudança de cor.
+    val liveTool by androidx.compose.runtime.rememberUpdatedState(tool)
+    val liveColors by androidx.compose.runtime.rememberUpdatedState(colors)
+    val liveActive by androidx.compose.runtime.rememberUpdatedState(active)
 
     BoxWithConstraints(
         Modifier.fillMaxSize()
@@ -125,7 +137,9 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
         val margin = with(density) { 8.dp.toPx() }
         // Posição inteligente: dentro da tela, com o menu inteiro visível.
         val raw = if (at.isSpecified) at else Offset(wPx / 2, hPx / 2)
-        val c = Offset(raw.x.coerceIn(rPx + margin, (wPx - rPx - margin).coerceAtLeast(rPx + margin)), raw.y.coerceIn(rPx + margin, (hPx - rPx - margin).coerceAtLeast(rPx + margin)))
+        // Em cima sobra espaço para o carrossel das canetas favoritas.
+        val top = rPx + with(density) { CAROUSEL_SPACE.toPx() }
+        val c = Offset(raw.x.coerceIn(rPx + margin, (wPx - rPx - margin).coerceAtLeast(rPx + margin)), raw.y.coerceIn(top, (hPx - rPx - margin).coerceAtLeast(top)))
         val box = MENU_RADIUS * 2
 
         Box(
@@ -139,7 +153,7 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
                 Modifier.fillMaxSize()
                     .shadow(24.dp, CircleShape, ambientColor = Color(0x40000000), spotColor = Color(0x40000000))
                     .clip(CircleShape)
-                    .pointerInput(tool, stroke, colors, active) {
+                    .pointerInput(Unit) {
                         val arcIn = R_ARC.toPx() - 22.dp.toPx()
                         val arcOut = R_ARC.toPx() + 22.dp.toPx()
                         val mid = Offset(size.width / 2f, size.height / 2f)
@@ -150,10 +164,14 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
                             val a = Math.toDegrees(atan2(d.y.toDouble(), d.x.toDouble())).toFloat()
                             val left = ((a + 360f) % 360f).let { if (it in LEFT_START..LEFT_START + ARC_SPAN) (it - LEFT_START) / ARC_SPAN else null }
                             val right = if (a in RIGHT_START..RIGHT_START + ARC_SPAN) (RIGHT_START + ARC_SPAN - a) / ARC_SPAN else null
+                            val tool = liveTool
+                            val colors = liveColors
+                            val active = liveActive
                             when {
                                 // Espessura: sobe ao girar para cima (de baixo para o alto do arco esquerdo).
-                                left != null && stroke -> {
+                                left != null && tool.isStroke -> {
                                     val v = 1f - left
+                                    val range = ToolConversions.widthRange(tool)
                                     val w = range.start + (range.endInclusive - range.start) * v
                                     editor.updateToolConfig(tool, editor.toolConfig(tool).copy(baseWidth = ToolConversions.snapWidth(tool, w)))
                                     bump++
@@ -247,7 +265,7 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
             }
 
             // O anel das cores (as da barra) e o botão de mais cores.
-            val slots = colors.size + 1
+            val slots = colors.size + 2
             colors.forEachIndexed { i, col ->
                 val deg = -90f + 360f / slots * i + 360f / slots / 2
                 RingItem(deg, R_COLORS, 30.dp) {
@@ -268,6 +286,75 @@ fun RadialPenMenu(editor: Editor, at: Offset, onDismiss: () -> Unit) {
                 ) {
                     Icon(Icons.Rounded.Add, stringResource(R.string.radial_more_colors), tint = palette.text.toComposeColor(), modifier = Modifier.size(18.dp))
                     if (moreColors && colors.isNotEmpty()) ColorSwitcherPopup(editor, active) { moreColors = false }
+                }
+            }
+            // Conta-gotas: o menu sai da frente, você toca na página e a cor vai para a bolinha ativa.
+            RingItem(-90f + 360f / slots * (colors.size + 1) + 360f / slots / 2, R_COLORS, 30.dp) {
+                Box(
+                    Modifier.size(30.dp).clip(CircleShape).background(palette.surface.toComposeColor())
+                        .border(1.dp, palette.border.toComposeColor(), CircleShape)
+                        .clickable {
+                            val reopen = editor.radialMenuAt
+                            editor.radialMenuAt = null
+                            Eyedropper.arm { picked ->
+                                if (colors.isNotEmpty()) editor.setSwatchColor(active, picked)
+                                editor.radialMenuAt = reopen
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(XnotesIcons.eyedropper, stringResource(R.string.radial_eyedropper), tint = palette.text.toComposeColor(), modifier = Modifier.size(16.dp)) }
+            }
+        }
+
+        // Carrossel em arco com as canetas favoritas (tipo + cor + espessura), acima do disco.
+        val items = presets.size + 1
+        val step = if (items <= 1) 0f else (CAROUSEL_SPAN / (items - 1)).coerceAtMost(16f)
+        val firstDeg = -90f - step * (items - 1) / 2f
+        val ringR = with(density) { (MENU_RADIUS + 30.dp).toPx() }
+        val itemPx = with(density) { 44.dp.toPx() }
+        for (i in 0 until items) {
+            val deg = firstDeg + step * i
+            val rad = Math.toRadians(deg.toDouble())
+            val px = c.x + ringR * cos(rad).toFloat() - itemPx / 2
+            val py = c.y + ringR * sin(rad).toFloat() - itemPx / 2
+            val pop = remember { Animatable(0f) }
+            LaunchedEffect(i, items) { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)) }
+            Box(
+                Modifier.offset { IntOffset(px.roundToInt(), py.roundToInt()) }.size(44.dp)
+                    .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                    .shadow(8.dp, CircleShape).clip(CircleShape)
+                    .background(if (palette.isDark) Color(0xFF232327) else Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (i == presets.size) {
+                    // "+": guarda a caneta atual como favorita.
+                    Box(Modifier.fillMaxSize().clickable {
+                        if (stroke && colors.isNotEmpty()) {
+                            presets = com.app.cadernodigital.platform.PenPresets.add(ctx, com.app.cadernodigital.platform.PenPresets.Preset(tool, colors[active], editor.toolConfig(tool).baseWidth))
+                        }
+                    }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Add, stringResource(R.string.radial_save_preset), tint = palette.text.toComposeColor(), modifier = Modifier.size(20.dp))
+                    }
+                } else {
+                    val pr = presets[i]
+                    Box(
+                        Modifier.fillMaxSize().combinedClickable(
+                            onClick = {
+                                // Aplica: o tipo de caneta, a espessura e a cor (a bolinha igual, ou a ativa recolorida).
+                                editor.selectTool(pr.tool)
+                                editor.updateToolConfig(pr.tool, editor.toolConfig(pr.tool).copy(baseWidth = pr.width))
+                                val same = colors.indexOfFirst { it == pr.color }
+                                if (same >= 0) editor.pickColor(same) else if (colors.isNotEmpty()) editor.setSwatchColor(active, pr.color)
+                                bump++
+                            },
+                            onLongClick = { presets = com.app.cadernodigital.platform.PenPresets.remove(ctx, i) },
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(toolIcon(pr.tool), stringResource(R.string.radial_preset, stringResource(pr.tool.labelRes)), tint = pr.color.toComposeColor().copy(alpha = 1f), modifier = Modifier.size(24.dp))
+                        // A espessura num pontinho embaixo.
+                        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp).size((2 + pr.width.coerceIn(0.5, 8.0)).dp).clip(CircleShape).background(pr.color.toComposeColor().copy(alpha = 1f)))
+                    }
                 }
             }
         }

@@ -168,4 +168,9 @@
     <string name="radial_opacity">Transparência</string>
     <string name="radial_close">Fechar menu circular</string>
     <string name="radial_more_colors">Mais cores</string>
+    <string name="radial_eyedropper">Conta-gotas</string>
+    <string name="radial_save_preset">Salvar esta caneta nas favoritas</string>
+    <string name="radial_preset">Caneta favorita: %1$s (toque longo para remover)</string>
+    <string name="pref_radial_on_hold">Abrir o menu circular segurando a caneta parada</string>
+    <string name="pref_radial_on_hold_help">Encoste a caneta e espere um instante sem mexer. Desligado por padrão, para não atrapalhar o ajuste de formas.</string>
 </resources>
