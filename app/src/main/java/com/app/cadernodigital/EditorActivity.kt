@@ -400,6 +400,36 @@ private fun EditorScreen(
         backstageView = com.app.cadernodigital.ui.BackstageView.HOME
         editor.goHomeAll()
     }
+    // Cópia de segurança: importar um backup de qualquer lugar (juntando) e salvar uma cópia onde o usuário quiser.
+    val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val root = editor.browseRoot
+        if (uri != null && root != null) scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val r = runCatching {
+                com.app.cadernodigital.platform.LocalBackups.lock.lock()
+                try {
+                    context.contentResolver.openInputStream(uri)!!.use { com.app.cadernodigital.platform.NotebookBackup.merge(context, root, it) }
+                } finally { com.app.cadernodigital.platform.LocalBackups.lock.unlock() }
+            }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                editor.message = r.fold(
+                    { context.getString(R.string.backup_merged, it.added, it.updated, it.kept) },
+                    { context.getString(R.string.backup_not_backup) },
+                )
+                editor.refreshThumbnails()
+            }
+        }
+    }
+    val saveBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val root = editor.browseRoot
+        if (uri != null && root != null) scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri, "wt")!!.use { com.app.cadernodigital.platform.NotebookBackup.write(context, root, it) }
+            }.isSuccess
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                editor.message = context.getString(if (ok) R.string.backup_done else R.string.backup_failed)
+            }
+        }
+    }
     val startScan: () -> Unit = {
         val activity = context as? android.app.Activity
         if (activity != null) {
@@ -1017,6 +1047,8 @@ private fun EditorScreen(
                     importPdf = { if (editor.browseRoot != null) importPdfLauncher.launch(arrayOf("application/pdf")) else pickRootLauncher.launch(null) },
                     pickRoot = { pickRootLauncher.launch(null) },
                     scan = startScan,
+                    importBackup = { importBackupLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                    saveBackupCopy = { saveBackupLauncher.launch("caderno-backup-${java.time.LocalDate.now()}.zip") },
                     showBackstage = { backstageView = it },
                     exitApp = { (context as? android.app.Activity)?.finish() },
                 ),

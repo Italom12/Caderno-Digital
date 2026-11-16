@@ -74,6 +74,10 @@ class HomeActions(
     val pickRoot: () -> Unit,
     /** Digitalizar um documento com a câmera; o resultado vira uma nota nova. */
     val scan: () -> Unit,
+    /** Escolher um backup (.zip) de qualquer lugar e juntar com o caderno. */
+    val importBackup: () -> Unit,
+    /** Gravar um backup num lugar escolhido pelo usuário. */
+    val saveBackupCopy: () -> Unit,
     val showBackstage: (BackstageView) -> Unit,
     val exitApp: () -> Unit,
 )
@@ -95,6 +99,10 @@ fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (create
     // Troca de aba sem animação quando logo em seguida abre outra tela (Nova nota, Digitalizar):
     // duas animações juntas deixavam a tela de criar meio transparente.
     var instant by remember { mutableStateOf(false) }
+    var backupOpen by rememberSaveable { mutableStateOf(false) }
+    // Agenda (ou cancela) o backup automático diário conforme a preferência.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.app.cadernodigital.platform.LocalBackups.schedule(context) }
     val root = editor.browseRoot
     val data by produceState<HomeData?>(null, root, editor.noteOpen, refresh) {
         value = root?.let { r -> withContext(Dispatchers.IO) { runCatching { loadHomeData(editor, r) }.getOrNull() } }
@@ -154,13 +162,17 @@ fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (create
                                 onChanged = { refresh++ })
                             HomeTab.ARMAZENAMENTO -> StorageTab(editor, data, onChanged = { refresh++ }, onOpenTrash = { toBackstage(BackstageView.TRASH) })
                             HomeTab.IA -> AiTab(data)
-                            else -> ProfileTab(editor, data, toBackstage)
+                            else -> ProfileTab(editor, data, toBackstage, onBackup = { backupOpen = true })
                         }
                     }
                 }
             }
         }
-        PillNav(tabs, tab, { go(HomeTab.entries[it]) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp))
+        if (backupOpen) {
+            BackupScreen(editor, actions.importBackup, actions.saveBackupCopy, onChanged = { refresh++ }, onClose = { backupOpen = false })
+        } else {
+            PillNav(tabs, tab, { go(HomeTab.entries[it]) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp))
+        }
     }
 }
 

@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
@@ -53,7 +54,7 @@ import com.app.cadernodigital.ui.theme.toComposeColor
 
 /** Perfil: o caderno neste aparelho, aparência (tema e modo leitura) e atalhos para configurações, lixeira e sobre. */
 @Composable
-fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit) {
+fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, onBackup: () -> Unit) {
     val palette = LocalPalette.current
     val prefs = remember(editor.prefsVersion) { editor.preferences }
     Column(
@@ -105,6 +106,7 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit) {
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cardColor()).border(1.dp, palette.border.toComposeColor(), RoundedCornerShape(24.dp))) {
+                LinkRow(Icons.Rounded.Backup, stringResource(R.string.backup_title), stringResource(R.string.home_profile_backup_sub), onClick = onBackup)
                 LinkRow(Icons.Rounded.Settings, stringResource(R.string.preferences), stringResource(R.string.home_profile_settings_sub)) { open(BackstageView.PREFERENCES) }
                 LinkRow(Icons.Rounded.Delete, stringResource(R.string.trash), stringResource(R.string.home_profile_trash_sub)) { open(BackstageView.TRASH) }
                 LinkRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.home_profile_about_sub)) { open(BackstageView.ABOUT) }

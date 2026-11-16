@@ -132,6 +132,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.icons.lucide)
     implementation(libs.mlkit.document.scanner)
+    implementation(libs.androidx.work)
     implementation(libs.pdfbox.android)
     implementation(libs.androidsvg)
     implementation(libs.latex.base)

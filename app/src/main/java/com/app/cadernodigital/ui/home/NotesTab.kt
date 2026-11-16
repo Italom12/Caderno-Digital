@@ -250,7 +250,13 @@ private fun StatusBody(onNew: () -> Unit, onImport: () -> Unit, onFolders: () ->
         Spacer(Modifier.width(12.dp))
         Column {
             Text(stringResource(R.string.home_saved_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.home_saved_sub), color = Color(0x8CFFFFFF), fontSize = 13.sp)
+            // O último backup de verdade (local); sem nenhum, um lembrete de onde fazer.
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val last = remember { com.app.cadernodigital.platform.LocalBackups.lastBackup(ctx) }
+            Text(
+                if (last > 0) stringResource(R.string.home_saved_sub_last, agoText(last, System.currentTimeMillis())) else stringResource(R.string.home_saved_sub),
+                color = Color(0x8CFFFFFF), fontSize = 13.sp,
+            )
         }
     }
     Spacer(Modifier.height(14.dp))

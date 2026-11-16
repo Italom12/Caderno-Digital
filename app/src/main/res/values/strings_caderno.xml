@@ -35,7 +35,8 @@
     <string name="home_setup_internal">Usar armazenamento do app</string>
     <string name="home_setup_folder">Escolher uma pasta</string>
     <string name="home_saved_title">Tudo salvo neste aparelho</string>
-    <string name="home_saved_sub">O backup no Google Drive chega na próxima etapa</string>
+    <string name="home_saved_sub">Ainda sem backup. Faça um em Perfil, Cópia de segurança</string>
+    <string name="home_saved_sub_last">Último backup %1$s</string>
     <string name="home_new_note">Nova nota</string>
     <string name="home_import_pdf">Importar PDF</string>
     <string name="home_notes_on_device">notas neste aparelho</string>
@@ -101,4 +102,27 @@
     <string name="home_note_color">Cor da nota</string>
     <string name="home_note_no_color">Sem cor</string>
     <string name="home_move_to_trash">Mover para a lixeira</string>
+    <!-- Cópia de segurança -->
+    <string name="backup_title">Cópia de segurança</string>
+    <string name="home_profile_backup_sub">Backup no aparelho e restauração juntando</string>
+    <string name="backup_last">Último backup %1$s</string>
+    <string name="backup_none">Nenhum backup ainda</string>
+    <string name="backup_where">Em %1$s · guarda os %2$d mais recentes</string>
+    <string name="backup_now">Fazer backup agora</string>
+    <string name="backup_working">Fazendo backup…</string>
+    <string name="backup_import">Importar backup</string>
+    <string name="backup_save_copy">Salvar cópia em…</string>
+    <string name="backup_auto">Backup automático todo dia</string>
+    <string name="backup_auto_sub">Roda sozinho uma vez por dia, com a bateria boa</string>
+    <string name="backup_list">Backups neste aparelho</string>
+    <string name="backup_list_empty">Ainda não há backups. Toque em Fazer backup agora.</string>
+    <string name="backup_restore">Restaurar</string>
+    <string name="backup_restore_title">Restaurar juntando?</string>
+    <string name="backup_restore_text">As notas que só estão no backup voltam; as que só estão no aparelho ficam; quando a mesma nota está nos dois, fica a versão mais recente. Nada do aparelho é apagado.</string>
+    <string name="backup_done">Backup feito</string>
+    <string name="backup_failed">Não foi possível concluir. Tente de novo.</string>
+    <string name="backup_merged">Pronto. Adicionadas: %1$d · Atualizadas: %2$d · Mantidas: %3$d</string>
+    <string name="backup_drive">Google Drive</string>
+    <string name="backup_drive_sub">Em breve. Para ligar, o projeto precisa de um ID de cliente OAuth do app novo no Google Cloud.</string>
+    <string name="backup_not_backup">Este arquivo não é um backup do Caderno Digital.</string>
 </resources>
