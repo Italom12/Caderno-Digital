@@ -83,7 +83,7 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit) {
                 }
                 Spacer(Modifier.height(14.dp))
                 Segmented(
-                    listOf("system" to stringResource(R.string.theme_system), "light" to stringResource(R.string.theme_light), "dark" to stringResource(R.string.theme_dark), "oled" to stringResource(R.string.theme_oled)),
+                    listOf("system" to stringResource(R.string.theme_system), "light" to stringResource(R.string.theme_light), "dark" to stringResource(R.string.theme_dark)),
                     prefs.uiAppearance,
                 ) { editor.applyPreferences(editor.preferences.copy(uiAppearance = it)) }
                 Spacer(Modifier.height(18.dp))

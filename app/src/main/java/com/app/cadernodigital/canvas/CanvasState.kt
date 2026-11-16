@@ -766,7 +766,8 @@ class CanvasState(
         // Paginated: the row clamp centres the row when it fits, so the scroll always wins; the
         // whole strip must never be centred (a spread or a taller page would push a page off centre).
         val ox = (if (!verticalScroll || cw >= clearW) -scrollX else insetLeft + (clearW - cw) / 2.0) - flipOffsetX
-        val oy = (if (!verticalScroll || ch >= clearH) -scrollY else insetTop + (clearH - ch) / 2.0) - overscrollY
+        // Uma nota mais baixa que a tela começa no topo (como um caderno), sem faixa vazia em cima.
+        val oy = (if (!verticalScroll || ch >= clearH) -scrollY else insetTop) - overscrollY
         return Pt(ox, oy)
     }
 

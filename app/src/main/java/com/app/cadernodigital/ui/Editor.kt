@@ -2744,19 +2744,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun resolvedAppearance(p: Preferences): String =
         if (p.uiAppearance == "system") (if (systemInDarkMode) "dark" else "light") else p.uiAppearance
 
-    /** The chrome palette for [p]: the system scheme (default-seeded below Android 12) or a custom seed. */
-    private fun buildPalette(p: Preferences): Palette {
-        val appearance = resolvedAppearance(p)
-        val dark = appearance != "light"
-        if (p.materialMode == MaterialColourMode.NEUTRAL) return Palette.neutral(appearance)
-        val m = when (p.materialMode) {
-            MaterialColourMode.DUAL -> MaterialColors.seeded(p.materialDualSeed, dark, p.materialStyle, p.materialSurfaceSeed, p.materialContrast)
-            MaterialColourMode.SINGLE -> MaterialColors.seeded(p.materialSingleSeed, dark, p.materialStyle, contrast = p.materialContrast)
-            MaterialColourMode.NEUTRAL, MaterialColourMode.SYSTEM -> dynamicMaterialColors(appContext, dark = dark)
-                ?: MaterialColors.seeded(Preferences.DEFAULT_MATERIAL_DUAL, dark, surfaceSeed = Preferences.DEFAULT_MATERIAL_SURFACE)
-        }
-        return Palette.material(appearance, m)
-    }
+    /** A paleta da interface: o app tem um visual só, o padrão preto e branco, no tema resolvido de [p]. */
+    private fun buildPalette(p: Preferences): Palette = Palette.neutral(resolvedAppearance(p))
 
     /** The OS dark/light state flipped (uiMode arrives via onConfigurationChanged, no activity
      *  recreation): under the "system" appearance, rebuild the chrome and themed content live. */

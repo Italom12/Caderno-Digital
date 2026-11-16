@@ -131,6 +131,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.icons.lucide)
+    implementation(libs.mlkit.document.scanner)
     implementation(libs.pdfbox.android)
     implementation(libs.androidsvg)
     implementation(libs.latex.base)

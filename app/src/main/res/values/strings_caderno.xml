@@ -86,4 +86,19 @@
     <string name="home_profile_settings_sub">Canetas, páginas, gestos e mais</string>
     <string name="home_profile_trash_sub">Restaurar ou apagar de vez</string>
     <string name="home_profile_about_sub">Versão e créditos</string>
+    <!-- Qualidade da exportação em PDF -->
+    <string name="pdf_quality_title">Qualidade do PDF</string>
+    <string name="pdf_quality_best">Qualidade máxima</string>
+    <string name="pdf_quality_best_sub">Recomendado. Texto e traços em vetor, imagens sem perda.</string>
+    <string name="pdf_quality_small">Arquivo menor</string>
+    <string name="pdf_quality_small_sub">Comprime as fotos. Escrita e texto continuam nítidos.</string>
+    <string name="pdf_quality_export">Exportar</string>
+    <!-- Digitalizar documento com a câmera -->
+    <string name="scan_document">Digitalizar</string>
+    <string name="scan_default_name">Digitalização %1$s</string>
+    <string name="scan_unavailable">Não foi possível abrir o scanner. Ele precisa do Google Play Services atualizado.</string>
+    <string name="home_note_options">Opções de %1$s</string>
+    <string name="home_note_color">Cor da nota</string>
+    <string name="home_note_no_color">Sem cor</string>
+    <string name="home_move_to_trash">Mover para a lixeira</string>
 </resources>

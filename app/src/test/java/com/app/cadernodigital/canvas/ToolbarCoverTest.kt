@@ -45,12 +45,12 @@ class ToolbarCoverTest {
         assertEquals(90.0, st.contentToViewport(Pt(0.0, 0.0)).x, 1e-6)
     }
 
-    @Test fun aShortDocumentCentresInTheClearArea() {
+    @Test fun aShortDocumentStartsAtTheTopOfTheClearArea() {
         val st = state(pages = 1)
         st.insetTop = 200.0
         st.setView(0.1, 0.0, 0.0)
         val o = st.origin()
-        val h = st.contentH * st.zoom
-        assertEquals(200.0 + (st.clearH - h) / 2.0, o.y, 1e-6)
+        // Logo abaixo da barra, sem faixa vazia em cima (como um caderno).
+        assertEquals(200.0, o.y, 1e-6)
     }
 }

@@ -304,7 +304,7 @@ internal class PdfBoxRenderer(
      */
     private fun placeTurnedBitmap(bmp: Bitmap, dest: Rect, angle: Double) {
         if (bmp.isRecycled) return
-        val img = LosslessFactory.createFromImage(doc, bmp)
+        val img = encodeImage(bmp)
         val w = dest.w * abs(sx)
         val h = dest.h * abs(sy)
         val cx = ux(dest.centerX)
@@ -580,9 +580,14 @@ internal class PdfBoxRenderer(
         cs.endText()
     }
 
+    /** A imagem no PDF: sem perda na qualidade máxima; JPEG no modo compacto quando não tem transparência. */
+    private fun encodeImage(bmp: Bitmap) =
+        if (PdfQuality.compact && !bmp.hasAlpha()) com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory.createFromImage(doc, bmp, PdfQuality.JPEG_QUALITY)
+        else LosslessFactory.createFromImage(doc, bmp)
+
     private fun placeBitmap(bmp: Bitmap, dest: Rect, multiply: Boolean) {
         if (bmp.isRecycled || dest.w <= 0.0 || dest.h <= 0.0) return
-        val img = LosslessFactory.createFromImage(doc, bmp)
+        val img = encodeImage(bmp)
         val llx = ux(dest.left)
         val lly = uy(dest.bottom) // largest content-y maps to the smallest user-y → lower-left corner
         val w = (dest.w * abs(sx)).toFloat()

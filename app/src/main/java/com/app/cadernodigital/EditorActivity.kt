@@ -357,6 +357,8 @@ private fun EditorScreen(
     var pendingExportTemp by remember { mutableStateOf<java.io.File?>(null) }
     // In-flight PDF render; drives the progress dialog, null hides it.
     var exportProgress by remember { mutableStateOf<ExportProgress?>(null) }
+    // Toda exportação de PDF pergunta a qualidade antes de começar; guarda aqui o que fazer depois.
+    var pendingPdfExport by remember { mutableStateOf<(() -> Unit)?>(null) }
     // The running export's coroutine and its own cancel flag. Each export gets a fresh flag so a new
     // export can abort the previous one (set its flag, then join it) without un-cancelling itself.
     var exportJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -385,6 +387,33 @@ private fun EditorScreen(
     // dialog at once, with the (possibly large) copy happening at Save under the "Importing PDF…" loader.
     // Many skips naming altogether (each note takes its source file's name) and the explorer imports
     // them one at a time, so the picked list never becomes a list of open PDFs.
+    // Digitalizar com a câmera (ML Kit, no aparelho): o PDF que o scanner devolve vira uma nota nova,
+    // pelo mesmo caminho do "Importar PDF" (a tela de nome aparece em Pastas).
+    val scanLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        if (r.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
+        val pdf = com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult.fromActivityResultIntent(r.data)?.pdf?.uri
+            ?: return@rememberLauncherForActivityResult
+        val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH'h'mm"))
+        val stem = context.getString(R.string.scan_default_name, stamp)
+        if (editor.browseRoot == null) editor.useInternalStorage()
+        editor.requestImport(stem, pdf.toString(), false)
+        backstageView = com.app.cadernodigital.ui.BackstageView.HOME
+        editor.goHomeAll()
+    }
+    val startScan: () -> Unit = {
+        val activity = context as? android.app.Activity
+        if (activity != null) {
+            val options = com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.Builder()
+                .setGalleryImportAllowed(true)
+                .setPageLimit(100)
+                .setResultFormats(com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+                .setScannerMode(com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                .build()
+            com.google.mlkit.vision.documentscanner.GmsDocumentScanning.getClient(options).getStartScanIntent(activity)
+                .addOnSuccessListener { sender -> scanLauncher.launch(androidx.activity.result.IntentSenderRequest.Builder(sender).build()) }
+                .addOnFailureListener { editor.message = context.getString(R.string.scan_unavailable) }
+        }
+    }
     val importPdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         fun stemOf(u: android.net.Uri) = com.app.cadernodigital.core.util.Paths.stem(displayNameOf(resolver, u) ?: "Document")
         when {
@@ -756,7 +785,7 @@ private fun EditorScreen(
     // write stream, so the half-written temp is discarded. A fresh export first aborts and joins any
     // previous one, so they never overlap. [shareDir] picks the cache subdir: FileProvider only
     // exposes cache/share, so shares render there; plain "save" exports use cache/export.
-    fun runPdfExport(
+    fun startPdfExport(
         stem: String,
         shareDir: Boolean,
         counting: String = "page",
@@ -793,6 +822,18 @@ private fun EditorScreen(
             }
         }
     }
+
+    /** Pergunta a qualidade (máxima já escolhida) e então exporta; ver [startPdfExport]. */
+    fun runPdfExport(
+        stem: String,
+        shareDir: Boolean,
+        counting: String = "page",
+        render: (java.io.OutputStream, (Int, Int) -> Unit, () -> Boolean) -> Unit,
+        onReady: (java.io.File) -> Unit,
+    ) {
+        pendingPdfExport = { startPdfExport(stem, shareDir, counting, render, onReady) }
+    }
+
 
     fun launchShare(file: java.io.File, stem: String, mime: String) {
         val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -975,6 +1016,7 @@ private fun EditorScreen(
                     openFile = { uri -> guarded(editor) { openTreeFile(uri) } },
                     importPdf = { if (editor.browseRoot != null) importPdfLauncher.launch(arrayOf("application/pdf")) else pickRootLauncher.launch(null) },
                     pickRoot = { pickRootLauncher.launch(null) },
+                    scan = startScan,
                     showBackstage = { backstageView = it },
                     exitApp = { (context as? android.app.Activity)?.finish() },
                 ),
@@ -1007,10 +1049,13 @@ private fun EditorScreen(
                     editor.currentUri?.takeIf { !editor.isSameDocument(it, uri) }?.let { first -> { guardedAll { openSplit(first, uri) } } }
                 },
                 onExportPdfs = { picked, name, onStarted ->
-                    pendingPdfs = PendingPdfs(picked, onStarted)
-                    val lone = com.app.cadernodigital.ui.lonePdf(picked)
-                    if (lone != null) exportPdfLauncher.launch("${com.app.cadernodigital.core.util.DocumentKind.stripSuffix(lone.name)}.pdf")
-                    else exportZipLauncher.launch("$name.zip")
+                    // Também na exportação em lote: primeiro a qualidade, depois o destino.
+                    pendingPdfExport = {
+                        pendingPdfs = PendingPdfs(picked, onStarted)
+                        val lone = com.app.cadernodigital.ui.lonePdf(picked)
+                        if (lone != null) exportPdfLauncher.launch("${com.app.cadernodigital.core.util.DocumentKind.stripSuffix(lone.name)}.pdf")
+                        else exportZipLauncher.launch("$name.zip")
+                    }
                 },
                 onImportTemplate = { importTemplateLauncher.launch(arrayOf("*/*")) },
                 onTemplateFromImage = { kind ->
@@ -1190,6 +1235,16 @@ private fun EditorScreen(
                     }
                 }
             },
+        )
+    }
+    pendingPdfExport?.let { go ->
+        com.app.cadernodigital.ui.PdfQualityDialog(
+            onConfirm = { compact ->
+                com.app.cadernodigital.platform.PdfQuality.compact = compact
+                pendingPdfExport = null
+                go()
+            },
+            onDismiss = { pendingPdfExport = null },
         )
     }
     exportProgress?.let { p ->

@@ -2,6 +2,8 @@ package com.app.cadernodigital.ui.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -42,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +72,8 @@ class HomeActions(
     val openFile: (String) -> Unit,
     val importPdf: () -> Unit,
     val pickRoot: () -> Unit,
+    /** Digitalizar um documento com a câmera; o resultado vira uma nota nova. */
+    val scan: () -> Unit,
     val showBackstage: (BackstageView) -> Unit,
     val exitApp: () -> Unit,
 )
@@ -87,13 +92,21 @@ fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (create
     var tab by rememberSaveable { mutableIntStateOf(HomeTab.NOTAS.ordinal) }
     var createRequest by remember { mutableIntStateOf(0) }
     var refresh by remember { mutableIntStateOf(0) }
+    // Troca de aba sem animação quando logo em seguida abre outra tela (Nova nota, Digitalizar):
+    // duas animações juntas deixavam a tela de criar meio transparente.
+    var instant by remember { mutableStateOf(false) }
     val root = editor.browseRoot
     val data by produceState<HomeData?>(null, root, editor.noteOpen, refresh) {
         value = root?.let { r -> withContext(Dispatchers.IO) { runCatching { loadHomeData(editor, r) }.getOrNull() } }
     }
     val go: (HomeTab) -> Unit = { t ->
         if (t == HomeTab.PASTAS) actions.showBackstage(BackstageView.HOME)
+        instant = false
         tab = t.ordinal
+    }
+    val jump: (HomeTab) -> Unit = { t ->
+        go(t)
+        instant = true
     }
     val toBackstage: (BackstageView) -> Unit = { v ->
         actions.showBackstage(v)
@@ -115,6 +128,7 @@ fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (create
         AnimatedContent(
             targetState = tab,
             transitionSpec = {
+                if (instant) return@AnimatedContent EnterTransition.None togetherWith ExitTransition.None
                 val dir = if (targetState > initialState) 1 else -1
                 (slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it / 12 * dir } + fadeIn(tween(220)))
                     .togetherWith(slideOutHorizontally(tween(180)) { -it / 12 * dir } + fadeOut(tween(160)))
@@ -133,8 +147,10 @@ fun HomeShell(editor: Editor, actions: HomeActions, folders: @Composable (create
                     Box(Modifier.weight(1f)) {
                         when (HomeTab.entries[t]) {
                             HomeTab.NOTAS -> NotesTab(editor, data, actions,
-                                onNew = { go(HomeTab.PASTAS); createRequest++ },
+                                onNew = { jump(HomeTab.PASTAS); createRequest++ },
                                 onFolders = { go(HomeTab.PASTAS) },
+                                // A tela de nome da nota digitalizada aparece em Pastas.
+                                onScan = { jump(HomeTab.PASTAS); actions.scan() },
                                 onChanged = { refresh++ })
                             HomeTab.ARMAZENAMENTO -> StorageTab(editor, data, onChanged = { refresh++ }, onOpenTrash = { toBackstage(BackstageView.TRASH) })
                             HomeTab.IA -> AiTab(data)

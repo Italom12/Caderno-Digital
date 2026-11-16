@@ -1,5 +1,11 @@
 package com.app.cadernodigital.ui.home
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.app.cadernodigital.core.model.Rgba
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Gesture
@@ -92,7 +99,7 @@ private const val MAX_RECENT = 60
 
 /** Aba Notas: painel de status, métricas e as notas recentes em cartões ou lista. */
 @Composable
-fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () -> Unit, onFolders: () -> Unit, onChanged: () -> Unit) {
+fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () -> Unit, onFolders: () -> Unit, onScan: () -> Unit, onChanged: () -> Unit) {
     if (editor.browseRoot == null) {
         SetupCard(editor, actions)
         return
@@ -113,7 +120,7 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
         verticalArrangement = Arrangement.spacedBy(if (list) 8.dp else 14.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }, key = "status") {
-            StatusPanel(data?.docs?.size ?: 0, onNew, actions.importPdf, onFolders)
+            StatusPanel(data?.docs?.size ?: 0, onNew, actions.importPdf, onFolders, onScan)
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "metricas") {
             MetricCards(data, now)
@@ -149,7 +156,18 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
                 },
                 modifier = Modifier.animateItem(),
             ) {
-                NoteCard(editor, doc, list, now, onOpen = { actions.openFile(doc.entry.documentUri) }, onTrash = { dissolving = dissolving + doc.entry.documentUri })
+                NoteCard(
+                    editor, doc, list, now,
+                    onOpen = { actions.openFile(doc.entry.documentUri) },
+                    onTrash = { dissolving = dissolving + doc.entry.documentUri },
+                    onColor = { c ->
+                        val r = editor.browseRoot ?: return@NoteCard
+                        scope.launch {
+                            withContext(Dispatchers.IO) { runCatching { editor.setItemColor(r, doc.entry.parentDocId, doc.entry.name, c) } }
+                            onChanged()
+                        }
+                    },
+                )
             }
         }
     }
@@ -203,7 +221,7 @@ fun PillButton(label: String, icon: ImageVector, primary: Boolean, onDark: Boole
 
 /** Painel escuro de status: cartão de prata escovada com o total, estado do salvamento e as ações. */
 @Composable
-private fun StatusPanel(count: Int, onNew: () -> Unit, onImport: () -> Unit, onFolders: () -> Unit) {
+private fun StatusPanel(count: Int, onNew: () -> Unit, onImport: () -> Unit, onFolders: () -> Unit, onScan: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(PANEL_DARK).border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(28.dp))) {
         val wide = maxWidth >= 620.dp
         // Brilho azul suave no canto, como na referência.
@@ -211,12 +229,12 @@ private fun StatusPanel(count: Int, onNew: () -> Unit, onImport: () -> Unit, onF
         if (wide) {
             Row(Modifier.padding(22.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
                 SilverCard(count, Modifier.width(270.dp))
-                Column(Modifier.weight(1f)) { StatusBody(onNew, onImport, onFolders) }
+                Column(Modifier.weight(1f)) { StatusBody(onNew, onImport, onFolders, onScan) }
             }
         } else {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 SilverCard(count, Modifier.fillMaxWidth())
-                StatusBody(onNew, onImport, onFolders)
+                StatusBody(onNew, onImport, onFolders, onScan)
             }
         }
     }
@@ -224,7 +242,7 @@ private fun StatusPanel(count: Int, onNew: () -> Unit, onImport: () -> Unit, onF
 
 /** O estado do salvamento, a barra e as ações do painel escuro. */
 @Composable
-private fun StatusBody(onNew: () -> Unit, onImport: () -> Unit, onFolders: () -> Unit) = Column {
+private fun StatusBody(onNew: () -> Unit, onImport: () -> Unit, onFolders: () -> Unit, onScan: () -> Unit) = Column {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x2634D399)), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF6EE7B7), modifier = Modifier.size(20.dp))
@@ -245,6 +263,7 @@ private fun StatusBody(onNew: () -> Unit, onImport: () -> Unit, onFolders: () ->
     Spacer(Modifier.height(16.dp))
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PillButton(stringResource(R.string.home_new_note), Icons.Rounded.Edit, primary = true, onDark = true, onClick = onNew)
+        PillButton(stringResource(R.string.scan_document), Icons.Rounded.DocumentScanner, primary = false, onDark = true, onClick = onScan)
         PillButton(stringResource(R.string.home_import_pdf), Icons.Rounded.UploadFile, primary = false, onDark = true, onClick = onImport)
         PillButton(stringResource(R.string.home_tab_folders), Icons.Rounded.Folder, primary = false, onDark = true, onClick = onFolders)
     }
@@ -396,7 +415,7 @@ private fun typeIcon(t: DocType): ImageVector = when (t) {
 
 /** Um cartão de nota (grade) ou uma linha (lista), com miniatura real, mola ao tocar e o botão da lixeira. */
 @Composable
-private fun NoteCard(editor: Editor, doc: HomeDoc, list: Boolean, now: Long, onOpen: () -> Unit, onTrash: () -> Unit) {
+private fun NoteCard(editor: Editor, doc: HomeDoc, list: Boolean, now: Long, onOpen: () -> Unit, onTrash: () -> Unit, onColor: (Rgba?) -> Unit) {
     val palette = LocalPalette.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -405,22 +424,25 @@ private fun NoteCard(editor: Editor, doc: HomeDoc, list: Boolean, now: Long, onO
     val name = com.app.cadernodigital.core.util.DocumentKind.stripSuffix(doc.entry.name)
     val meta = listOfNotNull(typeLabel(doc.type), doc.folder, agoText(doc.entry.modified, now)).joinToString(" · ")
     val shape = RoundedCornerShape(if (list) 18.dp else 22.dp)
+    val tag = doc.entry.color?.toComposeColor()
     val card = Modifier.graphicsLayer { scaleX = s; scaleY = s }
         .shadow(if (palette.isDark) 0.dp else 10.dp, shape, ambientColor = Color(0x1F000000), spotColor = Color(0x1F000000))
         .clip(shape).background(if (palette.isDark) Color(0xFF141416) else Color.White)
-        .border(1.dp, palette.border.toComposeColor(), shape)
+        .border(if (tag != null) 2.dp else 1.dp, tag ?: palette.border.toComposeColor(), shape)
         .clickable(interaction, indication = null, onClick = onOpen)
-    val trash = @Composable { m: Modifier ->
-        Box(m.size(32.dp).clip(CircleShape).background(palette.text.toComposeColor()).clickable(onClick = onTrash), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Delete, stringResource(R.string.home_trash_note, name), tint = palette.bg.toComposeColor(), modifier = Modifier.size(16.dp))
-        }
-    }
+    val trash = @Composable { m: Modifier -> NoteMenu(m, name, doc.entry.color, onColor, onTrash) }
     if (list) {
         Row(card.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Thumb(thumb, Modifier.size(width = 46.dp, height = 58.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, palette.border.toComposeColor(), RoundedCornerShape(10.dp)))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(name, color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (tag != null) {
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(tag))
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(name, color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(typeIcon(doc.type), null, tint = palette.textDim.toComposeColor(), modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(4.dp))
@@ -437,7 +459,13 @@ private fun NoteCard(editor: Editor, doc: HomeDoc, list: Boolean, now: Long, onO
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(palette.border.toComposeColor()))
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Text(name, color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (tag != null) {
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(tag))
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(name, color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(typeIcon(doc.type), null, tint = palette.textDim.toComposeColor(), modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
@@ -454,5 +482,55 @@ private fun Thumb(img: androidx.compose.ui.graphics.ImageBitmap?, modifier: Modi
     Box(modifier.background(palette.paper.toComposeColor()), contentAlignment = Alignment.Center) {
         if (img != null) Image(img, null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
         else Icon(Icons.Rounded.Gesture, null, tint = palette.textDim.toComposeColor(), modifier = Modifier.size(26.dp))
+    }
+}
+
+/** Cores que uma nota pode ganhar (a cor fica guardada pelo explorador, junto da pasta). */
+private val NOTE_COLORS = listOf(
+    Rgba(239, 68, 68), Rgba(249, 115, 22), Rgba(234, 179, 8), Rgba(34, 197, 94),
+    Rgba(59, 130, 246), Rgba(168, 85, 247), Rgba(236, 72, 153), Rgba(120, 113, 108),
+)
+
+/** O ⋯ do cartão: uma fileira de cores (ou nenhuma) e "Mover para a lixeira". */
+@Composable
+private fun NoteMenu(modifier: Modifier, name: String, current: Rgba?, onColor: (Rgba?) -> Unit, onTrash: () -> Unit) {
+    val palette = LocalPalette.current
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Box(
+            Modifier.size(32.dp).clip(CircleShape).background(palette.text.toComposeColor()).clickable { open = true },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.home_note_options, name), tint = palette.bg.toComposeColor(), modifier = Modifier.size(18.dp)) }
+        DropdownMenu(open, onDismissRequest = { open = false }, shape = RoundedCornerShape(18.dp), containerColor = palette.menuBg.toComposeColor()) {
+            Text(stringResource(R.string.home_note_color), color = palette.textDim.toComposeColor(), fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 6.dp))
+            Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Sem cor: um círculo vazio cortado.
+                ColorDot(null, current == null, stringResource(R.string.home_note_no_color)) { open = false; onColor(null) }
+                NOTE_COLORS.forEach { c -> ColorDot(c, current == c, null) { open = false; onColor(c) } }
+            }
+            Spacer(Modifier.height(6.dp))
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.home_move_to_trash)) },
+                leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                onClick = { open = false; onTrash() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColorDot(c: Rgba?, selected: Boolean, label: String?, onClick: () -> Unit) {
+    val palette = LocalPalette.current
+    Box(
+        Modifier.size(30.dp).clip(CircleShape)
+            .border(if (selected) 2.dp else 0.dp, if (selected) palette.text.toComposeColor() else androidx.compose.ui.graphics.Color.Transparent, CircleShape)
+            .padding(3.dp).clip(CircleShape)
+            .background(c?.toComposeColor() ?: palette.surface.toComposeColor())
+            .border(if (c == null) 1.dp else 0.dp, palette.border.toComposeColor(), CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (c == null) Canvas(Modifier.size(14.dp)) { drawLine(palette.textDim.toComposeColor(), Offset(0f, size.height), Offset(size.width, 0f), strokeWidth = 2f) }
+        if (label != null) Box(Modifier.semantics { contentDescription = label })
     }
 }
