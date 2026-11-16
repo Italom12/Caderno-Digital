@@ -471,6 +471,18 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private var thumbnailTheme: String? = null
     var thumbnailVersion by mutableStateOf(0)
         private set
+
+    /** Bytes do cache de miniaturas em disco (tela Armazenamento). IO. */
+    fun thumbnailCacheBytes(): Long =
+        java.io.File(appContext.filesDir, "note_thumbs").walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    /** Apaga o cache de miniaturas do disco; elas se refazem quando aparecerem de novo. IO; depois chame [refreshThumbnails]. */
+    fun clearThumbnailCache() = thumbCache.prune(emptySet())
+
+    /** Faz as miniaturas na tela serem pedidas de novo. */
+    fun refreshThumbnails() {
+        thumbnailVersion++
+    }
     /** In-memory note-tile thumbnails keyed by SAF URI, bounded by bytes (Compose owns the pixels —
      *  no manual recycle). */
     private val noteThumbs = object : LruCache<String, ImageBitmap>(32 * 1024 * 1024) {

@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.hexagons",
-  "name": "Hexagon grid",
-  "description": "Pointy-top hexagons, for game maps and organic chemistry.",
+  "name": "Grade hexagonal",
+  "description": "Hexágonos com a ponta para cima, para mapas de jogos e química orgânica.",
   "license": "MIT",
-  "tags": ["grid", "games", "chemistry"],
+  "tags": ["quadriculado", "jogos", "química"],
   "params": {
-    "r": { "type": "length", "default": "6mm", "min": "3mm", "max": "20mm", "label": "Hexagon size", "role": "spacing" }
+    "r": { "type": "length", "default": "6mm", "min": "3mm", "max": "20mm", "label": "Tamanho do hexágono", "role": "spacing" }
   },
   "strokeWidth": "0.2mm",
   "items": [

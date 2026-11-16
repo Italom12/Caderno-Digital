@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.isometric-dots",
-  "name": "Isometric dots",
-  "description": "Dots on a triangular lattice: every other row shifted by half a step.",
+  "name": "Pontos isométricos",
+  "description": "Pontos em malha triangular: fileiras alternadas deslocadas em meio passo.",
   "license": "MIT",
-  "tags": ["dots", "drawing", "isometric"],
+  "tags": ["pontos", "desenho", "isométrico"],
   "params": {
-    "side": { "type": "length", "default": "6mm", "min": "3mm", "max": "20mm", "label": "Dot spacing", "role": "spacing" }
+    "side": { "type": "length", "default": "6mm", "min": "3mm", "max": "20mm", "label": "Espaçamento dos pontos", "role": "spacing" }
   },
   "items": [
     { "type": "repeat", "axis": "xy", "period": ["side", "side * sin(60)"], "stagger": "side / 2", "extend": true, "children": [

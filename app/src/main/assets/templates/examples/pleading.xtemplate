@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.pleading",
-  "name": "Pleading paper",
-  "description": "Numbered lines down a ruled left margin, as used for court filings.",
+  "name": "Papel jurídico numerado",
+  "description": "Linhas numeradas ao longo de uma margem esquerda com fios, como nas petições de tribunais.",
   "license": "MIT",
-  "tags": ["legal", "lines"],
+  "tags": ["jurídico", "linhas"],
   "params": {
-    "lines": { "type": "integer", "default": 28, "min": 20, "max": 40, "label": "Numbered lines" }
+    "lines": { "type": "integer", "default": 28, "min": 20, "max": 40, "label": "Linhas numeradas" }
   },
   "items": [
     { "type": "vline", "x": "38mm" },

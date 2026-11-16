@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "com.app.cadernodigital.lines",
-  "name": "Lines",
+  "name": "Pautada",
   "license": "MIT",
-  "tags": ["lines"],
+  "tags": ["linhas"],
   "params": {
     "spacing": { "type": "length", "default": "10.837333mm", "min": "2.709333mm", "max": "33.866667mm",
-                 "label": "Spacing", "role": "spacing" }
+                 "label": "Espaçamento", "role": "spacing" }
   },
   "strokeWidth": "0.254mm",
   "items": [

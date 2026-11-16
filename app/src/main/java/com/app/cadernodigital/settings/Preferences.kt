@@ -276,7 +276,8 @@ data class Preferences(
                 pageTemplatePdf = if (o.isNull("page_template_pdf")) null else o.optString("page_template_pdf").ifEmpty { null },
                 defaultTemplate = template,
                 defaultPageSize = PageSize.fromName(o.optString("default_page_size", "A4")),
-                newNoteNameTemplate = o.optString("new_note_name_template", NameTemplate.DEFAULT)
+                // O padrão antigo, em inglês, vira o novo em português.
+                newNoteNameTemplate = o.optString("new_note_name_template", NameTemplate.DEFAULT).let { if (it == "untitled_#") NameTemplate.DEFAULT else it }
                     .ifBlank { NameTemplate.DEFAULT },
                 defaultPageOrientation = Orientation.fromName(o.optString("default_page_orientation", "portrait")),
                 customPageWidthMm = o.optDouble("custom_page_width_mm", 210.0)

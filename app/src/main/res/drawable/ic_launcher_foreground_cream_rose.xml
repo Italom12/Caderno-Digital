@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon foreground: the broad-nib X on its slab, the slab's top faces lit. -->
+<!-- Ícone do Caderno Digital: uma folha com linhas de escrita e uma caneta na diagonal (desenho próprio). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFA82E58"
-        android:pathData="M32.292,41.354L44.292,57.354L32.292,73.354L38.292,73.354L51.383,66.809L56.292,73.354L62.292,73.354L75.708,66.646L63.708,50.646L75.708,34.646L69.708,34.646L56.617,41.191L51.708,34.646L45.708,34.646Z" />
-    <path
-        android:fillColor="#FFFF6B8E"
-        android:pathData="M45.708,34.646L32.292,41.354L38.292,41.354L51.708,34.646ZM69.708,34.646L56.617,41.191L56.739,41.354L62.292,41.354L75.708,34.646Z" />
-    <path
-        android:fillColor="#FFF5F0E4"
-        android:pathData="M51.708,34.646L38.292,41.354L50.292,57.354L38.292,73.354L51.708,66.646L54.484,62.944L62.292,73.354L75.708,66.646L63.708,50.646L75.708,34.646L62.292,41.354L59.516,45.056Z" />
+    <path android:strokeColor="#FF0B0B0C" android:strokeWidth="4" android:strokeLineJoin="round"
+        android:pathData="M40,30h22a4,4 0,0 1,4 4v38a4,4 0,0 1,-4 4h-22a4,4 0,0 1,-4 -4v-38a4,4 0,0 1,4 -4z" />
+    <path android:strokeColor="#FF0B0B0C" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M43.5,42h15M43.5,50h15M43.5,58h8" />
+    <!-- Contorno na cor do fundo: separa a caneta da folha. -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M62.5,70.5L77,49.5" />
+    <path android:strokeColor="#FF0B0B0C" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M63.5,69L77,49.5" />
+    <path android:fillColor="#FF0B0B0C" android:pathData="M58.6,77.4L59.9,70.6L64.8,73.9Z" />
 </vector>

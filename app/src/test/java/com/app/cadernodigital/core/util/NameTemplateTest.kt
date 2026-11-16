@@ -30,8 +30,8 @@ class NameTemplateTest {
 
     @Test
     fun `the sequence placeholder survives expansion`() {
-        assertEquals("untitled_#", expand(NameTemplate.DEFAULT))
-        assertEquals("untitled_3", NameTemplate.withSequence(expand(NameTemplate.DEFAULT), 3))
+        assertEquals("Nota #", expand(NameTemplate.DEFAULT))
+        assertEquals("Nota 3", NameTemplate.withSequence(expand(NameTemplate.DEFAULT), 3))
         assertTrue(NameTemplate.hasSequence("note_#"))
         assertFalse(NameTemplate.hasSequence("note_YYYY"))
     }
@@ -40,8 +40,8 @@ class NameTemplateTest {
     fun `illegal file name characters are dropped`() {
         assertEquals("ab", NameTemplate.sanitize("a/b"))
         assertEquals("note", NameTemplate.sanitize("  .note. "))
-        assertEquals("untitled", NameTemplate.sanitize("///"))
-        assertEquals("untitled", expand("///"))
+        assertEquals("Nota", NameTemplate.sanitize("///"))
+        assertEquals("Nota", expand("///"))
     }
 
     @Test

@@ -132,15 +132,20 @@ internal fun ColumnScope.ToolbarAround(
 internal fun ToolbarFrame(
     armed: Any?,
     trailing: (@Composable () -> Unit)? = null,
+    /** Sem fundo e só do tamanho dos botões: para pôr grupos lado a lado numa linha já desenhada. */
+    bare: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val look = LocalToolbarLook.current
+    val wrap = look.floating || bare
     val bar = barMetrics(look.size).copy(vertical = look.position.vertical)
     val glide = remember { ToolGlide() }
     val palette = LocalPalette.current
     val shape = MaterialTheme.shapes.extraLarge
     // Docked, the strip fills its edge; floating, a pill only as long as its tools, up to that edge.
-    val surface = if (!look.floating) {
+    val surface = if (bare) {
+        Modifier
+    } else if (!look.floating) {
         Modifier.background(palette.panel.toComposeColor())
     } else {
         Modifier
@@ -150,7 +155,7 @@ internal fun ToolbarFrame(
             .border(1.dp, palette.border.toComposeColor(), shape)
     }
     val stretch = when {
-        look.floating -> Modifier
+        wrap -> Modifier
         bar.vertical -> Modifier.fillMaxHeight()
         else -> Modifier.fillMaxWidth()
     }
@@ -171,7 +176,7 @@ internal fun ToolbarFrame(
             ) {
                 Column(
                     Modifier
-                        .weight(1f, fill = !look.floating)
+                        .weight(1f, fill = !wrap)
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 4.dp)
                         .toolGlide(glide, armed),
@@ -186,7 +191,7 @@ internal fun ToolbarFrame(
             ) {
                 Row(
                     Modifier
-                        .weight(1f, fill = !look.floating)
+                        .weight(1f, fill = !wrap)
                         .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 4.dp)
                         .toolGlide(glide, armed),

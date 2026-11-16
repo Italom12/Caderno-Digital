@@ -10,7 +10,7 @@ package com.app.cadernodigital.core.util
  */
 object NameTemplate {
 
-    const val DEFAULT = "untitled_#"
+    const val DEFAULT = "Nota #"
 
     /** The sequence placeholder: replaced by the number that makes the name unique. */
     const val SEQUENCE = "#"
@@ -70,7 +70,7 @@ object NameTemplate {
                 }
             }
         }.trim().trim('.').trim()
-        return cleaned.ifEmpty { "untitled" }
+        return cleaned.ifEmpty { "Nota" }
     }
 
     private fun tokenAt(s: String, i: Int): String? =

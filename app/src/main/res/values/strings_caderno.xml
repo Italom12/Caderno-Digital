@@ -17,4 +17,73 @@
     <string name="quick_look">Aparência</string>
     <string name="colours_neutral">Padrão (preto e branco)</string>
     <string name="colours_neutral_help">Fundo branco no tema claro e preto no tema escuro, sem cores fortes.</string>
+    <!-- Tela inicial (casca com abas) -->
+    <string name="home_tab_notes">Notas</string>
+    <string name="home_tab_folders">Pastas</string>
+    <string name="home_tab_storage">Armazenamento</string>
+    <string name="home_tab_ai">IA</string>
+    <string name="home_tab_profile">Perfil</string>
+    <string name="home_search_hint">Buscar notas, PDFs e escrita à mão</string>
+    <string name="home_theme_toggle">Alternar entre tema claro e escuro</string>
+    <string name="home_recent_title">Notas recentes</string>
+    <string name="home_recent_sub">%1$d no total</string>
+    <string name="home_empty">Nenhuma nota ainda. Toque em Nova nota para começar.</string>
+    <string name="home_moved_to_trash">Nota movida para a lixeira</string>
+    <string name="home_trash_note">Mover %1$s para a lixeira</string>
+    <string name="home_setup_title">Onde guardar suas notas?</string>
+    <string name="home_setup_sub">Você pode trocar isso depois nas configurações.</string>
+    <string name="home_setup_internal">Usar armazenamento do app</string>
+    <string name="home_setup_folder">Escolher uma pasta</string>
+    <string name="home_saved_title">Tudo salvo neste aparelho</string>
+    <string name="home_saved_sub">O backup no Google Drive chega na próxima etapa</string>
+    <string name="home_new_note">Nova nota</string>
+    <string name="home_import_pdf">Importar PDF</string>
+    <string name="home_notes_on_device">notas neste aparelho</string>
+    <string name="home_metric_total">Notas no caderno</string>
+    <string name="home_metric_total_sub">%1$d pastas · %2$d PDFs</string>
+    <string name="home_metric_pages">Páginas escritas</string>
+    <string name="home_metric_pages_sub">em todos os cadernos</string>
+    <string name="home_metric_goal">Semana</string>
+    <string name="home_metric_goal_sub">notas editadas</string>
+    <string name="home_view_cards">Cartões</string>
+    <string name="home_view_list">Lista</string>
+    <string name="home_ago_now">agora</string>
+    <string name="home_ago_min">há %1$d min</string>
+    <string name="home_ago_hours">há %1$d h</string>
+    <string name="home_ago_yesterday">ontem</string>
+    <string name="home_ago_days">há %1$d dias</string>
+    <string name="home_type_notebook">Caderno</string>
+    <string name="home_type_pdf">PDF</string>
+    <string name="home_type_canvas">Tela infinita</string>
+    <string name="home_storage_used">Espaço usado pelo Caderno Digital</string>
+    <string name="home_storage_notebooks">Cadernos</string>
+    <string name="home_storage_pdfs">PDFs anotados</string>
+    <string name="home_storage_canvases">Telas infinitas</string>
+    <string name="home_storage_cache">Cache de miniaturas</string>
+    <string name="home_storage_trash">Lixeira</string>
+    <string name="home_storage_clear_cache">Limpar cache</string>
+    <string name="home_storage_open_trash">Abrir lixeira</string>
+    <string name="home_storage_note">O cache se refaz sozinho quando as miniaturas aparecem de novo. Itens da lixeira só são apagados de vez depois de você confirmar.</string>
+    <string name="home_ai_title">Assistente de estudo</string>
+    <string name="home_ai_private">Roda no aparelho: suas notas não saem dele.</string>
+    <string name="home_ai_pick">Notas para usar (%1$d)</string>
+    <string name="home_ai_level">Nível</string>
+    <string name="home_ai_faster">Mais rápido</string>
+    <string name="home_ai_smarter">Mais inteligente</string>
+    <string name="home_ai_recommended">Recomendado</string>
+    <string name="home_ai_generate">Gerar · %1$s</string>
+    <string name="home_ai_soon">A IA no aparelho (resumos, cartões de estudo e simulados) chega na Fase 3. Por enquanto você já pode escolher as notas e o nível.</string>
+    <string-array name="home_ai_levels">
+        <item>Resumo rápido</item>
+        <item>Resumo</item>
+        <item>Explicar</item>
+        <item>Estudar</item>
+        <item>Análise profunda</item>
+    </string-array>
+    <string name="home_profile_title">Meu caderno</string>
+    <string name="home_profile_sub">%1$d notas · sem conta, tudo no aparelho</string>
+    <string name="home_profile_look">Aparência</string>
+    <string name="home_profile_settings_sub">Canetas, páginas, gestos e mais</string>
+    <string name="home_profile_trash_sub">Restaurar ou apagar de vez</string>
+    <string name="home_profile_about_sub">Versão e créditos</string>
 </resources>

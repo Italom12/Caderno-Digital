@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.isometric",
-  "name": "Isometric grid",
-  "description": "Three families of lines at 30, 90 and 150 degrees, for isometric drawing.",
+  "name": "Grade isométrica",
+  "description": "Três famílias de linhas a 30, 90 e 150 graus, para desenho isométrico.",
   "license": "MIT",
-  "tags": ["grid", "drawing", "isometric"],
+  "tags": ["quadriculado", "desenho", "isométrico"],
   "params": {
-    "side": { "type": "length", "default": "8mm", "min": "4mm", "max": "25mm", "label": "Triangle side", "role": "spacing" }
+    "side": { "type": "length", "default": "8mm", "min": "4mm", "max": "25mm", "label": "Lado do triângulo", "role": "spacing" }
   },
   "strokeWidth": "0.18mm",
   "items": [

@@ -2,9 +2,9 @@
   "xtemplate": 1,
   "id": "xtemplate.examples.storyboard",
   "name": "Storyboard",
-  "description": "16:9 frames with ruled lines beneath; two columns on a tall page and three on a wide one.",
+  "description": "Quadros 16:9 com linhas pautadas embaixo; duas colunas na página em pé e três na deitada.",
   "license": "MIT",
-  "tags": ["film", "drawing"],
+  "tags": ["cinema", "desenho"],
   "items": [
     { "type": "group", "inset": ["12mm", "10mm"], "children": [
       { "type": "repeat", "axis": "xy", "count": ["max(2, round(W / 100mm))", "max(2, round(H / 90mm))"], "children": [

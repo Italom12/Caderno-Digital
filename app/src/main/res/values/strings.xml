@@ -822,14 +822,14 @@
     <string name="mit_license">Licença MIT</string>
     <string name="version_n">Versão %1$s</string>
     <string name="version_copied">Versão copiada</string>
-    <string name="icon_bubblegum">Chiclete e violeta</string>
-    <string name="icon_cream_rose">Creme e rosa</string>
-    <string name="icon_ink_tile">Ladrilho de tinta</string>
+    <string name="icon_bubblegum">Preto</string>
+    <string name="icon_cream_rose">Branco</string>
+    <string name="icon_ink_tile">Azul</string>
     <string name="icon_graphite">Grafite</string>
-    <string name="icon_sumi">Sumi</string>
-    <string name="icon_pow">Pow</string>
-    <string name="icon_marbling">Marmorizado</string>
-    <string name="icon_classic">Clássico</string>
+    <string name="icon_sumi">Papel</string>
+    <string name="icon_pow">Lilás</string>
+    <string name="icon_marbling">Rosa</string>
+    <string name="icon_classic">Prata</string>
 
     <!-- Formatação de texto -->
     <string name="checkbox_item">Item de caixa de seleção</string>

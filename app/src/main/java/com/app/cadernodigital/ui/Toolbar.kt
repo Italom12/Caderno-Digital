@@ -1,5 +1,9 @@
 package com.app.cadernodigital.ui
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -123,31 +127,38 @@ fun Toolbar(
     var configForTool by remember { mutableStateOf<Tool?>(null) }
     var switcherIndex by remember { mutableStateOf<Int?>(null) }
     var renaming by remember { mutableStateOf(false) }
-    // Pinned outside the scrolling strip so closing a split pane is always one tap away.
-    ToolbarFrame(armed = editor.tool, trailing = onClosePane?.let { { ClosePaneButton(it) } }) {
-        // The bar is driven by the user-customisable layout; separators sit between non-empty
-        // sections, and each item dispatches to its renderer (see ToolbarItemView).
-        editor.toolbarLayout.visibleSections.forEachIndexed { si, section ->
-            if (si > 0) Separator()
-            section.visibleEntries.forEach { entry ->
-                ToolbarItemView(
-                    editor = editor,
-                    item = entry.item,
-                    toolIcons = toolIcons,
-                    configForTool = configForTool,
-                    setConfigForTool = { configForTool = it },
-                    switcherIndex = switcherIndex,
-                    setSwitcherIndex = { switcherIndex = it },
-                    onRename = { renaming = true },
-                    onOpenBackstage = onOpenBackstage,
-                    onInsertImage = onInsertImage,
-                    onAddStickers = onAddStickers,
-                    onToggleFullscreen = onToggleFullscreen,
-                    onImportTemplate = onImportTemplate,
-                    onInsertAudio = onInsertAudio,
-                    onRecordAudio = onRecordAudio,
-                    onTakePhoto = onTakePhoto,
-                )
+    val itemView: @Composable (ToolbarItem) -> Unit = { item ->
+        ToolbarItemView(
+            editor = editor,
+            item = item,
+            toolIcons = toolIcons,
+            configForTool = configForTool,
+            setConfigForTool = { configForTool = it },
+            switcherIndex = switcherIndex,
+            setSwitcherIndex = { switcherIndex = it },
+            onRename = { renaming = true },
+            onOpenBackstage = onOpenBackstage,
+            onInsertImage = onInsertImage,
+            onAddStickers = onAddStickers,
+            onToggleFullscreen = onToggleFullscreen,
+            onImportTemplate = onImportTemplate,
+            onInsertAudio = onInsertAudio,
+            onRecordAudio = onRecordAudio,
+            onTakePhoto = onTakePhoto,
+        )
+    }
+    val look = LocalToolbarLook.current
+    if (look.position == com.app.cadernodigital.settings.ToolbarPosition.TOP && !look.floating) {
+        // Barra de cima em duas linhas: a navegação da nota e, abaixo, as canetas e ferramentas numa pílula centralizada.
+        TwoRowToolbar(editor, onClosePane, itemView)
+    } else {
+        // Pinned outside the scrolling strip so closing a split pane is always one tap away.
+        ToolbarFrame(armed = editor.tool, trailing = onClosePane?.let { { ClosePaneButton(it) } }) {
+            // The bar is driven by the user-customisable layout; separators sit between non-empty
+            // sections, and each item dispatches to its renderer (see ToolbarItemView).
+            editor.toolbarLayout.visibleSections.forEachIndexed { si, section ->
+                if (si > 0) Separator()
+                section.visibleEntries.forEach { entry -> itemView(entry.item) }
             }
         }
     }
@@ -162,6 +173,54 @@ fun Toolbar(
             },
             onDismiss = { renaming = false },
         )
+    }
+}
+
+/** Itens que vão na linha de cima (navegação e visualização); o resto são as ferramentas de escrita. */
+private val CHROME_ITEMS = setOf(
+    ToolbarItem.HOME, ToolbarItem.TITLE, ToolbarItem.SIDEBAR, ToolbarItem.UNDO, ToolbarItem.REDO,
+    ToolbarItem.PAGE_NAV, ToolbarItem.STYLES, ToolbarItem.MARGINS, ToolbarItem.VIEW, ToolbarItem.ZOOM,
+    ToolbarItem.FIT, ToolbarItem.ZOOM_LOCK, ToolbarItem.FULLSCREEN, ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP,
+)
+
+/**
+ * A barra de cima da nota em duas linhas. Em cima: voltar, título e páginas à esquerda; desfazer,
+ * refazer e visualização à direita. Embaixo, centralizada numa pílula: canetas, marca-texto,
+ * borracha, laço, formas, texto, imagem e cores — na ordem que o usuário arrumou a barra.
+ */
+@Composable
+private fun TwoRowToolbar(editor: Editor, onClosePane: (() -> Unit)?, itemView: @Composable (ToolbarItem) -> Unit) {
+    val palette = LocalPalette.current
+    val entries = editor.toolbarLayout.visibleSections.flatMap { it.visibleEntries }.map { it.item }
+    val chrome = entries.filter { it in CHROME_ITEMS }
+    val lead = chrome.filter { it == ToolbarItem.HOME || it == ToolbarItem.TITLE || it == ToolbarItem.PAGE_NAV || it == ToolbarItem.SIDEBAR }
+    val trail = chrome - lead.toSet()
+    val tools = entries.filter { it !in CHROME_ITEMS }
+    Column(Modifier.fillMaxWidth().background(palette.panel.toComposeColor())) {
+        val bar = barMetrics(LocalToolbarLook.current.size)
+        Row(Modifier.fillMaxWidth().height(bar.thickness).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            ToolbarFrame(armed = null, bare = true) { lead.forEach { itemView(it) } }
+            Spacer(Modifier.weight(1f).widthIn(min = 16.dp))
+            ToolbarFrame(armed = null, bare = true) { trail.forEach { itemView(it) } }
+            onClosePane?.let { ClosePaneButton(it) }
+        }
+        if (tools.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+                CompositionLocalProvider(LocalToolbarLook provides LocalToolbarLook.current.copy(floating = true)) {
+                    ToolbarFrame(armed = editor.tool) {
+                        var lastWasTool = true
+                        tools.forEach { item ->
+                            // Um divisor fino entre as ferramentas e as cores, como nos grupos da barra.
+                            val isColor = item == ToolbarItem.COLORS
+                            if (isColor && lastWasTool) Separator()
+                            itemView(item)
+                            lastWasTool = !isColor
+                        }
+                    }
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.border.toComposeColor()))
     }
 }
 

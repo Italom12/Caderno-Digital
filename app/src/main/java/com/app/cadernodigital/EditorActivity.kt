@@ -968,9 +968,20 @@ private fun EditorScreen(
         contentWindowInsets = contentInsets,
     ) { inner ->
         Box(modifier = Modifier.fillMaxSize().padding(inner).consumeWindowInsets(contentInsets)) {
-            // BASE LAYER: backstage is the root of the stack — always present underneath.
+            // BASE LAYER: a tela inicial (abas Notas, Pastas, Armazenamento, IA, Perfil) — sempre por baixo.
+            com.app.cadernodigital.ui.home.HomeShell(
+                editor,
+                com.app.cadernodigital.ui.home.HomeActions(
+                    openFile = { uri -> guarded(editor) { openTreeFile(uri) } },
+                    importPdf = { if (editor.browseRoot != null) importPdfLauncher.launch(arrayOf("application/pdf")) else pickRootLauncher.launch(null) },
+                    pickRoot = { pickRootLauncher.launch(null) },
+                    showBackstage = { backstageView = it },
+                    exitApp = { (context as? android.app.Activity)?.finish() },
+                ),
+            ) { createRequest ->
             com.app.cadernodigital.ui.Backstage(
                 editor = editor,
+                createRequest = createRequest,
                 view = backstageView,
                 onSelectView = { backstageView = it },
                 onExitApp = { (context as? android.app.Activity)?.finish() },
@@ -1007,6 +1018,7 @@ private fun EditorScreen(
                     templateFromImageLauncher.launch(arrayOf("image/*"))
                 },
             )
+            }
 
             // TOP LAYER: the open panes (toolbar + canvas each), pushed over backstage. Back acts on
             // the focused pane; its handlers live here so — composed after backstage — they win while

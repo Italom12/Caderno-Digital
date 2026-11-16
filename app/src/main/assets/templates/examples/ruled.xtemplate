@@ -1,14 +1,14 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.ruled",
-  "name": "Ruled with margin",
-  "description": "Horizontal lines below a header, with a margin line on the left.",
+  "name": "Pautada com margem",
+  "description": "Linhas horizontais abaixo de um cabeçalho, com uma linha de margem à esquerda.",
   "license": "MIT",
-  "tags": ["lines", "writing"],
+  "tags": ["linhas", "escrita"],
   "params": {
-    "spacing": { "type": "length", "default": "8mm", "min": "5mm", "max": "12mm", "label": "Line spacing", "role": "spacing" },
-    "header": { "type": "length", "default": "24mm", "min": "0mm", "max": "60mm", "label": "Header height" },
-    "margin": { "type": "length", "default": "28mm", "min": "0mm", "max": "60mm", "label": "Margin width" }
+    "spacing": { "type": "length", "default": "8mm", "min": "5mm", "max": "12mm", "label": "Espaçamento das linhas", "role": "spacing" },
+    "header": { "type": "length", "default": "24mm", "min": "0mm", "max": "60mm", "label": "Altura do cabeçalho" },
+    "margin": { "type": "length", "default": "28mm", "min": "0mm", "max": "60mm", "label": "Largura da margem" }
   },
   "items": [
     { "type": "group", "y": "header", "h": "100% - header", "children": [

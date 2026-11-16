@@ -221,6 +221,8 @@ fun Backstage(
     onImportTemplate: () -> Unit = {},
     /** The New note screen asked to make a cover or page template from a picture. */
     onTemplateFromImage: (com.app.cadernodigital.core.template.TemplateKind) -> Unit = {},
+    /** Sobe a cada pedido de "Nova nota" vindo de fora (o painel Notas): abre a tela de criar. */
+    createRequest: Int = 0,
 ) {
     // Below this width the sidebar becomes a slide-over drawer instead of a persistent pane.
     val compact = LocalConfiguration.current.screenWidthDp < COMPACT_WIDTH_DP
@@ -241,7 +243,7 @@ fun Backstage(
     )
     // The backstage is the root of the stack — ordinary base content, not a dialog. The activity
     // window already runs edge-to-edge with the system bars hidden (EditorActivity.applyFullscreen).
-    BackstageContent(editor, compact, view, onSelectView, calls, onExitApp, onImportCodeTheme, onImportFont, onBackup)
+    BackstageContent(editor, compact, view, onSelectView, calls, onExitApp, onImportCodeTheme, onImportFont, onBackup, createRequest)
 }
 
 /** Width at or above which the sidebar is a persistent pane rather than a drawer. */
@@ -271,9 +273,11 @@ private fun BackstageContent(
     onImportCodeTheme: () -> Unit,
     onImportFont: () -> Unit,
     onBackup: (Boolean) -> Unit,
+    createRequest: Int,
 ) {
     val palette = LocalPalette.current
     var createMode by remember { mutableStateOf(CreateMode.NONE) }
+    LaunchedEffect(createRequest) { if (createRequest > 0) createMode = CreateMode.FILE }
     var drawerOpen by remember { mutableStateOf(false) }
     val railed = editor.backstageRail
     val prefs = remember(editor.prefsVersion) { editor.preferences }

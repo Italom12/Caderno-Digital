@@ -2,12 +2,12 @@
   "xtemplate": 1,
   "id": "xtemplate.examples.seyes",
   "name": "Seyes",
-  "description": "French school ruling: a heavy line every 8 mm with three fine lines between, vertical lines every 8 mm and a margin.",
+  "description": "Pauta escolar francesa: uma linha forte a cada 8 mm com três linhas finas entre elas, linhas verticais a cada 8 mm e margem.",
   "license": "MIT",
-  "tags": ["lines", "writing", "school"],
+  "tags": ["linhas", "escrita", "escola"],
   "params": {
-    "unit": { "type": "length", "default": "2mm", "min": "1.5mm", "max": "3mm", "label": "Fine line spacing", "role": "spacing" },
-    "margin": { "type": "length", "default": "32mm", "min": "10mm", "max": "60mm", "label": "Margin width" }
+    "unit": { "type": "length", "default": "2mm", "min": "1.5mm", "max": "3mm", "label": "Espaçamento das linhas finas", "role": "spacing" },
+    "margin": { "type": "length", "default": "32mm", "min": "10mm", "max": "60mm", "label": "Largura da margem" }
   },
   "items": [
     { "type": "group", "y": "20mm", "h": "100% - 30mm", "children": [

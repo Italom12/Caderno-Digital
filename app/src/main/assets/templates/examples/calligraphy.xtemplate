@@ -1,14 +1,14 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.calligraphy",
-  "name": "Calligraphy guide",
-  "description": "Ascender, waist, base and descender lines measured in nib widths, with a shaded x-height band and slant lines.",
+  "name": "Guia de caligrafia",
+  "description": "Linhas de ascendente, meio, base e descendente medidas em larguras de pena, com faixa sombreada da altura-x e linhas de inclinação.",
   "license": "MIT",
-  "tags": ["lettering", "calligraphy"],
+  "tags": ["letras", "caligrafia"],
   "params": {
-    "nib": { "type": "length", "default": "3mm", "min": "1mm", "max": "8mm", "label": "Nib width", "role": "spacing" },
-    "xheight": { "type": "number", "default": 5, "min": 3, "max": 8, "step": 0.5, "label": "x-height (nib widths)" },
-    "slant": { "type": "number", "default": 7, "min": 0, "max": 20, "label": "Slant (degrees)" }
+    "nib": { "type": "length", "default": "3mm", "min": "1mm", "max": "8mm", "label": "Largura da pena", "role": "spacing" },
+    "xheight": { "type": "number", "default": 5, "min": 3, "max": 8, "step": 0.5, "label": "Altura-x (em larguras de pena)" },
+    "slant": { "type": "number", "default": 7, "min": 0, "max": 20, "label": "Inclinação (graus)" }
   },
   "items": [
     { "type": "group", "inset": ["15mm", "12mm"], "clip": true, "children": [

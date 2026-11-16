@@ -1,13 +1,13 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.engineering",
-  "name": "Engineering paper",
-  "description": "Fine squares grouped into heavier blocks, whole blocks only, centred on the sheet.",
+  "name": "Papel de engenharia",
+  "description": "Quadradinhos agrupados em blocos mais marcados, só blocos inteiros, centralizados na folha.",
   "license": "MIT",
-  "tags": ["grid", "math", "engineering"],
+  "tags": ["quadriculado", "matemática", "engenharia"],
   "params": {
-    "minor": { "type": "length", "default": "2mm", "min": "1mm", "max": "5mm", "label": "Small square", "role": "spacing" },
-    "every": { "type": "integer", "default": 5, "min": 2, "max": 10, "label": "Squares per block" }
+    "minor": { "type": "length", "default": "2mm", "min": "1mm", "max": "5mm", "label": "Quadradinho", "role": "spacing" },
+    "every": { "type": "integer", "default": 5, "min": 2, "max": 10, "label": "Quadradinhos por bloco" }
   },
   "items": [
     { "type": "group", "inset": "10mm", "children": [

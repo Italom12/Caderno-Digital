@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.musical-staves",
-  "name": "Musical staves",
-  "description": "Five-line staves spread evenly down the page, whole staves only.",
+  "name": "Pauta musical",
+  "description": "Pautas de cinco linhas distribuídas por igual na página, só pautas inteiras.",
   "license": "MIT",
-  "tags": ["music"],
+  "tags": ["música"],
   "params": {
-    "gap": { "type": "length", "default": "2mm", "min": "1.2mm", "max": "3mm", "label": "Line gap", "role": "spacing" }
+    "gap": { "type": "length", "default": "2mm", "min": "1.2mm", "max": "3mm", "label": "Distância entre as linhas", "role": "spacing" }
   },
   "items": [
     { "type": "group", "inset": ["15mm", "12mm"], "children": [

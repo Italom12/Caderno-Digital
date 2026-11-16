@@ -1,13 +1,13 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.semilog",
-  "name": "Semi-log paper",
-  "description": "A linear scale across and logarithmic decades down, for plotting growth and decay.",
+  "name": "Papel semilog",
+  "description": "Escala linear na horizontal e décadas logarítmicas na vertical, para traçar crescimento e decaimento.",
   "license": "MIT",
-  "tags": ["math", "graph", "science"],
+  "tags": ["matemática", "gráfico", "ciências"],
   "params": {
-    "decades": { "type": "integer", "default": 3, "min": 1, "max": 6, "label": "Decades" },
-    "grid": { "type": "length", "default": "5mm", "min": "2mm", "max": "15mm", "label": "Linear spacing", "role": "spacing" }
+    "decades": { "type": "integer", "default": 3, "min": 1, "max": 6, "label": "Décadas" },
+    "grid": { "type": "length", "default": "5mm", "min": "2mm", "max": "15mm", "label": "Espaçamento linear", "role": "spacing" }
   },
   "strokeWidth": "0.18mm",
   "items": [

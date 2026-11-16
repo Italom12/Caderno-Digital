@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.dot-grid",
-  "name": "Dot grid",
-  "description": "Dots on a square grid, centred so the margins match on every side.",
+  "name": "Pontilhada centralizada",
+  "description": "Pontos em grade quadrada, centralizados para que as margens fiquem iguais em todos os lados.",
   "license": "MIT",
-  "tags": ["dots", "journal"],
+  "tags": ["pontos", "diário"],
   "params": {
-    "size": { "type": "length", "default": "5mm", "min": "3mm", "max": "15mm", "label": "Dot spacing", "role": "spacing" }
+    "size": { "type": "length", "default": "5mm", "min": "3mm", "max": "15mm", "label": "Espaçamento dos pontos", "role": "spacing" }
   },
   "items": [
     { "type": "group", "inset": "6mm", "children": [

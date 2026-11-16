@@ -1,13 +1,13 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.polar",
-  "name": "Polar grid",
-  "description": "Concentric rings and radial spokes around the centre of the page; every fifth ring and third spoke is darker.",
+  "name": "Grade polar",
+  "description": "Anéis concêntricos e raios em volta do centro da página; a cada cinco anéis e a cada três raios, um é mais escuro.",
   "license": "MIT",
-  "tags": ["math", "grid"],
+  "tags": ["matemática", "quadriculado"],
   "params": {
-    "ring": { "type": "length", "default": "8mm", "min": "3mm", "max": "25mm", "label": "Ring spacing", "role": "spacing" },
-    "spokes": { "type": "integer", "default": 24, "min": 4, "max": 72, "label": "Spokes" }
+    "ring": { "type": "length", "default": "8mm", "min": "3mm", "max": "25mm", "label": "Espaçamento dos anéis", "role": "spacing" },
+    "spokes": { "type": "integer", "default": 24, "min": 4, "max": 72, "label": "Raios" }
   },
   "strokeWidth": "0.2mm",
   "items": [

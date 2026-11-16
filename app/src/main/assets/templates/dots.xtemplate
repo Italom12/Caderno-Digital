@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "com.app.cadernodigital.dots",
-  "name": "Dots",
+  "name": "Pontilhada",
   "license": "MIT",
-  "tags": ["dots"],
+  "tags": ["pontos"],
   "params": {
     "spacing": { "type": "length", "default": "10.837333mm", "min": "2.709333mm", "max": "33.866667mm",
-                 "label": "Spacing", "role": "spacing" }
+                 "label": "Espaçamento", "role": "spacing" }
   },
   "items": [
     { "type": "repeat", "axis": "xy", "period": "spacing", "extend": true, "children": [

@@ -1,12 +1,12 @@
 {
   "xtemplate": 1,
   "id": "xtemplate.examples.guitar-tab",
-  "name": "Guitar tablature",
-  "description": "Six-line tab staves with bar lines at both ends and a TAB clef.",
+  "name": "Tablatura de violão",
+  "description": "Pautas de tablatura de seis linhas, com barras nas duas pontas e clave TAB.",
   "license": "MIT",
-  "tags": ["music", "guitar"],
+  "tags": ["música", "violão"],
   "params": {
-    "gap": { "type": "length", "default": "3mm", "min": "2mm", "max": "5mm", "label": "String spacing", "role": "spacing" }
+    "gap": { "type": "length", "default": "3mm", "min": "2mm", "max": "5mm", "label": "Espaçamento das cordas", "role": "spacing" }
   },
   "items": [
     { "type": "group", "inset": ["15mm", "12mm"], "children": [
