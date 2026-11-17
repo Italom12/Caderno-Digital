@@ -140,6 +140,8 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
                 }
             }
         }
+        // Notas rápidas: a faixa com as fixadas/recentes; "Ver todas" abre a tela cheia.
+        item(span = { GridItemSpan(maxLineSpan) }, key = "rapidas") { com.app.cadernodigital.ui.quick.QuickNotesStrip() }
         item(span = { GridItemSpan(maxLineSpan) }, key = "titulo") {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

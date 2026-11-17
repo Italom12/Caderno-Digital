@@ -189,9 +189,11 @@ fun HomeShell(editor: Editor, actions: HomeActions, backstageView: BackstageView
         }
         if (backupOpen) {
             BackupScreen(editor, actions.importBackup, actions.saveBackupCopy, onChanged = { refresh++ }, onClose = { backupOpen = false })
-        } else {
+        } else if (!com.app.cadernodigital.ui.quick.QuickNav.visible) {
             PillNav(tabs, tab, { go(HomeTab.entries[it]) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp))
         }
+        // Notas rápidas em tela cheia (aberta pela aba Notas ou pela notificação de um lembrete).
+        com.app.cadernodigital.ui.quick.QuickNotesOverlay(editor)
     }
 }
 

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notas rápidas (estilo cartões) e lembretes — seção 2.2 da especificação. -->
+<resources>
+    <string name="qn_title">Notas rápidas</string>
+    <plurals name="qn_count_notes">
+        <item quantity="one">%d nota</item>
+        <item quantity="other">%d notas</item>
+    </plurals>
+    <plurals name="qn_count_reminders">
+        <item quantity="one">%d lembrete</item>
+        <item quantity="other">%d lembretes</item>
+    </plurals>
+    <string name="qn_new">Nova</string>
+    <string name="qn_new_note">Nota</string>
+    <string name="qn_new_list">Lista</string>
+    <string name="qn_see_all">Ver todas</string>
+    <string name="qn_empty_strip">Anote algo rápido: ideias, listas de compras, lembretes.</string>
+    <string name="qn_back">Voltar</string>
+    <string name="qn_search">Pesquisar nas notas rápidas</string>
+    <string name="qn_clear_search">Limpar a busca</string>
+    <string name="qn_view_grid">Ver em grade</string>
+    <string name="qn_view_list">Ver em lista</string>
+
+    <string name="qn_filter_notes">Notas</string>
+    <string name="qn_filter_reminders">Lembretes</string>
+    <string name="qn_filter_archive">Arquivo</string>
+    <string name="qn_filter_trash">Lixeira</string>
+    <string name="qn_pinned">Fixadas</string>
+    <string name="qn_others">Outras</string>
+
+    <string name="qn_empty_notes">Nenhuma nota rápida ainda. Toque em Nota ou Lista para começar.</string>
+    <string name="qn_empty_search">Nada encontrado para “%1$s”.</string>
+    <string name="qn_empty_archive">Nada no arquivo. As notas arquivadas saem da tela principal, mas continuam guardadas aqui.</string>
+    <string name="qn_empty_trash">A lixeira está vazia.</string>
+    <string name="qn_empty_reminders">Nenhum lembrete marcado. Abra uma nota e toque no sino.</string>
+
+    <string name="qn_trash_info">As notas ficam na lixeira até você apagar.</string>
+    <string name="qn_empty_trash_action">Esvaziar lixeira</string>
+    <string name="qn_empty_trash_title">Esvaziar a lixeira?</string>
+    <string name="qn_empty_trash_text">As %1$d notas da lixeira serão apagadas para sempre. Não dá para desfazer.</string>
+    <string name="qn_delete_forever">Apagar para sempre</string>
+    <string name="qn_delete_forever_title">Apagar esta nota para sempre?</string>
+    <string name="qn_delete_forever_text">Ela sai da lixeira e não dá para desfazer.</string>
+    <string name="qn_restore">Restaurar</string>
+    <string name="qn_trashed_note">Esta nota está na lixeira</string>
+    <string name="qn_restored">Nota restaurada</string>
+
+    <string name="qn_moved_trash">Nota movida para a lixeira</string>
+    <string name="qn_undo">Desfazer</string>
+    <string name="qn_archived">Nota arquivada</string>
+    <string name="qn_unarchived">Nota de volta às notas</string>
+    <string name="qn_pin">Fixar no topo</string>
+    <string name="qn_unpin">Desafixar</string>
+    <string name="qn_archive">Arquivar</string>
+    <string name="qn_unarchive">Desarquivar</string>
+    <string name="qn_to_trash">Mover para a lixeira</string>
+    <string name="qn_more">Mais opções</string>
+
+    <string name="qn_title_hint">Título</string>
+    <string name="qn_text_hint">Anote algo…</string>
+    <string name="qn_item_hint">Item</string>
+    <string name="qn_add_item">Adicionar item</string>
+    <string name="qn_done_items">Concluídos (%1$d)</string>
+    <string name="qn_indent">Transformar em subitem</string>
+    <string name="qn_outdent">Tirar o recuo</string>
+    <string name="qn_remove_item">Remover item</string>
+    <string name="qn_check_item">Marcar item</string>
+    <string name="qn_items_more">+ %1$d itens</string>
+    <string name="qn_checked_count">%1$d concluídos</string>
+    <string name="qn_edited">Editada %1$s</string>
+    <string name="qn_untitled">Sem título</string>
+
+    <string name="qn_labels">Etiquetas</string>
+    <string name="qn_new_label">Nova etiqueta</string>
+    <string name="qn_add">Adicionar</string>
+    <string name="qn_no_labels">Nenhuma etiqueta ainda. Crie uma abaixo.</string>
+    <string name="qn_done">Pronto</string>
+
+    <string name="qn_to_list">Converter em lista</string>
+    <string name="qn_to_text">Converter em texto</string>
+    <string name="qn_uncheck_all">Desmarcar todos</string>
+    <string name="qn_delete_checked">Apagar concluídos</string>
+    <string name="qn_delete_checked_title">Apagar os itens concluídos?</string>
+    <string name="qn_delete_checked_text">Os %1$d itens marcados saem desta lista.</string>
+    <string name="qn_delete">Apagar</string>
+    <string name="qn_share">Compartilhar como texto</string>
+    <string name="qn_share_chooser">Compartilhar nota</string>
+
+    <string name="qn_color">Cor do cartão</string>
+    <string name="qn_color_none">Sem cor</string>
+    <string name="qn_color_areia">Areia</string>
+    <string name="qn_color_pessego">Pêssego</string>
+    <string name="qn_color_rosa">Rosa</string>
+    <string name="qn_color_lilas">Lilás</string>
+    <string name="qn_color_ceu">Céu</string>
+    <string name="qn_color_menta">Menta</string>
+    <string name="qn_color_salvia">Sálvia</string>
+    <string name="qn_color_grafite">Grafite</string>
+
+    <string name="qn_reminder">Lembrete</string>
+    <string name="qn_reminder_add">Adicionar lembrete</string>
+    <string name="qn_reminder_edit">Editar lembrete</string>
+    <string name="qn_reminder_remove">Remover lembrete</string>
+    <string name="qn_reminder_date">Data</string>
+    <string name="qn_reminder_time">Hora</string>
+    <string name="qn_repeat_none">Não repete</string>
+    <string name="qn_repeat_daily">Todo dia</string>
+    <string name="qn_repeat_weekly">Toda semana</string>
+    <string name="qn_today_at">Hoje, %1$s</string>
+    <string name="qn_tomorrow_at">Amanhã, %1$s</string>
+    <string name="qn_save">Salvar</string>
+    <string name="qn_ok">OK</string>
+    <string name="qn_past_time">Escolha um horário que ainda não passou.</string>
+    <string name="qn_reminder_set">Lembrete marcado: %1$s</string>
+    <string name="qn_reminder_removed">Lembrete removido</string>
+    <string name="qn_exact_off">Lembrete marcado, mas pode atrasar alguns minutos: os alarmes exatos estão desligados para o app.</string>
+    <string name="qn_exact_allow">Permitir</string>
+    <string name="qn_notif_off">As notificações do app estão desligadas: o lembrete não vai aparecer.</string>
+    <string name="qn_channel">Lembretes das notas rápidas</string>
+    <string name="qn_channel_desc">Avisos no horário marcado nas notas rápidas.</string>
+    <string name="qn_reminder_default_title">Lembrete</string>
+    <string name="qn_reminder_tap">Toque para abrir a nota.</string>
+
+    <string name="qn_selected">%1$d selecionados</string>
+    <string name="qn_select_all">Selecionar todos</string>
+    <string name="qn_clear_selection">Limpar seleção</string>
+    <string name="qn_snooze_hour">Adiar 1 hora</string>
+    <string name="qn_snooze_day">Adiar para amanhã</string>
+    <string name="qn_cancel_reminders">Cancelar lembretes</string>
+    <string name="qn_reminders_canceled">Lembretes cancelados</string>
+    <string name="qn_snoozed">Lembretes adiados</string>
+</resources>

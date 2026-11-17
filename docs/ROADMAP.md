@@ -36,7 +36,7 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Escolher os atalhos da bolinha; gestos de 4 dedos (modo foco); modo foco/Pomodoro. (11, 8)
 
 ## Fase 2 — Produtividade e organização
-- [ ] Notas rápidas estilo Keep + lembretes. (2.2)
+- [x] Notas rápidas estilo Keep + lembretes. (2.2)
 - [ ] Galeria de modelos + planejadores com datas reais. (7)
 - [ ] Pontos de ligação (bidirecionais, entre PDFs/notas, links para sites, links de PDFs importados). (5.4)
 - [ ] Camadas; índice; tela infinita; duas páginas lado a lado; layout de livro. (5.5, 5.1)
