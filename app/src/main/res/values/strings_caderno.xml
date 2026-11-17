@@ -223,4 +223,6 @@
     <string name="home_timeline_month">%1$s de %2$d</string>
     <string name="folder_icon_title">Ícone da pasta</string>
     <string name="folder_icon_none">Sem ícone</string>
+    <string name="edge_drag_start">Arrastar as bordas</string>
+    <string name="edge_drag_done">Concluir</string>
 </resources>

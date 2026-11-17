@@ -3741,6 +3741,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
     }
 
+    /** Mostrando as alças para estender a página arrastando as bordas. */
+    var edgeDragMode by mutableStateOf(false)
+
     /** A página com o marcador de leitura desta nota, ou null. */
     var readingMarker by mutableStateOf<Int?>(null)
         private set

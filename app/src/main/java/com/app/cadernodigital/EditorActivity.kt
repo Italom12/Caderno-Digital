@@ -210,6 +210,7 @@ class EditorActivity : androidx.fragment.app.FragmentActivity() {
                         // O menu circular da caneta, por cima da nota aberta (coordenadas da janela inteira).
                         // A bolinha de atalhos (por baixo do menu circular, que pode abrir a partir dela).
                         if (ed.noteOpen && !ed.canvasOpen) com.app.cadernodigital.ui.ReadingRibbon(ed)
+                        com.app.cadernodigital.ui.PageEdgeDrag(ed)
                         if (ed.noteOpen && ed.preferences.shortcutBubble) com.app.cadernodigital.ui.ShortcutBubble(ed)
                         // Voz (ler em voz alta, ditado, aula) e o assistente com LLM local.
                         com.app.cadernodigital.ui.voz.VozOverlay(ed)

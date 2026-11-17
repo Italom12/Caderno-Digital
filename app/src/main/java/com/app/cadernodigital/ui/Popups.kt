@@ -591,7 +591,9 @@ fun MarginsPopup(editor: Editor, onDismiss: () -> Unit) {
             }
 
             Spacer(Modifier.size(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
+                // Estender puxando as bordas da página com o dedo ou a caneta.
+                ModeChip(stringResource(R.string.edge_drag_start), false) { editor.edgeDragMode = true; onDismiss() }
                 ModeChip(stringResource(R.string.reset), false) { apply(PageMargins()) }
             }
         }
