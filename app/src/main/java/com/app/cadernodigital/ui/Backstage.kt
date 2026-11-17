@@ -1022,6 +1022,8 @@ private fun ExplorerSection(
     var pendingDelete by remember(root) { mutableStateOf<List<BrowseEntry>?>(null) }
     var moving by remember(root) { mutableStateOf<List<BrowseEntry>?>(null) }
     var previewing by remember(root) { mutableStateOf<BrowseEntry?>(null) }
+    // Notas escolhidas para "Mudar capa" em lote (abre o seletor de capas).
+    var coverBatch by remember(root) { mutableStateOf<List<String>?>(null) }
     var opError by remember(root) { mutableStateOf<String?>(null) }
     var query by remember(root) { mutableStateOf("") }
     // Set from the sidebar: the whole tree's items carrying this colour, shown in place of the folder.
@@ -1855,6 +1857,13 @@ private fun ExplorerSection(
                                     selection.clear()
                                 })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.colour_code)) }, onClick = { colours = true })
+                                if (files.isNotEmpty() && files.all { com.app.cadernodigital.core.util.DocumentKind.ofName(it.name) == com.app.cadernodigital.core.util.DocumentKind.NOTE }) {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.org_cover_apply_many)) }, onClick = {
+                                        moreOpen = false
+                                        coverBatch = files.map { it.documentUri }
+                                        selection.clear()
+                                    })
+                                }
                                 if (one != null) {
                                     one.color?.let { c ->
                                         DropdownMenuItem(text = { Text(stringResource(R.string.name_colour_ellipsis)) }, onClick = { moreOpen = false; selection.clear(); namingColor = c })
@@ -1943,6 +1952,13 @@ private fun ExplorerSection(
         }
     }
 
+    coverBatch?.let { uris ->
+        com.app.cadernodigital.ui.organizacao.CoverBatchPicker(
+            editor, uris,
+            onImportTemplate = { callsNow.value.importTemplate() },
+            onTemplateFromImage = { callsNow.value.templateFromImage(it) },
+        ) { coverBatch = null }
+    }
     val pendingImport = editor.pendingImport
     // Clear any stale error when a fresh name dialog opens for a new operation.
     LaunchedEffect(createMode, pendingImport) { fieldError = null }
