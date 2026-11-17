@@ -67,7 +67,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Enviar para o NotebookLM. (10)
 
 ## Fase 4 — Importação e extras
-- [ ] Assistente "Importar de outro app" (Evernote, Keep, Notion, Markdown, PDF/DOCX/PPTX, best effort .sdocx/.goodnotes/.note). (12.2)
+- [x] Assistente "Importar de outro app": Keep (Takeout → notas rápidas), Evernote (.enex), Notion/Obsidian/Logseq (Markdown/HTML zip, mantém pastas), Joplin (.jex), PDF, Word, PowerPoint, TXT; pula duplicados. (12.2)
+- [ ] Importar imagens soltas e anexos; formatos fechados (.sdocx/.goodnotes/.note) — hoje o assistente pede para exportar em PDF. (12.2)
 - [ ] Backup WebDAV/Dropbox/OneDrive. (12.1)
 - [ ] Recortes da web; vídeo na nota; gravação de tela da nota. (4)
 - [ ] Fontes personalizadas; Markdown ao digitar; código com destaque. (4)

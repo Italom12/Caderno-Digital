@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Importar de outro app (seção 12.2) -->
+    <string name="appimport_title">Importar de outro app</string>
+    <string name="appimport_profile_sub">Keep, Evernote, Notion, Obsidian, Joplin, PDF, Word e mais</string>
+    <string name="appimport_intro">Escolha de onde vêm as suas notas e siga o passo a passo. Tudo entra numa pasta nova; nada do que já está no Caderno é mexido. Importar o mesmo arquivo de novo não duplica as notas.</string>
+    <string name="appimport_pick">Escolher arquivos</string>
+    <string name="appimport_busy">Importando… %1$s</string>
+    <string name="appimport_done">Pronto: %1$d notas, %2$d PDFs e %3$d notas rápidas importadas. %4$d já existiam e foram puladas.</string>
+    <string name="appimport_unsupported">%1$d arquivos estão num formato fechado de outro app. Exporte-os como PDF e importe de novo.</string>
+    <string name="appimport_failed">Não deu para importar. Confira se a pasta do Caderno está escolhida e tente de novo.</string>
+    <string name="appimport_folder_name">Importado de %1$s</string>
+
+    <string name="appimport_src_keep">Google Keep</string>
+    <string name="appimport_how_keep">No computador, abra takeout.google.com, desmarque tudo e marque só "Keep". Baixe o .zip e passe para o tablet. Escolha o .zip aqui: as notas viram notas rápidas, com listas, cores, fixadas e marcadores.</string>
+    <string name="appimport_src_evernote">Evernote</string>
+    <string name="appimport_how_evernote">No Evernote para computador, selecione as notas ou um caderno e use Exportar → formato .enex. Escolha os arquivos .enex aqui: cada nota vira uma nota com texto, listas de tarefas e títulos.</string>
+    <string name="appimport_src_notion">Notion</string>
+    <string name="appimport_how_notion">No Notion, em Configurações → Exportar todo o conteúdo (ou ⋯ → Exportar numa página), escolha "Markdown e CSV" ou "HTML" e baixe o .zip. Escolha o .zip aqui: as páginas viram notas, mantendo as pastas.</string>
+    <string name="appimport_src_obsidian">Obsidian / Logseq</string>
+    <string name="appimport_how_obsidian">Compacte a pasta do seu cofre (vault) num .zip, ou escolha os arquivos .md direto. As pastas são mantidas e o cabeçalho YAML é ignorado.</string>
+    <string name="appimport_src_joplin">Joplin</string>
+    <string name="appimport_how_joplin">No Joplin, use Arquivo → Exportar tudo → JEX (ou Markdown). Escolha o .jex (ou o .zip com os .md) aqui.</string>
+    <string name="appimport_src_samsung">Samsung Notes</string>
+    <string name="appimport_how_samsung">No Samsung Notes, abra a nota e use Compartilhar/Salvar como → PDF (mantém a escrita à mão) ou Word. Escolha os PDFs/arquivos aqui; cada PDF vira uma nota onde você pode continuar escrevendo. O formato .sdocx é fechado e não é lido.</string>
+    <string name="appimport_src_goodnotes">GoodNotes / Notability / Noteshelf</string>
+    <string name="appimport_how_goodnotes">Exporte os cadernos como PDF (Compartilhar → Exportar → PDF). Escolha os PDFs aqui: cada um vira uma nota com as páginas, pronta para anotar. Os formatos próprios (.goodnotes, .note) são fechados e não são lidos.</string>
+    <string name="appimport_src_onenote">OneNote</string>
+    <string name="appimport_how_onenote">No OneNote, use Arquivo → Exportar → PDF ou Word (.docx). Escolha os arquivos aqui: o PDF vira uma nota com as páginas e o Word vira uma nota de texto.</string>
+    <string name="appimport_src_apple">Apple Notes</string>
+    <string name="appimport_how_apple">No iPhone/Mac, abra a nota e use Compartilhar → Exportar como PDF (ou copie o texto para um .txt). Escolha os arquivos aqui.</string>
+    <string name="appimport_src_files">Arquivos comuns</string>
+    <string name="appimport_how_files">PDF, Word (.docx), PowerPoint (.pptx), texto (.txt), Markdown (.md) e páginas da web (.html), soltos ou num .zip com pastas.</string>
+</resources>
