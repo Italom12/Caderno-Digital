@@ -99,6 +99,7 @@ val ToolbarItem.labelRes: Int
         ToolbarItem.INSERT_SPACE -> R.string.tool_insert_space
         ToolbarItem.SHAPE -> R.string.tool_shape
         ToolbarItem.RULER -> R.string.tool_ruler
+        ToolbarItem.LENS -> R.string.lens_title
         ToolbarItem.TEXT -> R.string.tool_text
         ToolbarItem.TEXT_BOX -> R.string.tool_text_box
         ToolbarItem.MARKUP -> R.string.tool_markup

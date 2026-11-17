@@ -447,6 +447,7 @@ data class Settings(
             .put("preset", c.preset)
             .put("shape", c.shape.id).put("stroke_width", c.strokeWidth).put("fill", c.fill)
             .put("fill_alpha", c.fillAlpha)
+            .put("fill_style", c.fillStyle.id)
             .apply { c.fillColor?.let { put("fill_color", rgbaArr(it)) } }
             .put("neon", c.neon).put("neon_strength", c.neonStrength)
             .put("dashed", c.dashed).put("dash_length", c.dashLength).put("dash_gap", c.dashGap)
@@ -467,6 +468,7 @@ data class Settings(
                 fillAlpha = o.optDouble("fill_alpha", ShapeConfig.FILL_ALPHA)
                     .coerceIn(ShapeConfig.FILL_ALPHA_MIN, ShapeConfig.FILL_ALPHA_MAX),
                 fillColor = rgba(o.optJSONArray("fill_color")),
+                fillStyle = com.app.cadernodigital.core.shapes.FillStyle.fromId(o.optString("fill_style", "solid")),
                 neon = o.optBoolean("neon", false),
                 neonStrength = o.optDouble("neon_strength", 0.6),
                 dashed = o.optBoolean("dashed", false),

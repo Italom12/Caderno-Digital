@@ -653,6 +653,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         private set
     var rulerVisible by mutableStateOf(false)
         private set
+    /** A lupa de escrita (faixa ampliada no rodapé). */
+    val writingLens = WritingLensState()
     var wandEnabled by mutableStateOf(false)
         private set
     var hasSelection by mutableStateOf(false)
@@ -7712,6 +7714,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun selectionStyles() = controller.selectionStyles()
 
     override fun selectionFills() = controller.selectionFills()
+
+    override fun selectionFillStyle() = controller.selectionFillStyle()
+
+    override fun setSelectionFillStyle(style: com.app.cadernodigital.core.shapes.FillStyle) = controller.setSelectionFillStyle(style)
 
     override fun selectionTapePattern() = controller.selectionTapePattern()
 

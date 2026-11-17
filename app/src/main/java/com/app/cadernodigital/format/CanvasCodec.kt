@@ -358,6 +358,8 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
             if (s.rotation != 0.0) j.name("angle").value(s.rotation)
             s.path?.takeIf { s.isFree && (own || !FreePath.isVertexList(it)) }?.let { j.name("path").value(FreePath.toSvg(it)) }
         }
+        // Degradê/padrão também é aditivo: um preenchimento liso não escreve nada novo.
+        if (s.fillRgba != null && s.fillStyle != com.app.cadernodigital.core.shapes.FillStyle.SOLID) j.name("fill_style").value(s.fillStyle.id)
         if (s.n != s.shape.defaultN) j.name("n").value(s.n)
         if (s.headStart != s.shape.defaultHeadStart) j.name("head_start").value(s.headStart.id)
         if (s.headEnd != s.shape.defaultHeadEnd) j.name("head_end").value(s.headEnd.id)
@@ -782,6 +784,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
         var strokeRgba: Rgba? = null
         var strokeWidth = 3.0
         var fillRgba: Rgba? = null
+        var fillStyle: String? = null
         var points: List<Pt>? = null
         var neon = false
         var neonStrength = 0.6
@@ -858,6 +861,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
                 "stroke_rgba" -> s.strokeRgba = rgbaOrNull(p)
                 "stroke_width" -> s.strokeWidth = doubleOr(p, 3.0)
                 "fill_rgba" -> s.fillRgba = rgbaOrNull(p)
+                "fill_style" -> s.fillStyle = stringOrNull(p)
                 "points" -> s.points = pointsOrNull(p)
                 "neon" -> s.neon = boolOr(p, false)
                 "neon_strength" -> s.neonStrength = doubleOr(p, 0.6)
@@ -962,6 +966,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
 
     private fun buildShape(s: ItemScratch): ShapeItem {
         val shape = buildDrawnShape(s)
+        shape.fillStyle = com.app.cadernodigital.core.shapes.FillStyle.fromId(s.fillStyle)
         // The real geometry behind a stand-in polygon; or else an old file's baked turn.
         val frame = s.rect
         val geom = s.geom ?: s.flipGeom

@@ -1792,6 +1792,7 @@ private fun EditorPane(
                             com.app.cadernodigital.ui.FlowTableMenu(editor)
                             com.app.cadernodigital.ui.TableChrome(editor)
                             ZoomLockHint(editor)
+                            com.app.cadernodigital.ui.WritingLens(editor)
                         }
                     }
                 }
