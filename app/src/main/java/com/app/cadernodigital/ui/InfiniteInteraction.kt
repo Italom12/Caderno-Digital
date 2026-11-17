@@ -1646,7 +1646,7 @@ class InfiniteInteraction(
         val width = if (cfg.scale) cfg.baseWidth else cfg.baseWidth / viewport.zoom
         if (cfg.tapeMode == TapeMode.FREEHAND && at.distanceTo(tapePath.last()) * viewport.zoom >= InteractionController.TAPE_STEP) tapePath.add(at)
         val shape = TapeGeometry.laid(cfg.tapeMode, start, at, tapePath.toList(), width)
-        val tape = pendingTape ?: TapeItem(shape, cfg.rgba, cfg.tapePattern).also { pendingTape = it }
+        val tape = pendingTape ?: TapeItem(shape, cfg.rgba, cfg.tapePattern).also { it.decorative = cfg.tapeDecorative; pendingTape = it }
         tape.shape = shape
         onPendingShape(tape)
         requestRender()
@@ -1680,7 +1680,7 @@ class InfiniteInteraction(
     private fun tapeAt(at: Pt): TapeItem? {
         val reach = InteractionController.TAPE_TAP_REACH * devicePxPerDp() / viewport.zoom
         return itemsIn(Rect(at.x - reach, at.y - reach, 2 * reach, 2 * reach))
-            .lastOrNull { it is TapeItem && it.under(at, reach) } as? TapeItem
+            .lastOrNull { it is TapeItem && !it.decorative && it.under(at, reach) } as? TapeItem
     }
 
     /** Whether the tape at [at] lies over every shape a shape-tool tap there would pick. */

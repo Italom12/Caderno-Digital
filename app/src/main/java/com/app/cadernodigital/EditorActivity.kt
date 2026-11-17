@@ -695,7 +695,8 @@ private fun EditorScreen(
     // Images picked for the sticker library (multi-select), stored on disk by the editor.
     val addStickersLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri ->
-            runCatching { resolver.openInputStream(uri)?.use { s -> editor.addSticker(s.readBytes()) } }
+            // Um .zip traz um pacote inteiro: cada imagem dentro dele vira um adesivo.
+            runCatching { resolver.openInputStream(uri)?.use { s -> s.readBytes().let { b -> if (com.app.cadernodigital.core.util.StickerZip.isZip(b)) com.app.cadernodigital.core.util.StickerZip.extract(b) { editor.addSticker(it) } else editor.addSticker(b) } } }
                 .onFailure { editor.message = context.getString(R.string.err_read_image) }
         }
     }
@@ -1238,7 +1239,7 @@ private fun EditorScreen(
                         .onFailure { editor.message = context.getString(R.string.err_share_image) }
                 },
                 onOpenFile = { pane, uri -> scope.launch { openInto(pane, uri) } },
-                onAddStickers = { addStickersLauncher.launch(arrayOf("image/*")) },
+                onAddStickers = { addStickersLauncher.launch(arrayOf("image/*", "application/zip")) },
                 onInsertAudio = { pane ->
                     pendingAudioPane = pane
                     attachAudioLauncher.launch(arrayOf("audio/*", "application/ogg"))

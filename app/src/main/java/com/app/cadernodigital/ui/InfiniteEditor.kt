@@ -1078,7 +1078,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     }
 
     override fun setAllTapePeeled(peeled: Boolean) {
-        val turned = document.items.filter { it is TapeItem && it.peeled != peeled }
+        val turned = document.items.filter { it is TapeItem && !it.decorative && it.peeled != peeled }
         if (turned.isEmpty()) return
         for (t in turned) (t as TapeItem).peeled = peeled
         // Peeling is a look, not an edit: the meshes change, the history and the file do not.

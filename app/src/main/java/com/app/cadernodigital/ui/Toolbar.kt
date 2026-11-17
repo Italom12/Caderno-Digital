@@ -683,6 +683,7 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
 @Composable
 private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhoto: () -> Unit, onAddStickers: () -> Unit, onInsertAudio: () -> Unit, onRecordAudio: () -> Unit) {
     var stickersOpen by remember { mutableStateOf(false) }
+    var postItOpen by remember { mutableStateOf(false) }
     InsertButton(
         owner = editor,
         imageRows = listOf(
@@ -690,11 +691,13 @@ private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhot
             InsertRow(XnotesIcons.camera, stringResource(R.string.take_photo)) { onTakePhoto() },
             InsertRow(XnotesIcons.paste, stringResource(R.string.paste_image)) { editor.pasteImage() },
             InsertRow(XnotesIcons.sticker, stringResource(R.string.stickers), more = true) { stickersOpen = true },
+            InsertRow(XnotesIcons.sticker, stringResource(R.string.org_postit), more = true) { postItOpen = true },
         ),
         onAudioFromFile = onInsertAudio,
         onRecord = onRecordAudio,
     ) {
         if (stickersOpen) StickersMenu(editor, onAddStickers) { stickersOpen = false }
+        if (postItOpen) com.app.cadernodigital.ui.organizacao.PostItMenu(editor) { postItOpen = false }
     }
 }
 
