@@ -68,6 +68,33 @@ object PdfUnlocker {
     }
 
     /**
+     * Grava em [dest] (um arquivo do app) a cópia sem senha do PDF em [uri], aberto com [password],
+     * para abrir na hora um PDF com senha. Fora da thread principal; o original não muda.
+     */
+    fun unlockToFile(ctx: Context, uri: Uri, password: String, dest: java.io.File): UnlockResult {
+        PDFBoxResourceLoader.init(ctx.applicationContext)
+        val doc = try {
+            ctx.contentResolver.openInputStream(uri)?.use { input ->
+                PDDocument.load(input, password, MemoryUsageSetting.setupTempFileOnly())
+            } ?: return UnlockResult.FAILED
+        } catch (_: InvalidPasswordException) {
+            return UnlockResult.WRONG_PASSWORD
+        } catch (_: Throwable) {
+            return UnlockResult.FAILED
+        }
+        return doc.use { d ->
+            val wasLocked = d.isEncrypted
+            if (wasLocked) d.isAllSecurityToBeRemoved = true
+            val ok = runCatching { dest.outputStream().use { d.save(it) } }.isSuccess
+            when {
+                !ok -> { dest.delete(); UnlockResult.FAILED }
+                wasLocked -> UnlockResult.OK
+                else -> UnlockResult.NOT_LOCKED
+            }
+        }
+    }
+
+    /**
      * Grava em [destTree] a cópia sem senha de [src], aberta com [password]. Chamar fora da thread
      * principal. [taken] são os nomes já usados na pasta (atualizado com o novo).
      */
