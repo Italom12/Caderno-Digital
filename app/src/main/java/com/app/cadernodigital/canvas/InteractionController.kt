@@ -382,6 +382,11 @@ class InteractionController(
     private var bandRect: Rect? = null
     private var moveOrigin = Pt.ZERO
     private var moveOffset = Pt.ZERO
+    // GUIAS INTELIGENTES (ímã de alinhamento ao mover/redimensionar; só durante o gesto)
+    private var guides: GuideSet? = null
+    private var guideX: Double? = null
+    private var guideY: Double? = null
+    private var moveStartBox: Rect? = null
 
     // SCREENSHOT (drag a rectangle; on release it stays frozen and offers "copy as image")
     /** The capture rectangle in content space: live while dragging (mode == SHOT), then frozen
@@ -2127,6 +2132,8 @@ class InteractionController(
         mode = PointerMode.MOVE
         moveOrigin = content
         moveOffset = Pt.ZERO
+        moveStartBox = selectionBoundsContent()
+        beginGuides()
         // A lone connector dragged by its line lets go of what it joined; anything else keeps it.
         val lone = loneConnector()
         looseBefore = lone?.item?.snapshotGeometry()
@@ -2135,7 +2142,7 @@ class InteractionController(
     }
 
     private fun extendMove(content: Pt) {
-        moveOffset = content - moveOrigin
+        moveOffset = snapMove(content - moveOrigin)
         if (follows.isNotEmpty()) {
             val local = state.vectorToPageSpace(moveOffset)
             val shift = Affine.translateBy(local.x, local.y)
@@ -2145,7 +2152,8 @@ class InteractionController(
     }
 
     private fun endMove(content: Pt) {
-        moveOffset = content - moveOrigin
+        moveOffset = snapMove(content - moveOrigin)
+        endGuides()
         val moved = abs(moveOffset.x) > MOVE_EPS || abs(moveOffset.y) > MOVE_EPS
         if (moved) {
             val items = selection.map { it.item }
@@ -2193,6 +2201,7 @@ class InteractionController(
         resizeHandle = handle
         resizePageIndex = sel.pageIndex
         resizeOldGeom = (sel.item as Resizable).geometry()
+        beginGuides()
         mode = PointerMode.RESIZE
         onSelectionMenu(null) // hide while resizing
     }
@@ -2201,7 +2210,7 @@ class InteractionController(
         val item = resizeItem ?: return
         val handle = resizeHandle ?: return
         if (state.pageRects.getOrNull(resizePageIndex) == null) return
-        val local = state.toPageSpace(resizePageIndex, content)
+        val local = state.toPageSpace(resizePageIndex, snapPointToGuides(content))
         when (item) {
             is ImageItem -> item.setGeometry(RectHandle(ResizeMath.resizeImage(item.rect, handle, local)))
             is TextItem -> {
@@ -2246,6 +2255,7 @@ class InteractionController(
         resizeItem = null
         resizeHandle = null
         resizeOldGeom = null
+        endGuides()
         // The endpoint resize (a single line/arrow) reshapes the box; refit it upright.
         selObb = selectionBox()
         mode = PointerMode.IDLE
@@ -2446,7 +2456,9 @@ class InteractionController(
             selObb = res.obb
             world = res.transform
         } else {
-            val theta = atan2(content.y - txCenter.y, content.x - txCenter.x) - txGrabAngle
+            // Ímã de ângulo: o giro encosta em 0°, 45°, 90°...
+            val raw = atan2(content.y - txCenter.y, content.x - txCenter.x) - txGrabAngle
+            val theta = SmartGuides.snapAngle(txStartAngle + raw) - txStartAngle
             selObb = obb0.copy(angle = txStartAngle + theta)
             world = Affine.rotateAbout(txCenter, theta)
         }
@@ -3713,6 +3725,68 @@ class InteractionController(
         return selectionBoundsContent()?.let { Obb.fromAabb(it) }
     }
 
+    /** Monta as guias da página da seleção: bordas/centro da página e dos outros elementos (menos a tinta solta). */
+    private fun beginGuides() {
+        guideX = null
+        guideY = null
+        val first = selection.firstOrNull()
+        val pr = first?.let { state.pageRects.getOrNull(it.pageIndex) }
+        if (first == null || pr == null) {
+            guides = null
+            return
+        }
+        val picked = selection.mapTo(HashSet()) { it.item }
+        val others = ArrayList<Rect>()
+        for (item in state.document.pages[first.pageIndex].items) {
+            if (item in picked || item is Stroke) continue
+            others.add(state.fromPageSpaceRect(first.pageIndex, item.bounds()))
+            if (others.size >= MAX_GUIDE_ITEMS) break
+        }
+        guides = SmartGuides.build(pr, others)
+    }
+
+    private fun endGuides() {
+        guides = null
+        guideX = null
+        guideY = null
+        moveStartBox = null
+    }
+
+    /** Distância do ímã em px de conteúdo (constante na tela, qualquer que seja o zoom). */
+    private fun guideTolerance(): Double = SmartGuides.SNAP_DP * state.devicePxPerDp / state.zoom
+
+    /** O deslocamento [raw] de um arrasto, puxado para alinhar a caixa da seleção a uma guia. */
+    private fun snapMove(raw: Pt): Pt {
+        val g = guides ?: return raw
+        val box = moveStartBox ?: return raw
+        val s = SmartGuides.snapBox(box.translate(raw.x, raw.y), g, guideTolerance())
+        guideX = s.x
+        guideY = s.y
+        return Pt(raw.x + s.dx, raw.y + s.dy)
+    }
+
+    /** A alça [content] de um redimensionamento, puxada para a guia mais próxima. */
+    private fun snapPointToGuides(content: Pt): Pt {
+        val g = guides ?: return content
+        val s = SmartGuides.snapPoint(content, g, guideTolerance())
+        guideX = s.x
+        guideY = s.y
+        return Pt(content.x + s.dx, content.y + s.dy)
+    }
+
+    /** As guias acesas, de ponta a ponta da página (coordenadas da tela). */
+    private fun drawGuides(r: Renderer) {
+        val g = guides ?: return
+        if (mode != PointerMode.MOVE && mode != PointerMode.RESIZE) return
+        val pen = Pen(state.palette.accent, 1.2, cosmetic = true)
+        guideX?.let { x ->
+            r.strokePolyline(listOf(state.contentToViewport(Pt(x, g.extent.y)), state.contentToViewport(Pt(x, g.extent.bottom))), pen)
+        }
+        guideY?.let { y ->
+            r.strokePolyline(listOf(state.contentToViewport(Pt(g.extent.x, y)), state.contentToViewport(Pt(g.extent.right, y))), pen)
+        }
+    }
+
     private fun selectionBoundsContent(): Rect? {
         if (selection.isEmpty()) return null
         var acc: Rect? = null
@@ -4554,6 +4628,7 @@ class InteractionController(
         if (mode == PointerMode.ROOM) insertSpace.abort()
         roomButton = null
         if (mode == PointerMode.MOVE) moveOffset = Pt.ZERO
+        endGuides()
         if (mode == PointerMode.MOVE || mode == PointerMode.TRANSFORM || mode == PointerMode.VERTEX || mode == PointerMode.JOINT) {
             for ((_, f) in follows) f.restore()
         }
@@ -4713,6 +4788,7 @@ class InteractionController(
 
         // Ruler (viewport space; floats above all content and the live stroke).
         if (ruler.visible) drawRuler(r)
+        drawGuides(r)
         // A moldura da janela da lupa de escrita (coordenadas da tela).
         lensOverlay?.invoke(r)
     }
@@ -5087,6 +5163,9 @@ class InteractionController(
 
         /** Ruler: a stylus-down within this (dp) of a long edge snaps the stroke to that edge. */
         const val RULER_SNAP_DP = 12.0
+
+        /** Quantos elementos da página, no máximo, viram guias de alinhamento. */
+        const val MAX_GUIDE_ITEMS = 400
 
         /** Ruler: finger hit radius (dp) for the on-ruler control buttons. */
         const val RULER_BTN_HIT = 22.0
