@@ -31,6 +31,12 @@ class Page(
     /** Whether this is the note's cover. Only the first page can be one, and a copied page never is. */
     var cover: Boolean = false
 
+    /** Identidade da página para os pontos de ligação, criada quando a primeira ligação aponta para ela; null antes. */
+    var linkId: String? = null
+
+    /** Os pontos de ligação da página (ver [PageLink]). Trocada inteira, nunca mudada no lugar. */
+    @Volatile var links: List<PageLink> = emptyList()
+
     /** The [PdfKey] its PDF background is read by, or null without one. */
     val pdfKey: Int? get() = pdfPage?.let { PdfKey.of(it, pdfTurn) }
 

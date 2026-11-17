@@ -1771,13 +1771,16 @@ private fun EditorPane(
                                 onShareAudio = { actions.onShareAudio(editor, it) },
                                 onShareImage = actions.onShareImage,
                                 onAi = { com.app.cadernodigital.ui.ai.NoteAi.openForSelection(editor) },
+                                onLink = { com.app.cadernodigital.ui.links.LinksUi.startFromSelection(editor) },
                             )
                             com.app.cadernodigital.ui.CropOverlay(editor)
                             com.app.cadernodigital.ui.ScreenshotMenu(editor, onShare = actions.onShareImage)
                             com.app.cadernodigital.ui.TextStyleBar(editor)
                             com.app.cadernodigital.ui.LongPressMenu(editor, onInsertImageAt = { c -> actions.onInsertImage(editor, c) },
-                                onAi = { c -> com.app.cadernodigital.ui.ai.NoteAi.openAt(editor, c) })
+                                onAi = { c -> com.app.cadernodigital.ui.ai.NoteAi.openAt(editor, c) },
+                                onLinks = { com.app.cadernodigital.ui.links.LinksUi.panel = editor })
                             com.app.cadernodigital.ui.ai.NoteAiSheet(editor)
+                            com.app.cadernodigital.ui.links.LinksHost(editor)
                             com.app.cadernodigital.ui.FlowEditMenu(editor)
                             com.app.cadernodigital.ui.PdfSelectionMenu(editor)
                             com.app.cadernodigital.ui.MarkupNotePeek(editor)

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pontos de ligação -->
+    <string name="link_create">Criar ponto de ligação</string>
+    <string name="link_create_title">Novo ponto de ligação</string>
+    <string name="link_name">Nome (opcional)</string>
+    <string name="link_to_page">Ligar a uma página ou nota</string>
+    <string name="link_to_page_sub">Depois vá até o destino e toque em “Ligar aqui”. A ligação vale nos dois sentidos.</string>
+    <string name="link_to_site">Link para site</string>
+    <string name="link_url">Endereço do site</string>
+    <string name="link_url_invalid">Esse endereço não parece válido.</string>
+    <string name="link_save">Salvar</string>
+    <string name="link_pick_dest">Escolher destino</string>
+    <string name="link_cancel">Cancelar</string>
+    <string name="link_armed">Vá até a página de destino (nesta ou em outra nota) e toque em “Ligar aqui”.</string>
+    <string name="link_here">Ligar aqui</string>
+    <string name="link_done">Ligação criada nos dois sentidos.</string>
+    <string name="link_done_other">Ligação criada. A volta aparece na outra nota quando ela for aberta.</string>
+    <string name="link_site_done">Link para o site criado.</string>
+    <string name="link_back">Voltar</string>
+    <string name="link_close">Fechar</string>
+    <string name="link_remove">Remover ligação</string>
+    <string name="link_removed">Ligação removida. Use Desfazer para trazê-la de volta.</string>
+    <string name="link_broken">Esta ligação está quebrada: a página de destino não existe mais.</string>
+    <string name="link_open_failed">Não deu para abrir esse endereço.</string>
+    <string name="link_page_n">Página %1$d</string>
+    <string name="link_note_page">%1$s · página %2$d</string>
+    <string name="link_back_from">Volta de: %1$s</string>
+    <string name="link_card_title">Ligações</string>
+    <string name="link_no_selection">Selecione um trecho com o laço ou o texto do PDF primeiro.</string>
+    <string name="link_unnamed">Ligação</string>
+    <string name="link_panel">Ligações da nota</string>
+    <string name="link_panel_empty">Esta nota ainda não tem pontos de ligação.</string>
+    <string name="link_only_paged">Os pontos de ligação funcionam nas notas de páginas.</string>
+    <string name="link_from_page">Na página %1$d</string>
+
+    <!-- Desbloquear PDFs em lote -->
+    <string name="unlock_title">Desbloquear PDFs</string>
+    <string name="unlock_sub">Tire a senha de vários PDFs de uma vez (só com a senha certa)</string>
+    <string name="unlock_help">Escolha os PDFs protegidos e digite a senha. O app grava uma cópia sem senha na pasta que você escolher; os originais nunca são alterados e a senha não é guardada.</string>
+    <string name="unlock_add_files">Adicionar PDFs</string>
+    <string name="unlock_add_folder">Adicionar pasta</string>
+    <string name="unlock_clear">Limpar lista</string>
+    <string name="unlock_password">Senha dos PDFs</string>
+    <string name="unlock_show_password">Mostrar senha</string>
+    <string name="unlock_dest">Pasta de destino</string>
+    <string name="unlock_dest_none">Nenhuma pasta escolhida</string>
+    <string name="unlock_pick_dest">Escolher pasta</string>
+    <string name="unlock_start">Desbloquear</string>
+    <string name="unlock_retry">Tentar as que falharam com outra senha</string>
+    <string name="unlock_progress">Desbloqueando %1$d de %2$d…</string>
+    <string name="unlock_report">Pronto: %1$d desbloqueados, %2$d com senha errada, %3$d com outro problema.</string>
+    <string name="unlock_empty">Nenhum PDF na lista ainda.</string>
+    <string name="unlock_waiting">Na fila</string>
+    <string name="unlock_ok">✅ Cópia sem senha salva</string>
+    <string name="unlock_not_locked">⚠️ Não tinha senha (cópia salva assim mesmo)</string>
+    <string name="unlock_wrong">❌ Senha errada</string>
+    <string name="unlock_failed">❌ Não deu para abrir ou gravar</string>
+    <string name="unlock_suffix">(sem senha)</string>
+    <string name="unlock_need">Adicione PDFs, digite a senha e escolha a pasta de destino.</string>
+</resources>

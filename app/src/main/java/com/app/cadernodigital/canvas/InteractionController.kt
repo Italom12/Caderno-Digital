@@ -192,6 +192,12 @@ class InteractionController(
      *  once it is ready. */
     var onLinkTap: ((pageIndex: Int, pageLocal: Pt) -> Boolean)? = null
 
+    /** Pontos de ligação: um toque de dedo na página [pageIndex] (espaço da página e px da tela); true = tratado. */
+    var onPageLinkTap: ((pageIndex: Int, pageLocal: Pt, viewport: Pt) -> Boolean)? = null
+
+    /** Desenha os marcadores dos pontos de ligação, em px da tela. */
+    var drawPageLinks: ((Renderer) -> Unit)? = null
+
     /** The view was panned or pinched by hand, as distinct from moved by the app. */
     var onUserMovedView: (() -> Unit)? = null
 
@@ -1184,6 +1190,7 @@ class InteractionController(
             // A tape lies over whatever else the tap could reach, so it takes the tap first.
             if (peelTapeAt(i, state.toPageSpace(i, content))) return true
             if (onAudioTap?.invoke(i, state.toPageSpace(i, content)) == true) return true
+            if (onPageLinkTap?.invoke(i, state.toPageSpace(i, content), state.contentToViewport(content)) == true) return true
         }
         if (onMarkupTap?.invoke(state.contentToViewport(content), true) == true) return true
         val cb = onLinkTap ?: return false
@@ -4693,6 +4700,7 @@ class InteractionController(
 
         // Note icons: chrome of one size at any zoom, so in viewport space.
         noteIcons?.draw(r)
+        drawPageLinks?.invoke(r)
 
         // Each room's close button while Insert space is armed, and the room's height beside the pen while it drags.
         if (tool == Tool.INSERT_SPACE || insertSpace.active) insertSpace.drawViewport(r)
