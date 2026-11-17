@@ -349,6 +349,8 @@ class InteractionController(
 
     // RULER (transient screen-space straightedge; no model/undo state)
     val ruler = Ruler()
+    /** Desenho extra por cima de tudo, em coordenadas da tela: a moldura da lupa de escrita. */
+    var lensOverlay: ((Renderer) -> Unit)? = null
     private var rulerGrabOffset = Pt.ZERO            // ruler.center − grab point, for 1-finger move
     private var rulerXformStartCentroid = Pt.ZERO    // two-finger transform anchors
     private var rulerXformStartFingerAngle = 0.0
@@ -4711,6 +4713,8 @@ class InteractionController(
 
         // Ruler (viewport space; floats above all content and the live stroke).
         if (ruler.visible) drawRuler(r)
+        // A moldura da janela da lupa de escrita (coordenadas da tela).
+        lensOverlay?.invoke(r)
     }
 
     /**

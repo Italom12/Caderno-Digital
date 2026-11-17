@@ -285,6 +285,8 @@ private fun ToolbarItemView(
             ToolbarIcon(XnotesIcons.magicWand, stringResource(R.string.tool_wand), active = editor.wandEnabled) { editor.toggleWand() }
         ToolbarItem.RULER ->
             ToolbarIcon(XnotesIcons.ruler, stringResource(R.string.tool_ruler), active = editor.rulerVisible) { editor.toggleRuler() }
+        ToolbarItem.LENS ->
+            ToolbarIcon(XnotesIcons.writingLens, stringResource(R.string.lens_title), active = editor.writingLens.open) { editor.writingLens.toggle() }
 
         ToolbarItem.IMAGE -> NoteInsertMenu(editor, onInsertImage, onTakePhoto, onAddStickers, onInsertAudio, onRecordAudio)
 

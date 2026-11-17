@@ -653,6 +653,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         private set
     var rulerVisible by mutableStateOf(false)
         private set
+    /** A lupa de escrita (faixa ampliada no rodapé). */
+    val writingLens = WritingLensState()
     var wandEnabled by mutableStateOf(false)
         private set
     var hasSelection by mutableStateOf(false)

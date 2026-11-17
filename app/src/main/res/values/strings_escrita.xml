@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos das ferramentas de escrita da Fase 2 (lupa, guias, preenchimentos). pt-BR. -->
+<resources>
+    <!-- Lupa de escrita -->
+    <string name="lens_title">Lupa de escrita</string>
+    <string name="lens_back">Voltar a janela</string>
+    <string name="lens_next">Avançar a janela</string>
+    <string name="lens_new_line">Nova linha</string>
+    <string name="lens_zoom_in">Ampliar mais</string>
+    <string name="lens_zoom_out">Ampliar menos</string>
+    <string name="lens_auto">Avanço automático</string>
+    <string name="lens_close">Fechar a lupa</string>
+</resources>
