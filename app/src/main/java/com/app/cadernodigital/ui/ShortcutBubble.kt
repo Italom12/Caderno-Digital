@@ -21,7 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.BorderColor
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WbTwilight
@@ -58,7 +64,25 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val BUBBLE = 52.dp
+/** Os atalhos que a bolinha pode mostrar: id (guardado nas preferências) e o nome. */
+val BUBBLE_OPTIONS: List<Pair<String, Int>> = listOf(
+    "caneta" to Tool.PEN.labelRes,
+    "borracha" to Tool.ERASER.labelRes,
+    "laco" to Tool.LASSO.labelRes,
+    "marca_texto" to Tool.HIGHLIGHTER.labelRes,
+    "mao" to Tool.PAN.labelRes,
+    "desfazer" to R.string.undo,
+    "refazer" to R.string.redo,
+    "dedo" to R.string.bubble_finger,
+    "menu_circular" to R.string.radial_menu,
+    "leitura" to R.string.reading_mode,
+    "marcador" to R.string.marker_toggle,
+    "ir_marcador" to R.string.marker_go_short,
+    "favorito" to R.string.bubble_bookmark,
+    "tela_cheia" to R.string.focus_mode_action,
+)
+
+private val BUBBLE_SIZES = mapOf("p" to 44.dp, "m" to 52.dp, "g" to 62.dp)
 private val ITEM = 46.dp
 private val FAN_RADIUS = 120.dp
 private val TUCK_W = 8.dp
@@ -76,7 +100,7 @@ private fun saveSpot(ctx: Context, s: BubbleSpot) {
         .putBoolean("direita", s.right).putFloat("altura", s.y).putBoolean("escondida", s.tucked).apply()
 }
 
-private class Shortcut(val icon: ImageVector, val label: String, val on: Boolean = false, val run: () -> Unit)
+private class Shortcut(val id: String, val icon: ImageVector, val label: String, val on: Boolean = false, val run: () -> Unit)
 
 /**
  * A bolinha flutuante de atalhos, dentro das notas: arrasta-se para qualquer lugar e gruda na
@@ -94,21 +118,35 @@ fun ShortcutBubble(editor: Editor) {
     val fade by animateFloatAsState(if (PenTip.touching && !open && !dragging) 0.25f else 1f, tween(220), label = "bolinha")
 
     val prefs = editor.preferences
-    val shortcuts = listOf(
-        Shortcut(ImageVector.vectorResource(R.drawable.ic_stroke_regular), stringResource(Tool.PEN.labelRes), editor.tool == Tool.PEN) { editor.selectTool(Tool.PEN) },
-        Shortcut(XnotesIcons.eraser, stringResource(Tool.ERASER.labelRes), editor.tool == Tool.ERASER) { editor.selectTool(Tool.ERASER) },
-        Shortcut(XnotesIcons.lasso, stringResource(Tool.LASSO.labelRes), editor.tool == Tool.LASSO) { editor.selectTool(Tool.LASSO) },
-        Shortcut(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.undo)) { editor.undo() },
-        Shortcut(Icons.AutoMirrored.Rounded.Redo, stringResource(R.string.redo)) { editor.redo() },
-        Shortcut(Icons.Rounded.TouchApp, stringResource(R.string.bubble_finger), prefs.fingerDraws) {
+    val BUBBLE = BUBBLE_SIZES[prefs.bubbleSize] ?: 52.dp
+    val all = listOf(
+        Shortcut("caneta", ImageVector.vectorResource(R.drawable.ic_stroke_regular), stringResource(Tool.PEN.labelRes), editor.tool == Tool.PEN) { editor.selectTool(Tool.PEN) },
+        Shortcut("borracha", XnotesIcons.eraser, stringResource(Tool.ERASER.labelRes), editor.tool == Tool.ERASER) { editor.selectTool(Tool.ERASER) },
+        Shortcut("laco", XnotesIcons.lasso, stringResource(Tool.LASSO.labelRes), editor.tool == Tool.LASSO) { editor.selectTool(Tool.LASSO) },
+        Shortcut("marca_texto", Icons.Rounded.BorderColor, stringResource(Tool.HIGHLIGHTER.labelRes), editor.tool == Tool.HIGHLIGHTER) { editor.selectTool(Tool.HIGHLIGHTER) },
+        Shortcut("mao", Icons.Rounded.PanTool, stringResource(Tool.PAN.labelRes), editor.tool == Tool.PAN) { editor.selectTool(Tool.PAN) },
+        Shortcut("desfazer", Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.undo)) { editor.undo() },
+        Shortcut("refazer", Icons.AutoMirrored.Rounded.Redo, stringResource(R.string.redo)) { editor.redo() },
+        Shortcut("dedo", Icons.Rounded.TouchApp, stringResource(R.string.bubble_finger), prefs.fingerDraws) {
             editor.applyPreferences(editor.preferences.copy(fingerDraws = !editor.preferences.fingerDraws))
         },
-        Shortcut(Icons.Rounded.DonutLarge, stringResource(R.string.radial_menu)) { editor.openRadialMenu() },
-        Shortcut(Icons.Rounded.WbTwilight, stringResource(R.string.reading_mode), prefs.readingFilter != "off") {
+        Shortcut("menu_circular", Icons.Rounded.DonutLarge, stringResource(R.string.radial_menu)) { editor.openRadialMenu() },
+        Shortcut("leitura", Icons.Rounded.WbTwilight, stringResource(R.string.reading_mode), prefs.readingFilter != "off") {
             val next = when (editor.preferences.readingFilter) { "off" -> "dim"; "dim" -> "warm"; else -> "off" }
             editor.applyHomePreferences(editor.preferences.copy(readingFilter = next))
         },
+        Shortcut("marcador", Icons.Rounded.Bookmark, stringResource(R.string.marker_toggle), editor.readingMarker == editor.pageIndex) { editor.toggleReadingMarker() },
+        Shortcut("ir_marcador", Icons.Rounded.BookmarkBorder, stringResource(R.string.marker_go_short)) {
+            if (editor.readingMarker != null) editor.goToReadingMarker() else editor.message = ctx.getString(R.string.marker_none)
+        },
+        Shortcut("favorito", Icons.Rounded.StarBorder, stringResource(R.string.bubble_bookmark)) {
+            editor.addBookmark(ctx.getString(R.string.favorite_page_n, editor.pageIndex + 1))
+            editor.message = ctx.getString(R.string.bubble_bookmark_done)
+        },
+        Shortcut("tela_cheia", Icons.Rounded.Fullscreen, stringResource(R.string.focus_mode_action), editor.fullscreen) { editor.toggleFullscreen() },
     )
+    // Só os escolhidos nas configurações, na ordem escolhida.
+    val shortcuts = prefs.bubbleShortcuts.mapNotNull { id -> all.firstOrNull { it.id == id } }.ifEmpty { all.take(8) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wPx = with(density) { maxWidth.toPx() }

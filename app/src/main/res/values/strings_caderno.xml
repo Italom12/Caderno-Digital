@@ -186,4 +186,20 @@
     <string name="tab_close">Fechar aba</string>
     <string name="pref_note_tabs">Mostrar as abas das notas abertas</string>
     <string name="home_metric_goal_done">notas editadas · meta de %1$d batida</string>
+    <!-- Marcador de leitura -->
+    <string name="marker_toggle">Marcador de leitura</string>
+    <string name="marker_go">Ir para o marcador · página %1$d</string>
+    <string name="marker_go_short">Ir para o marcador</string>
+    <string name="marker_needs_folder">O marcador de leitura funciona nas notas da sua pasta do Caderno.</string>
+    <!-- Gestos e bolinha configurável -->
+    <string name="focus_mode_action">Modo foco (esconder as barras)</string>
+    <string name="pref_four_finger_tap">Toque com quatro dedos</string>
+    <string name="pref_bubble_shortcuts">Atalhos da bolinha (%1$d de 4 a 8)</string>
+    <string name="pref_bubble_size">Tamanho da bolinha</string>
+    <string name="size_small">Pequena</string>
+    <string name="size_medium">Média</string>
+    <string name="size_large">Grande</string>
+    <string name="bubble_bookmark">Favoritar a página</string>
+    <string name="bubble_bookmark_done">Página adicionada aos favoritos</string>
+    <string name="marker_none">Esta nota ainda não tem marcador de leitura</string>
 </resources>

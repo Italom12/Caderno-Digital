@@ -68,6 +68,8 @@ class CanvasView @JvmOverloads constructor(
 
     /** Clean three-finger tap (finger-only, brief, near-stationary), for the configurable gesture. */
     var onThreeFingerTap: (() -> Unit)? = null
+    /** Toque com 4 dedos; sem ele, liga o painel de depuração. */
+    var onFourFingerTap: (() -> Unit)? = null
 
     /** Invoked after the viewport is (re)laid out and the initial fit applied. */
     var afterLayout: (() -> Unit)? = null
@@ -312,9 +314,12 @@ class CanvasView @JvmOverloads constructor(
                     fourFingerActive = false
                     val quick = e.eventTime - gestureDownMs <= TAP_TIMEOUT_MS
                     if (quick && !fourMoved && gestureMaxPointers == 4) {
-                        debugOverlay.toggle()
-                        startDebugTick()
-                        requestRender()
+                        val cb = onFourFingerTap
+                        if (cb != null) cb() else {
+                            debugOverlay.toggle()
+                            startDebugTick()
+                            requestRender()
+                        }
                     }
                     return true
                 }

@@ -38,3 +38,4 @@ build-log.txt
 # Protótipo web
 web/node_modules/
 web/dist/
+.claude/worktrees/

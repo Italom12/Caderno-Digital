@@ -87,6 +87,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
     private val appContext = context.applicationContext
 
+    /** O que o toque com 4 dedos faz (o Editor liga ao modo foco); null = painel de depuração. */
+    var fourFingerAction: (() -> Unit)? = null
+
     var document: InfiniteDocument = InfiniteDocument()
         private set
 
@@ -297,7 +300,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         view.afterLayout = { applyInitialView() }
         view.onContextReady = { renderFailure = view.failure }
         pad.onSurfaceLost = { endFrontInk(); settleHeld() }
-        view.onFourFingerTap = { toggleDebug() }
+        view.onFourFingerTap = { fourFingerAction?.invoke() ?: toggleDebug() }
         view.minimapVisible = minimapVisible
         view.scene = scene
         // Decoding reads a file and can take tens of milliseconds, so it never runs on the render

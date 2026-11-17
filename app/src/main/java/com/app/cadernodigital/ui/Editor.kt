@@ -769,6 +769,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             it.onSay = { text -> say(text) }
             it.view.onTwoFingerTap = { dispatchTapGesture(preferences.twoFingerTap) }
             it.view.onThreeFingerTap = { dispatchTapGesture(preferences.threeFingerTap) }
+            it.fourFingerAction = { dispatchTapGesture(preferences.fourFingerTap) }
         }
 
     /** Take on a swatch the canvas recoloured, so both bars show it and the next save keeps it. */
@@ -1641,6 +1642,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
         view.onTwoFingerTap = { dispatchTapGesture(preferences.twoFingerTap) }
         view.onThreeFingerTap = { dispatchTapGesture(preferences.threeFingerTap) }
+        view.onFourFingerTap = { dispatchTapGesture(preferences.fourFingerTap) }
         view.hover = { controller.onHover(it) }
         view.genericMotion = { controller.onGenericMotion(it) }
         view.drawOverlay = { renderer, _ -> controller.drawOverlay(renderer) }
@@ -3633,6 +3635,32 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** O contexto do app, para as telas que guardam coisas no aparelho. */
     val appCtx: android.content.Context get() = appContext
 
+    /** A página com o marcador de leitura desta nota, ou null. */
+    var readingMarker by mutableStateOf<Int?>(null)
+        private set
+
+    /** Relê o marcador da nota que acabou de abrir. */
+    private fun loadReadingMarker() {
+        val key = viewKey(currentUri)
+        readingMarker = key?.let { com.app.cadernodigital.platform.ReadingMarker.get(appContext, it)?.page }
+            ?.takeIf { it in 0 until state.document.pages.size }
+    }
+
+    /** Põe o marcador de leitura na página atual; se já estiver nela, tira. */
+    fun toggleReadingMarker() {
+        val key = viewKey(currentUri) ?: run { message = appContext.getString(R.string.marker_needs_folder); return }
+        val page = state.currentPageIndex()
+        val next = if (readingMarker == page) null else page
+        com.app.cadernodigital.platform.ReadingMarker.set(appContext, key, next)
+        readingMarker = next
+    }
+
+    /** Vai para a página do marcador de leitura. */
+    fun goToReadingMarker() {
+        val page = readingMarker ?: return
+        goToPage(page.coerceIn(0, (state.document.pages.size - 1).coerceAtLeast(0)))
+    }
+
     /** Página para onde ir assim que a nota pedida terminar de abrir (favorito tocado na tela inicial). */
     var pendingPage: Pair<String, Int>? = null
 
@@ -3713,6 +3741,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             maybeBindAutosave(uri) // resume autosaving if this note lives in the granted folder
             noteOpen = true // push the editor on top of backstage (only on a successful open)
             rememberOpened(uri, name)
+            loadReadingMarker()
         } catch (e: XNoteFormatException) {
             message = appContext.getString(R.string.err_not_xnotes)
         } catch (e: Exception) {
@@ -6423,6 +6452,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun dispatchTapGesture(action: String) = when {
         // O menu circular abre onde a ponta da caneta está (ou no meio da tela, se não houver posição).
         action == com.app.cadernodigital.settings.Preferences.RADIAL_MENU && !canvasOpen -> openRadialMenu()
+        // Modo foco: esconde (ou mostra) todas as barras, em qualquer tipo de nota.
+        action == com.app.cadernodigital.settings.Preferences.FOCUS_MODE -> toggleFullscreen()
         // The pen's taps arrive here whichever surface is up; a canvas on top must not edit the note under it.
         canvasOpen -> infinite.dispatchTapGesture(action)
         action == "undo" -> undo()

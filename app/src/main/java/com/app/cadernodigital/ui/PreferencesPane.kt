@@ -125,6 +125,7 @@ private val tapGestureOptions = listOf(
     "toggle_lasso" to R.string.toggle_lasso,
     "toggle_previous" to R.string.toggle_previous,
     com.app.cadernodigital.settings.Preferences.RADIAL_MENU to R.string.radial_menu_action,
+    com.app.cadernodigital.settings.Preferences.FOCUS_MODE to R.string.focus_mode_action,
 )
 
 /**
@@ -305,9 +306,33 @@ fun PreferencesPane(
             OptionDropdown(tapOptions, prefs.twoFingerTap) { update(prefs.copy(twoFingerTap = it)) }
             FieldLabel(stringResource(R.string.pref_three_finger_tap))
             OptionDropdown(tapOptions, prefs.threeFingerTap) { update(prefs.copy(threeFingerTap = it)) }
+            FieldLabel(stringResource(R.string.pref_four_finger_tap))
+            OptionDropdown(tapOptions, prefs.fourFingerTap) { update(prefs.copy(fourFingerTap = it)) }
             FieldLabel(stringResource(R.string.pref_stylus_double_tap))
             OptionDropdown(tapOptions, prefs.stylusDoubleTap) { update(prefs.copy(stylusDoubleTap = it)) }
             CheckRow(stringResource(R.string.pref_shortcut_bubble), prefs.shortcutBubble) { update(prefs.copy(shortcutBubble = it)) }
+            if (prefs.shortcutBubble) {
+                // Quais atalhos o leque da bolinha mostra (de 4 a 8), na ordem em que foram ligados.
+                FieldLabel(stringResource(R.string.pref_bubble_shortcuts, prefs.bubbleShortcuts.size))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.app.cadernodigital.ui.BUBBLE_OPTIONS.forEach { (id, res) ->
+                        val on = id in prefs.bubbleShortcuts
+                        Chip(stringResource(res), on) {
+                            val list = prefs.bubbleShortcuts
+                            val next = if (on) list - id else list + id
+                            if (next.size in com.app.cadernodigital.settings.Preferences.BUBBLE_MIN..com.app.cadernodigital.settings.Preferences.BUBBLE_MAX) {
+                                update(prefs.copy(bubbleShortcuts = next))
+                            }
+                        }
+                    }
+                }
+                FieldLabel(stringResource(R.string.pref_bubble_size))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("p" to R.string.size_small, "m" to R.string.size_medium, "g" to R.string.size_large).forEach { (id, res) ->
+                        Chip(stringResource(res), prefs.bubbleSize == id) { update(prefs.copy(bubbleSize = id)) }
+                    }
+                }
+            }
             CheckRow(stringResource(R.string.pref_note_tabs), prefs.noteTabs) { update(prefs.copy(noteTabs = it)) }
             CheckRow(stringResource(R.string.pref_radial_on_hold), prefs.radialOnHold) { update(prefs.copy(radialOnHold = it)) }
             Text(stringResource(R.string.pref_radial_on_hold_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)

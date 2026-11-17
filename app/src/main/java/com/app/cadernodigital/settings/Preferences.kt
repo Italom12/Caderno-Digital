@@ -48,6 +48,8 @@ data class Preferences(
     val twoFingerTap: String = "none",
     /** Action mapped to a clean three-finger tap; "none" (default) disables it. */
     val threeFingerTap: String = "none",
+    /** Toque com 4 dedos: por padrão, o modo foco (esconde todas as barras). */
+    val fourFingerTap: String = FOCUS_MODE,
     /** Action mapped to a stylus barrel double-tap (pens with no side button, e.g. Huawei M-Pencil
      *  whose double-tap arrives as keycode 718); "none" (default) disables it. */
     val stylusDoubleTap: String = RADIAL_MENU,
@@ -57,6 +59,10 @@ data class Preferences(
     val shortcutBubble: Boolean = true,
     /** Mostrar as abas das notas abertas em cima da barra. */
     val noteTabs: Boolean = true,
+    /** Os atalhos do leque da bolinha, na ordem (ids de [BUBBLE_DEFAULT]; 4 a 8). */
+    val bubbleShortcuts: List<String> = BUBBLE_DEFAULT,
+    /** Tamanho da bolinha: "p", "m" ou "g". */
+    val bubbleSize: String = "m",
     /** Action mapped to a momentary stylus side-button click (pens that report the button as a vendor
      *  key press rather than a held state, e.g. HONOR Magic-Pencil whose click arrives as keycode
      *  333); "none" (default) disables it. */
@@ -153,11 +159,14 @@ data class Preferences(
         .put("pen_button_hover", penButtonHover)
         .put("two_finger_tap", twoFingerTap)
         .put("three_finger_tap", threeFingerTap)
+        .put("four_finger_tap", fourFingerTap)
         .put("stylus_double_tap", stylusDoubleTap)
         .put("menu_circular_v1", true)
         .put("radial_on_hold", radialOnHold)
         .put("shortcut_bubble", shortcutBubble)
         .put("note_tabs", noteTabs)
+        .put("bubble_shortcuts", org.json.JSONArray(bubbleShortcuts))
+        .put("bubble_size", bubbleSize)
         .put("stylus_button_tap", stylusButtonTap)
         .put("stylus_button_1_tap", stylusButton1Tap)
         .put("stylus_button_2_tap", stylusButton2Tap)
@@ -234,6 +243,14 @@ data class Preferences(
         /** Ação de toque que abre o menu circular na ponta da caneta. */
         const val RADIAL_MENU = "radial_menu"
 
+        /** Ação de toque que liga/desliga o modo foco (tela cheia, sem barras). */
+        const val FOCUS_MODE = "focus_mode"
+
+        /** Atalhos da bolinha que vêm ligados. */
+        val BUBBLE_DEFAULT = listOf("caneta", "borracha", "laco", "desfazer", "refazer", "dedo", "menu_circular", "leitura")
+        const val BUBBLE_MIN = 4
+        const val BUBBLE_MAX = 8
+
         /** Limites da intensidade do modo leitura, em porcentagem. */
         const val READING_MIN = 10
         const val READING_MAX = 90
@@ -250,7 +267,7 @@ data class Preferences(
                 .let { if (it == "oled") "dark" else if (it == "dark" || it == "light") it else "system" }
             val template = o.optString("default_template", "color").let { if (it == "pdf") "pdf" else "color" }
             val zoomLockPan = o.optString("zoom_lock_pan", "single").let { if (it == "double" || it == "none") it else "single" }
-            val tapActions = setOf("none", "undo", "redo", "toggle_pan", "toggle_eraser", "toggle_lasso", "toggle_previous", RADIAL_MENU)
+            val tapActions = setOf("none", "undo", "redo", "toggle_pan", "toggle_eraser", "toggle_lasso", "toggle_previous", RADIAL_MENU, FOCUS_MODE)
             fun tapAction(key: String) = o.optString(key, "none").let { if (it in tapActions) it else "none" }
             // Uma vez: o toque duplo e o botão da caneta que estavam em "nenhum" passam a abrir o menu circular.
             val radialFirst = !o.has("menu_circular_v1")
@@ -308,10 +325,14 @@ data class Preferences(
                 penButtonHover = o.optBoolean("pen_button_hover", false),
                 twoFingerTap = tapAction("two_finger_tap"),
                 threeFingerTap = tapAction("three_finger_tap"),
+                fourFingerTap = if (o.has("four_finger_tap")) tapAction("four_finger_tap") else FOCUS_MODE,
                 stylusDoubleTap = penTap("stylus_double_tap"),
                 radialOnHold = o.optBoolean("radial_on_hold", false),
                 shortcutBubble = o.optBoolean("shortcut_bubble", true),
                 noteTabs = o.optBoolean("note_tabs", true),
+                bubbleShortcuts = o.optJSONArray("bubble_shortcuts")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.distinct() }
+                    ?.takeIf { it.size >= BUBBLE_MIN } ?: BUBBLE_DEFAULT,
+                bubbleSize = o.optString("bubble_size", "m").takeIf { it in setOf("p", "m", "g") } ?: "m",
                 stylusButtonTap = penTap("stylus_button_tap"),
                 stylusButton1Tap = penTap("stylus_button_1_tap"),
                 stylusButton2Tap = tapAction("stylus_button_2_tap"),
