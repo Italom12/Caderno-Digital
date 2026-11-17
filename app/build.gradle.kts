@@ -132,6 +132,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.icons.lucide)
     implementation(libs.mlkit.document.scanner)
+    // IA no aparelho (seção 10): escrita à mão, OCR, tradução e remoção de fundo.
+    implementation(libs.mlkit.digital.ink)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.subject.segmentation)
     implementation(libs.androidx.work)
     implementation(libs.pdfbox.android)
     implementation(libs.androidsvg)
