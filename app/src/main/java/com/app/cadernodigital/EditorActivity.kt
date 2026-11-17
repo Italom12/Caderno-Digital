@@ -215,6 +215,8 @@ class EditorActivity : ComponentActivity() {
                         }
                         // Lê prefsVersion para redesenhar quando o modo leitura muda.
                         ed.prefsVersion
+                        // O Foco: a tela cheia do cronômetro e a pílula do tempo dentro da nota.
+                        if (ready) com.app.cadernodigital.focus.FocusOverlays(ed)
                         com.app.cadernodigital.ui.ReadingFilterOverlay(ed.preferences.readingFilter, ed.preferences.readingIntensity)
                     }
                 }

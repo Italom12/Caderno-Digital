@@ -247,7 +247,7 @@ data class Preferences(
         const val FOCUS_MODE = "focus_mode"
 
         /** Atalhos da bolinha que vêm ligados. */
-        val BUBBLE_DEFAULT = listOf("caneta", "borracha", "laco", "desfazer", "refazer", "dedo", "menu_circular", "leitura")
+        val BUBBLE_DEFAULT = listOf("caneta", "borracha", "laco", "desfazer", "refazer", "dedo", "menu_circular", "foco")
         const val BUBBLE_MIN = 4
         const val BUBBLE_MAX = 8
 

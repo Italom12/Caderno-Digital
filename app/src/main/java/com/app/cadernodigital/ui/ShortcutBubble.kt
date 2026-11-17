@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.PanTool
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.DonutLarge
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Widgets
@@ -80,6 +81,7 @@ val BUBBLE_OPTIONS: List<Pair<String, Int>> = listOf(
     "ir_marcador" to R.string.marker_go_short,
     "favorito" to R.string.bubble_bookmark,
     "tela_cheia" to R.string.focus_mode_action,
+    "foco" to R.string.focus_title,
 )
 
 private val BUBBLE_SIZES = mapOf("p" to 44.dp, "m" to 52.dp, "g" to 62.dp)
@@ -144,6 +146,9 @@ fun ShortcutBubble(editor: Editor) {
             editor.message = ctx.getString(R.string.bubble_bookmark_done)
         },
         Shortcut("tela_cheia", Icons.Rounded.Fullscreen, stringResource(R.string.focus_mode_action), editor.fullscreen) { editor.toggleFullscreen() },
+        Shortcut("foco", Icons.Rounded.Timer, stringResource(R.string.focus_title), com.app.cadernodigital.focus.FocusTimer.run != null) {
+            com.app.cadernodigital.focus.FocusTimer.open()
+        },
     )
     // Só os escolhidos nas configurações, na ordem escolhida.
     val shortcuts = prefs.bubbleShortcuts.mapNotNull { id -> all.firstOrNull { it.id == id } }.ifEmpty { all.take(8) }

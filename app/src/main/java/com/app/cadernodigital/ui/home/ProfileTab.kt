@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -106,6 +107,7 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, o
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cardColor()).border(1.dp, palette.border.toComposeColor(), RoundedCornerShape(24.dp))) {
+                LinkRow(Icons.Rounded.Timer, stringResource(R.string.focus_title), stringResource(R.string.focus_profile_sub)) { com.app.cadernodigital.focus.FocusTimer.open() }
                 LinkRow(Icons.Rounded.Backup, stringResource(R.string.backup_title), stringResource(R.string.home_profile_backup_sub), onClick = onBackup)
                 LinkRow(Icons.Rounded.Settings, stringResource(R.string.preferences), stringResource(R.string.home_profile_settings_sub)) { open(BackstageView.PREFERENCES) }
                 LinkRow(Icons.Rounded.Delete, stringResource(R.string.trash), stringResource(R.string.home_profile_trash_sub)) { open(BackstageView.TRASH) }

@@ -34,11 +34,12 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Backup no Google Drive (precisa do ID de cliente OAuth Android do pacote `com.app.cadernodigital`). (12.1)
 - [x] Bolinha flutuante de atalhos (arrastável, gruda na borda, esconde como tracinho, transparente ao escrever). (11)
 - [x] Escolher os atalhos da bolinha (4 a 8, tamanho); toque com 4 dedos = modo foco (esconde as barras). (11)
-- [ ] Modo foco/Pomodoro dentro da nota. (8)
+- [x] Modo foco/Pomodoro (atalho "Foco" na bolinha). (8)
 
 ## Fase 2 — Produtividade e organização
 - [x] Notas rápidas estilo Keep + lembretes. (2.2)
-- [ ] Galeria de modelos + planejadores com datas reais. (7)
+- [x] Planejadores com datas reais (anual/mensal/semanal/diário, feriados nacionais); galeria de modelos ao criar nota (xnotes). (7)
+- [ ] Planejadores 2026/2027 com índice clicável e abas laterais; salvar página como modelo. (7)
 - [ ] Pontos de ligação (bidirecionais, entre PDFs/notas, links para sites, links de PDFs importados). (5.4)
 - [ ] Camadas; índice; tela infinita; duas páginas lado a lado; layout de livro. (5.5, 5.1)
 - [ ] Formas com preenchimento/degradê/padrões; agrupar elementos; guias inteligentes; régua/esquadro/transferidor. (4, 3.6, 3.7)
@@ -46,7 +47,7 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Lupa de escrita; tinta neon e que desaparece. (3.5, 3.1)
 - [ ] PDF: grifar/sublinhar/riscar texto, comentários, filtros de cor, desbloquear PDFs em lote. (6)
 - [ ] Capas personalizadas; galeria de conteúdo; linha do tempo; duas notas lado a lado. (1.2, 1.3)
-- [ ] Cronômetro Foco (Pomodoro/livre/temporizador) + estatísticas. (8)
+- [x] Cronômetro Foco (Pomodoro/livre/temporizador) + estatísticas. (8)
 - [ ] Widgets, papel de parede com nota, notificação fixa. (11)
 - [ ] Exportação em lote; exportar Word/PPT/imagem/texto. (6)
 - [ ] Bloqueio de app/pasta/nota. (1.4)
