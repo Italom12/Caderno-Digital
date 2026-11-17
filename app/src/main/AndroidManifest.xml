@@ -14,6 +14,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Foco (Pomodoro): serviço em primeiro plano de uso especial com o tempo na notificação,
+         despertar o processador no fim da fase, vibrar no aviso e, só se o usuário der o acesso,
+         ligar o Não perturbe durante o foco. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
     <!-- The apps that act on selected text ("Translate", "Search"), listed in a PDF text
          selection's menu; Android 11 and later hide them from apps that do not ask. -->
     <queries>
@@ -196,6 +204,15 @@
             android:name=".platform.RecordingService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".focus.FocusService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Cronometro de foco (Pomodoro) escolhido pelo usuario, com a contagem e os botoes Pausar/Parar na notificacao" />
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"
