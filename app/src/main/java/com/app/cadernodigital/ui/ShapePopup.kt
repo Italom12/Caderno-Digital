@@ -80,6 +80,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 ToggleRow(stringResource(R.string.caption_fill), config.fill) { emit(config.copy(fill = it)) }
                 if (config.fill) {
                     FillColourRow(config.fillColor, ink, editor) { emit(config.copy(fillColor = it)) }
+                    FillStyleRow(config.fillStyle) { emit(config.copy(fillStyle = it)) }
                     val minPct = (ShapeConfig.FILL_ALPHA_MIN * 100).toFloat()
                     SliderRow(stringResource(R.string.caption_opacity), (config.fillAlpha * 100).toFloat(), minPct..100f) {
                         emit(config.copy(fillAlpha = (it / 100.0).coerceIn(ShapeConfig.FILL_ALPHA_MIN, ShapeConfig.FILL_ALPHA_MAX)))

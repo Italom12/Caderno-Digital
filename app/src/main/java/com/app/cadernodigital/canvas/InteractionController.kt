@@ -3916,6 +3916,23 @@ class InteractionController(
         requestRender()
     }
 
+    /** O estilo de preenchimento comum às formas selecionadas que têm preenchimento (o da primeira); null sem nenhuma. */
+    fun selectionFillStyle(): com.app.cadernodigital.core.shapes.FillStyle? = selection
+        .mapNotNull { (it.item as? ShapeItem)?.takeIf { s -> s.fillRgba != null && !s.isFill } }
+        .firstOrNull()?.fillStyle
+
+    /** Dá [style] ao preenchimento das formas selecionadas, num passo de desfazer. */
+    fun setSelectionFillStyle(style: com.app.cadernodigital.core.shapes.FillStyle) {
+        val entries = com.app.cadernodigital.core.history.RestyleFills.of(selection.mapNotNull { it.item as? ShapeItem }, style)
+        if (entries.isEmpty()) return
+        val command = com.app.cadernodigital.core.history.RestyleFills(entries)
+        command.redo()
+        history.push(command)
+        state.document.dirty = true
+        onContentChanged()
+        requestRender()
+    }
+
     /** The fills as a refill preview found them, so its settling call records them as one step. */
     private var refillBaseline: Map<ShapeItem, Rgba?>? = null
 

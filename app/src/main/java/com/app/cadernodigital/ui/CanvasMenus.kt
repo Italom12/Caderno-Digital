@@ -122,6 +122,12 @@ interface SelectionMenuHost : SwatchHost {
      */
     fun refillSelection(color: Rgba?, preview: Boolean = false)
 
+    /** O jeito de preencher (liso, degradê, padrão) das formas selecionadas; null quando não se aplica. */
+    fun selectionFillStyle(): com.app.cadernodigital.core.shapes.FillStyle? = null
+
+    /** Troca esse jeito de preencher, num passo de desfazer. */
+    fun setSelectionFillStyle(style: com.app.cadernodigital.core.shapes.FillStyle) {}
+
     /** A lone selected star's points or polygon's sides and the counts it can take; null otherwise. */
     fun selectionCount(): ShapeCount?
 
@@ -434,6 +440,13 @@ private fun SelectionStylePopup(host: SelectionMenuHost, onDismiss: () -> Unit) 
                             host.setSelectionTapePattern(p)
                         }
                     }
+                }
+            }
+            host.selectionFillStyle()?.let { opened ->
+                var style by remember { mutableStateOf(opened) }
+                FillStyleRow(style) {
+                    style = it
+                    host.setSelectionFillStyle(it)
                 }
             }
             if (fills.isNotEmpty()) {

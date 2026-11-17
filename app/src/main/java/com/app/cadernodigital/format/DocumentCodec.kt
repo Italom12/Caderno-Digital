@@ -562,6 +562,8 @@ class DocumentCodec(
             for (v in s.adj) j.value(v)
             j.endArray()
         }
+        // Degradê/padrão também é aditivo: um preenchimento liso não escreve nada novo.
+        if (s.fillRgba != null && s.fillStyle != com.app.cadernodigital.core.shapes.FillStyle.SOLID) j.name("fill_style").value(s.fillStyle.id)
         // Glow is additive: a plain shape serializes exactly as before.
         if (s.neon) {
             j.name("neon").value(true)
@@ -1170,6 +1172,7 @@ class DocumentCodec(
         var strokeRgba: Rgba? = null
         var strokeWidth = 3.0
         var fillRgba: Rgba? = null
+        var fillStyle: String? = null
         var points: List<Pt>? = null
         var neon = false
         var neonStrength = 0.6
@@ -1253,6 +1256,7 @@ class DocumentCodec(
                 "stroke_rgba" -> s.strokeRgba = rgbaOrNull(p)
                 "stroke_width" -> s.strokeWidth = doubleOr(p, 3.0)
                 "fill_rgba" -> s.fillRgba = rgbaOrNull(p)
+                "fill_style" -> s.fillStyle = stringOrNull(p)
                 "points" -> s.points = pointsOrNull(p)
                 "neon" -> s.neon = boolOr(p, false)
                 "neon_strength" -> s.neonStrength = doubleOr(p, 0.6)
@@ -1368,6 +1372,7 @@ class DocumentCodec(
 
     private fun buildShape(s: ItemScratch): ShapeItem {
         val shape = buildDrawnShape(s)
+        shape.fillStyle = com.app.cadernodigital.core.shapes.FillStyle.fromId(s.fillStyle)
         // The real geometry behind a stand-in polygon; or else an old file's baked turn.
         val frame = s.rect
         val geom = s.geom ?: s.flipGeom

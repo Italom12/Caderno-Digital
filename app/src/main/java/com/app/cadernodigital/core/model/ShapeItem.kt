@@ -93,6 +93,9 @@ class ShapeItem(
     /** Where along an open shape's line its label sits, as a share of the line's length. */
     var labelAt: Double = 0.5
 
+    /** Como o miolo é preenchido quando há [fillRgba]: liso (o padrão), degradê ou um padrão de traços. */
+    var fillStyle: com.app.cadernodigital.core.shapes.FillStyle = com.app.cadernodigital.core.shapes.FillStyle.SOLID
+
     /** Normalized AABB of the two drag points: the shape's frame before [rotation] turns it. */
     val box: Rect get() = Rect.fromPoints(start, end)
 
@@ -203,7 +206,14 @@ class ShapeItem(
     fun paintBody(r: Renderer) {
         val paths = paths()
         if (neon) return Outline.paintNeon(r, paths, fillRgba, pen(), neonStrength, paintBounds())
-        ShapePainter.fill(r, paths, fillRgba, strokeRgba)
+        val fill = fillRgba
+        if (fill != null && fillStyle != com.app.cadernodigital.core.shapes.FillStyle.SOLID && !isFill) {
+            // Degradê ou padrão: as pontas cheias continuam lisas; o miolo vem do pintor de preenchimentos.
+            ShapePainter.fill(r, paths, null, strokeRgba)
+            com.app.cadernodigital.core.shapes.FillPainter.paint(r, fillRings(FILL_RING_TOLERANCE), fillStyle, fill)
+        } else {
+            ShapePainter.fill(r, paths, fillRgba, strokeRgba)
+        }
         ShapePainter.stroke(r, paths, pen())
     }
 
@@ -798,6 +808,9 @@ class ShapeItem(
 
         /** The kind a file gives a dropped colour's area, which readers that predate it skip. */
         const val FILL_KIND = "fill"
+
+        /** Precisão (px da página) das curvas achatadas para recortar um degradê ou padrão. */
+        const val FILL_RING_TOLERANCE = 0.5
 
         private const val LEGACY_FLATTEN = 0.25
 

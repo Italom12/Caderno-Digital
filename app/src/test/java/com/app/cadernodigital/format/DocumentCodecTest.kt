@@ -460,6 +460,25 @@ class DocumentCodecTest {
         for (i in samples.indices) assertEquals(fresh.samples[i].widthFactor, s.samples[i].widthFactor, 1e-6)
     }
 
+    @Test fun shapeFillStyleRoundTripsAndOldFilesStaySolid() {
+        val doc = Document(dpi = 150)
+        val page = Page(1240.0, 1754.0)
+        page.items.add(
+            ShapeItem(ShapeKind.RECTANGLE, Pt(0.0, 0.0), Pt(50.0, 30.0), Rgba(10, 20, 30, 255), 2.0, Rgba(10, 20, 30, 128))
+                .apply { fillStyle = com.app.cadernodigital.core.shapes.FillStyle.HATCH },
+        )
+        page.items.add(ShapeItem(ShapeKind.ELLIPSE, Pt(0.0, 0.0), Pt(50.0, 30.0), Rgba(10, 20, 30, 255), 2.0, Rgba(10, 20, 30, 64)))
+        doc.pages.add(page)
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        val manifest = manifestOf(out.toByteArray())
+        // Só a forma com padrão escreve o campo novo; a lisa fica como antes (arquivos antigos leem iguais).
+        assertEquals(1, Regex("\"fill_style\"").findAll(manifest).count())
+        val items = roundTrip(doc).pages[0].items
+        assertEquals(com.app.cadernodigital.core.shapes.FillStyle.HATCH, (items[0] as ShapeItem).fillStyle)
+        assertEquals(com.app.cadernodigital.core.shapes.FillStyle.SOLID, (items[1] as ShapeItem).fillStyle)
+    }
+
     @Test fun neonAndTaperFlagsRoundTrip() {
         val doc = Document(dpi = 150)
         val page = Page(1240.0, 1754.0)

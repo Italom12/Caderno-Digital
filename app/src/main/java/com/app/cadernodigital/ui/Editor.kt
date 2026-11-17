@@ -7685,6 +7685,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     override fun selectionFills() = controller.selectionFills()
 
+    override fun selectionFillStyle() = controller.selectionFillStyle()
+
+    override fun setSelectionFillStyle(style: com.app.cadernodigital.core.shapes.FillStyle) = controller.setSelectionFillStyle(style)
+
     override fun selectionTapePattern() = controller.selectionTapePattern()
 
     override fun setSelectionTapePattern(pattern: com.app.cadernodigital.core.model.TapePattern) = controller.setSelectionTapePattern(pattern)

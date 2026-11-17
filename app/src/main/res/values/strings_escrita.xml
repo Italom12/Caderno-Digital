@@ -10,4 +10,13 @@
     <string name="lens_zoom_out">Ampliar menos</string>
     <string name="lens_auto">Avanço automático</string>
     <string name="lens_close">Fechar a lupa</string>
+    <!-- Preenchimento de formas -->
+    <string name="fill_style_caption">Estilo do preenchimento</string>
+    <string name="fill_style_solid">Liso</string>
+    <string name="fill_style_gradient">Degradê</string>
+    <string name="fill_style_radial">Radial</string>
+    <string name="fill_style_hatch">Hachura</string>
+    <string name="fill_style_cross">Xadrez</string>
+    <string name="fill_style_dots">Pontos</string>
+    <string name="fill_style_grid">Grade</string>
 </resources>

@@ -42,6 +42,8 @@ data class ShapeConfig(
     val shapePage: Int = 0,
     /** The connector picker page last shown. */
     val connectorPage: Int = 0,
+    /** Como uma forma nova é preenchida: lisa, degradê ou padrão; usado só com [fill]. */
+    val fillStyle: com.app.cadernodigital.core.shapes.FillStyle = com.app.cadernodigital.core.shapes.FillStyle.SOLID,
 ) {
     /** The chosen connector chip, when the choice is a connector rather than a shape. */
     val connector: ConnectorPreset? get() = ConnectorPresets.byKey(preset)
@@ -81,7 +83,7 @@ data class ShapeConfig(
             adj = chip.adj.copyOf(), n = count,
             headStart = if (kind.isOpen) headStart else Head.NONE,
             headEnd = if (kind.isOpen) headEnd else Head.NONE,
-        )
+        ).also { it.fillStyle = fillStyle }
     }
 
     /**
@@ -101,6 +103,7 @@ data class ShapeConfig(
         val kind = if (closed) ShapeKind.POLYGON else ShapeKind.POLYLINE
         return ShapeItem.poly(kind, points, outline, width, fillFor(kind, outline), neon, neonStrength, dashed, dashLength, dashGap)
             .also {
+                it.fillStyle = fillStyle
                 if (!closed) {
                     it.headStart = headStart
                     it.headEnd = headEnd
