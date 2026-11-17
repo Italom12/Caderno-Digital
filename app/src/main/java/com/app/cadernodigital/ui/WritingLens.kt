@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -212,16 +213,20 @@ private fun drawRun(scope: androidx.compose.ui.graphics.drawscope.DrawScope, pts
 @Composable
 private fun LensBar(editor: Editor, lens: WritingLensState) {
     val palette = LocalPalette.current
+    // Rolável: no celular os botões não cabem numa linha só.
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        LensButton(XnotesIcons.close, stringResource(R.string.lens_close)) { lens.toggle() }
         Text(
             stringResource(R.string.lens_title),
             color = palette.text.toComposeColor(),
             fontSize = 13.sp,
-            modifier = Modifier.padding(start = 6.dp, end = 8.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(start = 2.dp, end = 8.dp),
         )
         LensButton(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo) {
             editor.undo()
@@ -242,9 +247,7 @@ private fun LensBar(editor: Editor, lens: WritingLensState) {
                 .border(1.dp, palette.border.toComposeColor(), CircleShape)
                 .clickable { lens.autoAdvance = !lens.autoAdvance }
                 .padding(horizontal = 12.dp, vertical = 6.dp),
-        ) { Text(stringResource(R.string.lens_auto), color = autoFg, fontSize = 12.sp) }
-        Spacer(Modifier.weight(1f))
-        LensButton(XnotesIcons.close, stringResource(R.string.lens_close)) { lens.toggle() }
+        ) { Text(stringResource(R.string.lens_auto), color = autoFg, fontSize = 12.sp, maxLines = 1, softWrap = false) }
     }
 }
 
