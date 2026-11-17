@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voz (ler em voz alta, ditado, transcrição de aula) e o assistente com LLM local. -->
+<resources>
+    <!-- Menu de voz dentro da nota -->
+    <string name="voz_atalho">Voz e IA</string>
+    <string name="voz_menu_titulo">Voz e IA</string>
+    <string name="voz_ler_pagina">Ler esta página</string>
+    <string name="voz_ler_daqui">Ler a partir desta página</string>
+    <string name="voz_ler_area">Ler uma área da página</string>
+    <string name="voz_ditado">Ditado</string>
+    <string name="voz_gravar_aula">Gravar aula com transcrição</string>
+    <string name="voz_transcricoes">Transcrições desta nota</string>
+    <string name="voz_assistente_nota">Assistente IA com esta nota</string>
+    <string name="voz_so_paginas">Disponível nas notas com páginas.</string>
+    <string name="voz_fechar">Fechar</string>
+
+    <!-- Ler em voz alta -->
+    <string name="voz_nada_para_ler">Não há texto para ler aqui. A escrita à mão ainda não é lida.</string>
+    <string name="voz_tts_indisponivel">A leitura em voz alta não está disponível neste aparelho.</string>
+    <string name="voz_sem_portugues">Não há voz em português instalada; usando a voz padrão do aparelho.</string>
+    <string name="voz_preparando">Preparando a voz…</string>
+    <string name="voz_lendo">Lendo em voz alta</string>
+    <string name="voz_frase_de">Frase %1$d de %2$d</string>
+    <string name="voz_tocar">Tocar</string>
+    <string name="voz_pausar">Pausar</string>
+    <string name="voz_anterior">Frase anterior</string>
+    <string name="voz_proxima">Próxima frase</string>
+    <string name="voz_velocidade">Velocidade %1$sx</string>
+    <string name="voz_area_dica">Arraste um retângulo sobre o que quer ouvir</string>
+    <string name="voz_cancelar">Cancelar</string>
+    <string name="voz_lendo_texto">Lendo o texto…</string>
+
+    <!-- Ditado -->
+    <string name="voz_ditado_ouvindo">Ouvindo… fale normalmente</string>
+    <string name="voz_ditado_pausado">Ditado pausado</string>
+    <string name="voz_ditado_vazio">O que você falar aparece aqui.</string>
+    <string name="voz_ditado_comandos">Comandos de voz</string>
+    <string name="voz_ditado_ajuda">Diga \"vírgula\", \"ponto\", \"ponto de interrogação\", \"nova linha\", \"novo parágrafo\", \"apagar última palavra\" ou \"parar ditado\".</string>
+    <string name="voz_inserir">Inserir na página</string>
+    <string name="voz_limpar">Limpar</string>
+    <string name="voz_retomar">Continuar ouvindo</string>
+    <string name="voz_inserido">Texto inserido na página.</string>
+    <string name="voz_sem_reconhecedor">Este aparelho não tem reconhecimento de voz disponível.</string>
+    <string name="voz_mic_negado">Sem acesso ao microfone. Permita nas configurações do app para usar o ditado.</string>
+    <string name="voz_erro_reconhecer">O reconhecimento de voz parou (código %1$d). Toque para tentar de novo.</string>
+    <string name="voz_erro_rede">O reconhecimento pediu internet. Baixe o pacote de voz em português (Configurações do Android › Reconhecimento de voz) para usar sem conexão.</string>
+
+    <!-- Aula -->
+    <string name="voz_aula_gravando">Gravando aula</string>
+    <string name="voz_aula_pausada">Aula pausada</string>
+    <string name="voz_aula_encerrar">Encerrar</string>
+    <string name="voz_aula_ver">Ver transcrição</string>
+    <string name="voz_aula_vazia">A transcrição aparece aqui enquanto o professor fala.</string>
+    <string name="voz_aula_salva">Transcrição salva com a nota.</string>
+    <string name="voz_aula_titulo">Aula de %1$s</string>
+    <string name="voz_aula_com_gravacao">Marcas de tempo seguem a gravação de áudio da nota.</string>
+
+    <!-- Tela de transcrições -->
+    <string name="voz_transcricoes_titulo">Transcrições</string>
+    <string name="voz_transcricoes_vazio">Nenhuma aula transcrita nesta nota ainda. Use \"Gravar aula com transcrição\" no menu Voz e IA.</string>
+    <string name="voz_copiar">Copiar</string>
+    <string name="voz_copiado">Copiado.</string>
+    <string name="voz_resumir">Resumir com IA</string>
+    <string name="voz_apagar">Apagar</string>
+    <string name="voz_apagar_aula_pergunta">Apagar esta transcrição?</string>
+    <string name="voz_apagar_aula_texto">O texto da aula será apagado deste aparelho. Isso não pode ser desfeito.</string>
+    <string name="voz_frases">%1$d frases</string>
+    <string name="voz_voltar">Voltar</string>
+
+    <!-- Assistente (LLM local) -->
+    <string name="ia_cartao_titulo">Assistente no aparelho</string>
+    <string name="ia_cartao_sub">Resumir, corrigir, tópicos, perguntas às suas notas, flashcards e mapa mental — com um modelo Gemma que roda offline.</string>
+    <string name="ia_titulo">Assistente IA</string>
+    <string name="ia_privado">Tudo roda neste aparelho. Nada sai dele.</string>
+    <string name="ia_modelo">Modelo de linguagem</string>
+    <string name="ia_modelo_nenhum">Nenhum modelo importado</string>
+    <string name="ia_modelo_ajuda">O app não traz o modelo, para não ocupar espaço à toa. Baixe um modelo Gemma oficial no formato .task (por exemplo \"Gemma 3 1B IT\" em int4, cerca de 550 MB) na página do Gemma no Kaggle (kaggle.com/models/google/gemma-3) ou em huggingface.co/litert-community, aceitando a licença de uso do Gemma. Depois toque em Importar modelo e escolha o arquivo baixado. Modelos maiores respondem melhor, mas pedem mais memória.</string>
+    <string name="ia_importar">Importar modelo (.task/.litertlm)</string>
+    <string name="ia_trocar">Trocar modelo</string>
+    <string name="ia_remover">Remover</string>
+    <string name="ia_importando">Copiando o modelo… %1$s</string>
+    <string name="ia_importado">Modelo pronto para usar.</string>
+    <string name="ia_extensao_invalida">Escolha um arquivo de modelo .task, .litertlm ou .bin.</string>
+    <string name="ia_importar_falhou">Não foi possível copiar o modelo. Veja se há espaço livre.</string>
+    <string name="ia_remover_pergunta">Remover o modelo?</string>
+    <string name="ia_remover_texto">O arquivo do modelo (%1$s) será apagado do app. Suas notas não são afetadas.</string>
+    <string name="ia_fonte">Texto de onde partir</string>
+    <string name="ia_fonte_nota">Nota aberta: %1$s</string>
+    <string name="ia_fonte_colar">Colar texto</string>
+    <string name="ia_colar_dica">Cole ou escreva o texto aqui</string>
+    <string name="ia_funcao">O que fazer</string>
+    <string name="ia_resumir">Resumir</string>
+    <string name="ia_corrigir">Corrigir texto</string>
+    <string name="ia_topicos">Formatar em tópicos</string>
+    <string name="ia_perguntar">Pergunte às suas notas</string>
+    <string name="ia_flashcards">Flashcards</string>
+    <string name="ia_simulado">Simulado</string>
+    <string name="ia_mapa">Mapa mental</string>
+    <string name="ia_pergunta_dica">Sua pergunta</string>
+    <string name="ia_gerar">Gerar</string>
+    <string name="ia_gerando">Gerando…</string>
+    <string name="ia_carregando">Abrindo o modelo… (a primeira vez demora)</string>
+    <string name="ia_sem_modelo">Para usar o assistente, importe primeiro um modelo Gemma.</string>
+    <string name="ia_sem_texto">Escolha uma nota ou cole um texto.</string>
+    <string name="ia_sem_pergunta">Escreva uma pergunta.</string>
+    <string name="ia_nada_encontrado">Nada nas notas escolhidas fala sobre isso. Tente outras palavras.</string>
+    <string name="ia_falhou">O modelo não conseguiu responder: %1$s</string>
+    <string name="ia_fontes">Trechos usados: %1$s</string>
+    <string name="ia_resultado">Resultado</string>
+    <string name="ia_copiar">Copiar</string>
+    <string name="ia_inserir_nota">Inserir na nota aberta</string>
+    <string name="ia_cartoes">%1$d cartões — toque para virar</string>
+    <string name="ia_sem_cartoes">Não deu para separar perguntas e respostas; veja o texto abaixo.</string>
+    <string name="ia_lendo_notas">Lendo as notas…</string>
+    <string name="ia_notas_escolhidas">Notas (%1$d escolhidas)</string>
+    <string name="ia_creditos">O assistente usa o MediaPipe LLM Inference (Apache 2.0) e modelos Gemma importados por você, sob os Termos de Uso do Gemma.</string>
+</resources>

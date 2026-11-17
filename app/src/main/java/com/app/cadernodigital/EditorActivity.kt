@@ -209,6 +209,8 @@ class EditorActivity : ComponentActivity() {
                         // A bolinha de atalhos (por baixo do menu circular, que pode abrir a partir dela).
                         if (ed.noteOpen && !ed.canvasOpen) com.app.cadernodigital.ui.ReadingRibbon(ed)
                         if (ed.noteOpen && ed.preferences.shortcutBubble) com.app.cadernodigital.ui.ShortcutBubble(ed)
+                        // Voz (ler em voz alta, ditado, aula) e o assistente com LLM local.
+                        com.app.cadernodigital.ui.voz.VozOverlay(ed)
                         val radialAt = ed.radialMenuAt
                         if (radialAt != null && ed.noteOpen) {
                             com.app.cadernodigital.ui.RadialPenMenu(ed, radialAt) { ed.radialMenuAt = null }

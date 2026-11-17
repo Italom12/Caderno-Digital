@@ -138,6 +138,8 @@ dependencies {
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.subject.segmentation)
     implementation(libs.androidx.work)
+    // LLM local (Gemma) no aparelho: MediaPipe LLM Inference, Apache 2.0. O modelo é importado pelo usuário.
+    implementation(libs.mediapipe.tasks.genai)
     implementation(libs.pdfbox.android)
     implementation(libs.androidsvg)
     implementation(libs.latex.base)
