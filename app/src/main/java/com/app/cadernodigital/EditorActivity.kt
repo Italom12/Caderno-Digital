@@ -1300,6 +1300,11 @@ private fun EditorScreen(
             SplitHost(editor, actions)
         }
     }
+    com.app.cadernodigital.ui.notebooklm.NotebookLmHost(editor) { uri, stem ->
+        runPdfExport(stem, shareDir = true, counting = countingOf(uri),
+            render = { o, prog, cancel -> editor.exportFileToPdf(uri, o, prog, cancel) },
+            onReady = { temp -> runCatching { com.app.cadernodigital.platform.NotebookLm.enviar(context, temp, stem, "application/pdf") }.onFailure { editor.message = context.getString(R.string.err_share_note) } })
+    }
     if (showShareChooser) {
         val shareUri = pendingShareUri
         // Remembered because resolving the kind is a SAF query, and this is composition.
@@ -1309,7 +1314,16 @@ private fun EditorScreen(
         com.app.cadernodigital.ui.AlertDialog(
             onDismissRequest = { showShareChooser = false; pendingShareUri = null },
             title = { androidx.compose.material3.Text(stringResource(R.string.share_note)) },
-            text = { androidx.compose.material3.Text(stringResource(R.string.share_as, shareUri?.let { stemOf(it) } ?: "")) },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.material3.Text(stringResource(R.string.share_as, shareUri?.let { stemOf(it) } ?: ""))
+                    // Enviar para o NotebookLM (ui/notebooklm): o diálogo explica e pergunta PDF ou texto.
+                    androidx.compose.material3.TextButton(onClick = {
+                        showShareChooser = false; pendingShareUri = null
+                        shareUri?.let { com.app.cadernodigital.ui.notebooklm.EnvioNotebookLm.pedir(it, stemOf(it)) }
+                    }) { androidx.compose.material3.Text(stringResource(R.string.nlm_menu)) }
+                }
+            },
             confirmButton = {
                 androidx.compose.foundation.layout.Row {
                     androidx.compose.material3.TextButton(onClick = { showShareChooser = false; pendingShareUri = null; shareUri?.let { shareFile(it, asPdf = false) } }) {

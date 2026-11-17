@@ -88,4 +88,29 @@
     <string name="mat_formula_inserir">Inserir</string>
     <string name="mat_formula_dica">Com o cursor num texto da página, a fórmula entra no texto (e pode ser editada tocando nela). Fora do texto, entra como imagem.</string>
     <string name="mat_formula_falhou">Não consegui desenhar a fórmula.</string>
+
+    <!-- Enviar para o NotebookLM -->
+    <string name="nlm_menu">Enviar para o NotebookLM…</string>
+    <string name="nlm_titulo">Enviar para o NotebookLM</string>
+    <string name="nlm_explicacao">O Caderno Digital gera um arquivo da nota e abre o compartilhamento do Android. No NotebookLM, a nota entra como fonte de um caderno seu. Nada é enviado sem você confirmar no app dele.</string>
+    <string name="nlm_instalado">O app NotebookLM está instalado: o envio abre direto nele.</string>
+    <string name="nlm_nao_instalado">O app NotebookLM não foi encontrado: escolha onde salvar ou com quem compartilhar (por exemplo, o Google Drive, para adicionar depois no NotebookLM).</string>
+    <string name="nlm_pdf">Como PDF</string>
+    <string name="nlm_pdf_sub">Recomendado: páginas, escrita à mão e texto do PDF</string>
+    <string name="nlm_texto">Como texto</string>
+    <string name="nlm_texto_sub">Só o texto digitado e a escrita já reconhecida</string>
+    <string name="nlm_compartilhar_titulo">Enviar \"%1$s\"</string>
+    <string name="nlm_falhou">Não consegui preparar a nota para o NotebookLM.</string>
+
+    <!-- PDF com senha -->
+    <string name="pdfs_titulo">PDF com senha</string>
+    <string name="pdfs_explicacao">\"%1$s\" é protegido por senha. Digite a senha para abrir. A nota guarda uma cópia sem senha; o arquivo original não muda e a senha não é guardada.</string>
+    <string name="pdfs_campo">Senha do PDF</string>
+    <string name="pdfs_salvar_copia">Salvar também uma cópia do PDF sem senha</string>
+    <string name="pdfs_abrir">Abrir</string>
+    <string name="pdfs_errada">Senha errada. Tente de novo.</string>
+    <string name="pdfs_falhou">Não consegui abrir esse PDF.</string>
+    <string name="pdfs_abrindo">Abrindo…</string>
+    <string name="pdfs_copia_salva">Cópia sem senha salva</string>
+    <string name="pdfs_copia_nome">%1$s (sem senha).pdf</string>
 </resources>
