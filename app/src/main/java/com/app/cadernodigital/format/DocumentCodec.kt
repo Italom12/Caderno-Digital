@@ -345,6 +345,7 @@ class DocumentCodec(
         page.pdfPage?.let { j.value(it) } ?: j.nullValue()
         if (page.pdfPage != null && page.pdfTurn != 0) j.name("pdf_turn").value(page.pdfTurn)
         if (page.cover) j.name("cover").value(true)
+        page.linkId?.let { j.name("link_id").value(it) }
         j.name("items").beginArray()
         // Ids only for what a connector on this page glues to; a page without connectors writes none.
         val ids = GlueIds.of(page.items)
@@ -372,7 +373,47 @@ class DocumentCodec(
         writeStyle(j, page.style)
         writeMargins(j, page.margins)
         writeRooms(j, page.rooms)
+        writeLinks(j, page.links)
         j.endObject()
+    }
+
+    /** Os pontos de ligação de uma página, escritos só quando há algum (campos opcionais, para builds antigos ignorarem). */
+    private fun writeLinks(j: JsonWrite, links: List<com.app.cadernodigital.core.model.PageLink>) {
+        if (links.isEmpty()) return
+        j.name("links").beginArray()
+        for (l in links) {
+            j.beginObject()
+            j.name("uuid").value(l.uuid)
+            l.area?.let { a -> j.name("area").beginArray().value(a.x).value(a.y).value(a.w).value(a.h).endArray() }
+            when (val t = l.target) {
+                is com.app.cadernodigital.core.model.LinkTarget.Here -> {
+                    j.name("kind").value("page")
+                    j.name("page_id").value(t.pageId)
+                }
+                is com.app.cadernodigital.core.model.LinkTarget.Note -> {
+                    j.name("kind").value("note")
+                    j.name("note_uuid").value(t.noteUuid)
+                    j.name("note_uri").value(t.noteUri)
+                    j.name("note_title").value(t.noteTitle)
+                    t.pageId?.let { j.name("page_id").value(it) }
+                    j.name("page_index").value(t.pageIndex)
+                }
+                is com.app.cadernodigital.core.model.LinkTarget.Site -> {
+                    j.name("kind").value("site")
+                    j.name("url").value(t.url)
+                }
+            }
+            if (l.name.isNotEmpty()) j.name("name").value(l.name)
+            l.color?.let {
+                j.name("color")
+                writeRgba(j, it)
+            }
+            if (l.back) j.name("back").value(true)
+            l.pair?.let { j.name("pair").value(it) }
+            j.name("last_modified_at").value(l.lastModifiedAt)
+            j.endObject()
+        }
+        j.endArray()
     }
 
     /** The room Insert space opened on a page, written only when there is some. */
@@ -1083,6 +1124,8 @@ class DocumentCodec(
             var style = PageStyle()
             var margins = PageMargins()
             var rooms = emptyList<Room>()
+            var linkId: String? = null
+            var links = emptyList<com.app.cadernodigital.core.model.PageLink>()
             val items = mutableListOf<CanvasItem>()
             val pending = ArrayList<Pending>()
             val glue = GlueRead()
@@ -1097,6 +1140,8 @@ class DocumentCodec(
                     "style" -> style = parseStyle(p)
                     "margins" -> margins = parseMargins(p)
                     "rooms" -> rooms = parseRooms(p)
+                    "link_id" -> linkId = stringOrNull(p)?.takeIf { it.isNotBlank() }
+                    "links" -> links = parseLinks(p)
                     "items" -> parseItems(p, items, pending, glue)
                     else -> p.skipValue()
                 }
@@ -1116,6 +1161,8 @@ class DocumentCodec(
             )
             // Only the first page can be the cover; a flag anywhere else is dropped.
             page.cover = cover && m.pages.isEmpty()
+            page.linkId = linkId
+            page.links = links
             m.pages.add(page)
             m.pageGlue.add(glue)
             if (pending.isNotEmpty()) m.pageImages.add(Triple(page, pending, glue))
@@ -1826,6 +1873,81 @@ class DocumentCodec(
     }
 
     /** A page's room as written, the broken rooms left out and the rest within the page and apart. */
+    /** Os pontos de ligação de uma página; um sem alvo que se entenda é deixado de fora. */
+    private fun parseLinks(p: JsonPull): List<com.app.cadernodigital.core.model.PageLink> {
+        if (p.peek() != JsonPull.Token.BEGIN_ARRAY) {
+            p.skipValue()
+            return emptyList()
+        }
+        val out = ArrayList<com.app.cadernodigital.core.model.PageLink>()
+        p.beginArray()
+        while (p.hasNext()) {
+            if (p.peek() != JsonPull.Token.BEGIN_OBJECT) {
+                p.skipValue()
+                continue
+            }
+            var uuid: String? = null
+            var area: com.app.cadernodigital.core.geometry.Rect? = null
+            var kind: String? = null
+            var pageId: String? = null
+            var noteUuid: String? = null
+            var noteUri: String? = null
+            var noteTitle = ""
+            var pageIndex = 0
+            var url: String? = null
+            var name = ""
+            var color: Rgba? = null
+            var back = false
+            var pair: String? = null
+            var modified = 0L
+            p.beginObject()
+            while (p.hasNext()) {
+                when (p.nextName()) {
+                    "uuid" -> uuid = stringOrNull(p)
+                    "area" -> area = parseLinkArea(p)
+                    "kind" -> kind = stringOrNull(p)
+                    "page_id" -> pageId = stringOrNull(p)
+                    "note_uuid" -> noteUuid = stringOrNull(p)
+                    "note_uri" -> noteUri = stringOrNull(p)
+                    "note_title" -> noteTitle = stringOr(p, "")
+                    "page_index" -> pageIndex = intOr(p, 0).coerceAtLeast(0)
+                    "url" -> url = stringOrNull(p)
+                    "name" -> name = stringOr(p, "")
+                    "color" -> color = rgbaOrNull(p)
+                    "back" -> back = boolOr(p, false)
+                    "pair" -> pair = stringOrNull(p)
+                    "last_modified_at" -> modified = longOr(p, 0L)
+                    else -> p.skipValue()
+                }
+            }
+            p.endObject()
+            val target = when (kind) {
+                "page" -> pageId?.let { com.app.cadernodigital.core.model.LinkTarget.Here(it) }
+                "note" -> if (noteUuid != null && noteUri != null) com.app.cadernodigital.core.model.LinkTarget.Note(noteUuid, noteUri, noteTitle, pageId, pageIndex) else null
+                "site" -> url?.let { com.app.cadernodigital.core.model.LinkTarget.Site(it) }
+                else -> null
+            } ?: continue
+            // Uma ida sem área não teria onde ser tocada: só a volta vive sem área.
+            if (area == null && !back) continue
+            out += com.app.cadernodigital.core.model.PageLink(uuid ?: com.app.cadernodigital.core.model.PageLink.newId(), area, target, name, color, back, pair, modified)
+        }
+        p.endArray()
+        return out
+    }
+
+    private fun parseLinkArea(p: JsonPull): com.app.cadernodigital.core.geometry.Rect? {
+        if (p.peek() != JsonPull.Token.BEGIN_ARRAY) {
+            p.skipValue()
+            return null
+        }
+        val v = ArrayList<Double>(4)
+        p.beginArray()
+        while (p.hasNext()) v.add(doubleOrNull(p) ?: Double.NaN)
+        p.endArray()
+        if (v.size != 4 || v.any { !it.isFinite() } || v[2] <= 0.0 || v[3] <= 0.0) return null
+        return com.app.cadernodigital.core.geometry.Rect(v[0], v[1], v[2], v[3])
+    }
+
     private fun parseRooms(p: JsonPull): List<Room> {
         if (p.peek() != JsonPull.Token.BEGIN_ARRAY) {
             p.skipValue()

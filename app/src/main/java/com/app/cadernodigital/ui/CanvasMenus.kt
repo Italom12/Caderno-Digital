@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.outlined.GridOff
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.DropdownMenuItem
@@ -185,6 +186,8 @@ fun SelectionMenu(
     onShareImage: ((java.io.File) -> Unit)? = null,
     /** "IA no aparelho…" (escrita → texto, OCR, traduzir, remover fundo); só nas notas paginadas. */
     onAi: (() -> Unit)? = null,
+    /** "Criar ponto de ligação" a partir da seleção; só nas notas paginadas. */
+    onLink: (() -> Unit)? = null,
 ) {
     val rect = host.selectionMenuRect ?: return
     val palette = LocalPalette.current
@@ -248,6 +251,9 @@ fun SelectionMenu(
                 ) {
                     onAi?.let { ai ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.ia_note_menu)) }, onClick = { overflowOpen = false; ai() })
+                    }
+                    onLink?.let { link ->
+                        DropdownMenuItem(text = { Text(stringResource(R.string.link_create)) }, onClick = { overflowOpen = false; link() })
                     }
                     // A lone recording's own actions come first.
                     if (audio != null) {
@@ -651,6 +657,8 @@ fun LongPressMenu(
     host: LongPressMenuHost,
     onInsertImageAt: (com.app.cadernodigital.core.geometry.Pt) -> Unit,
     onAi: ((com.app.cadernodigital.core.geometry.Pt) -> Unit)? = null,
+    /** "Ligações da nota": o painel com os pontos de ligação; só nas notas paginadas. */
+    onLinks: (() -> Unit)? = null,
 ) {
     val target = host.contextMenu ?: return
     val density = LocalDensity.current
@@ -682,6 +690,11 @@ fun LongPressMenu(
             onAi?.let { ai ->
                 DropdownMenuItem(text = { Text(stringResource(R.string.ia_note_menu)) }, onClick = {
                     ai(target.content); host.dismissContextMenu()
+                })
+            }
+            onLinks?.let { links ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.link_panel)) }, onClick = {
+                    links(); host.dismissContextMenu()
                 })
             }
         }
@@ -771,7 +784,7 @@ fun PdfSelectionMenu(editor: Editor) {
     var overflowOpen by remember { mutableStateOf(false) }
 
     val barHeightPx = with(density) { 48.dp.toPx() }
-    val barWidthPx = with(density) { ((1 + PDF_MARKS.size + if (actions.isEmpty()) 0 else 1) * 46).dp.toPx() }
+    val barWidthPx = with(density) { ((2 + PDF_MARKS.size + if (actions.isEmpty()) 0 else 1) * 46).dp.toPx() }
     val gap = with(density) { 10.dp.toPx() }
     val margin = with(density) { 8.dp.toPx() }
     // When pushed below the selection, also clear the teardrop handles hanging there.
@@ -796,6 +809,9 @@ fun PdfSelectionMenu(editor: Editor) {
             ActionIcon(XnotesIcons.copy, stringResource(R.string.copy), shortcut = Keys.COPY) { editor.copyPdfText() }
             for ((type, icon, label) in PDF_MARKS) {
                 ActionIcon(icon, stringResource(label)) { editor.markPdfSelection(type) }
+            }
+            ActionIcon(Icons.Rounded.Link, stringResource(R.string.link_create)) {
+                com.app.cadernodigital.ui.links.LinksUi.startFromPdfText(editor)
             }
             if (actions.isNotEmpty()) {
                 Box {

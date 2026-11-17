@@ -3727,6 +3727,18 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** O contexto do app, para as telas que guardam coisas no aparelho. */
     val appCtx: android.content.Context get() = appContext
 
+    /** Índice da nota (quando não há sumário de PDF): os títulos do texto digitado, com a página da nota de cada um. */
+    fun noteHeadings(): List<com.app.cadernodigital.platform.PdfOutlineEntry> {
+        val pf = publishedFlow ?: return emptyList()
+        val pageAt = pf.indexOf.entries.associate { (page, i) -> i to page }
+        val heads = runCatching { com.app.cadernodigital.core.pdf.FlowHeadings.find(state.document.flow, pf.frame) }.getOrDefault(emptyList())
+        return heads.mapNotNull { h ->
+            val page = pageAt[h.page] ?: return@mapNotNull null
+            val at = state.document.pages.indexOfFirst { it === page }
+            if (at < 0) null else com.app.cadernodigital.platform.PdfOutlineEntry(h.title, at, (h.level - 1).coerceAtLeast(0))
+        }
+    }
+
     /** A página com o marcador de leitura desta nota, ou null. */
     var readingMarker by mutableStateOf<Int?>(null)
         private set

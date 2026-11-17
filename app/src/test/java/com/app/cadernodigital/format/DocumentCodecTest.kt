@@ -181,6 +181,45 @@ class DocumentCodecTest {
         assertEquals(0, back.pages[1].pdfTurn)
     }
 
+    @Test fun pontosDeLigacaoIdaEVoltaSobrevivemEUmaPaginaSemLigacoesNaoEscreveNada() {
+        val doc = Document.blank(count = 3)
+        val from = com.app.cadernodigital.core.model.NoteLinks.pageIdOf(doc.pages[0])
+        val to = com.app.cadernodigital.core.model.NoteLinks.pageIdOf(doc.pages[1])
+        val (go, back) = com.app.cadernodigital.core.model.NoteLinks.pairHere(from, Rect(10.0, 20.0, 30.0, 40.0), to, "Resumo", Rgba(1, 2, 3), 1234L)
+        val site = com.app.cadernodigital.core.model.PageLink("s1", Rect(1.0, 1.0, 5.0, 5.0),
+            com.app.cadernodigital.core.model.LinkTarget.Site("https://exemplo.com"), "", null, false, null, 99L)
+        val other = com.app.cadernodigital.core.model.PageLink("n1", Rect(2.0, 2.0, 6.0, 6.0),
+            com.app.cadernodigital.core.model.LinkTarget.Note("uuid-b", "content://b", "Outra", "pid", 4), "Outra", null, false, null, 7L)
+        doc.pages[0].links = listOf(go, site, other)
+        doc.pages[1].links = listOf(back)
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        val manifest = manifestOf(out.toByteArray())
+        assertEquals(2, Regex("\"links\"").findAll(manifest).count())
+        assertEquals(2, Regex("\"link_id\"").findAll(manifest).count())
+        val read = roundTrip(doc)
+        assertEquals(from, read.pages[0].linkId)
+        assertEquals(to, read.pages[1].linkId)
+        assertNull(read.pages[2].linkId)
+        assertTrue(read.pages[2].links.isEmpty())
+        val l = read.pages[0].links
+        assertEquals(3, l.size)
+        assertEquals(go.uuid, l[0].uuid)
+        assertEquals(Rect(10.0, 20.0, 30.0, 40.0), l[0].area)
+        assertEquals(com.app.cadernodigital.core.model.LinkTarget.Here(to), l[0].target)
+        assertEquals("Resumo", l[0].name)
+        assertEquals(Rgba(1, 2, 3), l[0].color)
+        assertEquals(back.uuid, l[0].pair)
+        assertEquals(1234L, l[0].lastModifiedAt)
+        assertEquals(com.app.cadernodigital.core.model.LinkTarget.Site("https://exemplo.com"), l[1].target)
+        assertEquals(com.app.cadernodigital.core.model.LinkTarget.Note("uuid-b", "content://b", "Outra", "pid", 4), l[2].target)
+        val b = read.pages[1].links.single()
+        assertTrue(b.back)
+        assertNull(b.area)
+        assertEquals(com.app.cadernodigital.core.model.LinkTarget.Here(from), b.target)
+        assertEquals(1, com.app.cadernodigital.core.model.NoteLinks.indexOf(read, to))
+    }
+
     @Test fun createdTimeRoundTripsAsIsoUtc() {
         val doc = Document(dpi = 150, created = 1_789_720_071_123L)
         doc.pages.add(Page(100.0, 100.0))

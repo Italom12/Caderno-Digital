@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Timer
@@ -67,6 +68,7 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, o
     if (extrasOpen == 1) com.app.cadernodigital.security.SecurityScreen { extrasOpen = 0 }
     if (extrasOpen == 2) com.app.cadernodigital.homescreen.HomeScreenTools(onClose = { extrasOpen = 0 }, onMessage = { editor.message = it })
     if (extrasOpen == 3) ImportWizard(editor) { extrasOpen = 0 }
+    if (extrasOpen == 4) com.app.cadernodigital.ui.unlock.UnlockPdfsScreen { extrasOpen = 0 }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = NAV_SPACE + 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -122,6 +124,7 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, o
                 LinkRow(Icons.Rounded.Lock, stringResource(R.string.security_title), stringResource(R.string.profile_security_sub)) { extrasOpen = 1 }
                 LinkRow(Icons.Rounded.Widgets, stringResource(R.string.homescreen_title), stringResource(R.string.profile_homescreen_sub)) { extrasOpen = 2 }
                 LinkRow(Icons.Rounded.Download, stringResource(R.string.appimport_title), stringResource(R.string.appimport_profile_sub)) { extrasOpen = 3 }
+                LinkRow(Icons.Rounded.LockOpen, stringResource(R.string.unlock_title), stringResource(R.string.unlock_sub)) { extrasOpen = 4 }
                 LinkRow(Icons.Rounded.Delete, stringResource(R.string.trash), stringResource(R.string.home_profile_trash_sub)) { open(BackstageView.TRASH) }
                 LinkRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.home_profile_about_sub)) { open(BackstageView.ABOUT) }
             }
