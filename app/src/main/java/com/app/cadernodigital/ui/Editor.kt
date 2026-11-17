@@ -227,6 +227,7 @@ private const val SETTINGS_SAVE_DELAY_MS = 400L
 
 /** How many opened documents Recent remembers. */
 private const val RECENT_MAX = 40
+private const val TAB_MAX = 8
 
 /** How long the view must sit still before a PDF text selection's menu shows again. */
 private const val PDF_TEXT_MENU_SETTLE_MS = 250L
@@ -4235,8 +4236,44 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         saveSettingsSoon()
     }
 
+    /** Uma aba de nota aberta: o arquivo e o nome mostrado. */
+    class OpenTab(val uri: String, val name: String)
+
+    /** As notas abertas nesta sessão, como abas em cima da barra da nota (a mais antiga primeiro). */
+    val openTabs = androidx.compose.runtime.mutableStateListOf<OpenTab>()
+
+    /** A aba que está na tela agora. */
+    var activeTab by mutableStateOf<String?>(null)
+        private set
+
+    /** Quem troca de aba (a tela principal abre o arquivo); null = sem abas. */
+    var onSwitchTab: ((String) -> Unit)? = null
+
+    private fun rememberTab(uri: String, name: String?) {
+        val key = documentKey(uri)
+        val label = com.app.cadernodigital.core.util.DocumentKind.stripSuffix(name ?: uri.substringAfterLast('/'))
+        val at = openTabs.indexOfFirst { documentKey(it.uri) == key }
+        if (at >= 0) openTabs[at] = OpenTab(uri, label) else {
+            openTabs.add(OpenTab(uri, label))
+            // No máximo TAB_MAX abas: sai a mais antiga que não é a da tela.
+            while (openTabs.size > TAB_MAX) openTabs.removeAt(0)
+        }
+        activeTab = uri
+    }
+
+    /** Fecha a aba [uri]; se for a da tela, vai para a vizinha (ou volta para a tela inicial). */
+    fun closeTab(uri: String) {
+        val at = openTabs.indexOfFirst { isSameDocument(it.uri, uri) }
+        if (at < 0) return
+        openTabs.removeAt(at)
+        if (activeTab?.let { isSameDocument(it, uri) } != true) return
+        val next = openTabs.getOrNull(at) ?: openTabs.getOrNull(at - 1)
+        if (next != null) onSwitchTab?.invoke(next.uri) else { activeTab = null; goHome() }
+    }
+
     /** Put [uri] at the front of Recent. Main thread. */
     private fun rememberOpened(uri: String, name: String?) {
+        rememberTab(uri, name)
         val key = documentKey(uri)
         val entry = com.app.cadernodigital.settings.RecentDoc(uri, name ?: uri.substringAfterLast('/'), System.currentTimeMillis())
         setRecents((listOf(entry) + recentDocs.filterNot { documentKey(it.uri) == key }).take(RECENT_MAX))

@@ -308,6 +308,7 @@ fun PreferencesPane(
             FieldLabel(stringResource(R.string.pref_stylus_double_tap))
             OptionDropdown(tapOptions, prefs.stylusDoubleTap) { update(prefs.copy(stylusDoubleTap = it)) }
             CheckRow(stringResource(R.string.pref_shortcut_bubble), prefs.shortcutBubble) { update(prefs.copy(shortcutBubble = it)) }
+            CheckRow(stringResource(R.string.pref_note_tabs), prefs.noteTabs) { update(prefs.copy(noteTabs = it)) }
             CheckRow(stringResource(R.string.pref_radial_on_hold), prefs.radialOnHold) { update(prefs.copy(radialOnHold = it)) }
             Text(stringResource(R.string.pref_radial_on_hold_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
             FieldLabel(stringResource(R.string.pref_stylus_button_tap))

@@ -183,4 +183,7 @@
     <string name="favorite_pages">Páginas favoritas</string>
     <string name="favorite_in_note">%1$s · página %2$d</string>
     <string name="favorite_page_n">Página %1$d</string>
+    <string name="tab_close">Fechar aba</string>
+    <string name="pref_note_tabs">Mostrar as abas das notas abertas</string>
+    <string name="home_metric_goal_done">notas editadas · meta de %1$d batida</string>
 </resources>

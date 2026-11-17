@@ -55,6 +55,8 @@ data class Preferences(
     val radialOnHold: Boolean = false,
     /** Mostrar a bolinha flutuante de atalhos dentro das notas. */
     val shortcutBubble: Boolean = true,
+    /** Mostrar as abas das notas abertas em cima da barra. */
+    val noteTabs: Boolean = true,
     /** Action mapped to a momentary stylus side-button click (pens that report the button as a vendor
      *  key press rather than a held state, e.g. HONOR Magic-Pencil whose click arrives as keycode
      *  333); "none" (default) disables it. */
@@ -155,6 +157,7 @@ data class Preferences(
         .put("menu_circular_v1", true)
         .put("radial_on_hold", radialOnHold)
         .put("shortcut_bubble", shortcutBubble)
+        .put("note_tabs", noteTabs)
         .put("stylus_button_tap", stylusButtonTap)
         .put("stylus_button_1_tap", stylusButton1Tap)
         .put("stylus_button_2_tap", stylusButton2Tap)
@@ -308,6 +311,7 @@ data class Preferences(
                 stylusDoubleTap = penTap("stylus_double_tap"),
                 radialOnHold = o.optBoolean("radial_on_hold", false),
                 shortcutBubble = o.optBoolean("shortcut_bubble", true),
+                noteTabs = o.optBoolean("note_tabs", true),
                 stylusButtonTap = penTap("stylus_button_tap"),
                 stylusButton1Tap = penTap("stylus_button_1_tap"),
                 stylusButton2Tap = tapAction("stylus_button_2_tap"),

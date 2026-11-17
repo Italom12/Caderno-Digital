@@ -104,6 +104,7 @@ import com.app.cadernodigital.ui.theme.XnotesTheme
 import com.app.cadernodigital.ui.theme.toComposeColor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** How long the maths waits for the font bytes it measures with before going without. */
@@ -841,6 +842,20 @@ private fun EditorScreen(
 
     fun openTreeFile(uriStr: String) {
         scope.launch { openInto(editor, uriStr) }
+    }
+
+    // Trocar de aba: entre duas notas de páginas a troca é direta (a nota que sai é salva);
+    // com uma tela infinita no meio, fecha a atual antes de abrir a outra.
+    editor.onSwitchTab = { uriStr ->
+        scope.launch {
+            val canvasNext = com.app.cadernodigital.core.util.DocumentKind.ofName(displayNameOf(resolver, Uri.parse(uriStr)) ?: "") ==
+                com.app.cadernodigital.core.util.DocumentKind.CANVAS
+            if (editor.noteOpen && (editor.canvasOpen || canvasNext)) {
+                editor.goHome()
+                androidx.compose.runtime.snapshotFlow { editor.noteOpen }.first { !it }
+            }
+            openInto(editor, uriStr)
+        }
     }
 
     /** Open two picked files together, one per pane, and start the split focused on the first. */
@@ -1686,6 +1701,8 @@ private fun EditorPane(
                 }
             } else {
                 val bar: @Composable () -> Unit = {
+                    Column {
+                    com.app.cadernodigital.ui.NoteTabs(editor)
                     Box(Modifier.endsPageSelection(editor)) { Toolbar(
                         editor,
                         onToggleFullscreen = actions.onToggleFullscreen,
@@ -1698,6 +1715,7 @@ private fun EditorPane(
                         onRecordAudio = { actions.onRecordAudio(editor) },
                         onTakePhoto = { actions.onTakePhoto(editor) },
                     ) }
+                    }
                 }
                 ToolbarAround(bar, onCover = editor::setToolbarCover) { floatingBar ->
                     Row(modifier = Modifier.fillMaxSize()) {

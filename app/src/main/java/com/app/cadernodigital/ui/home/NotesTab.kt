@@ -373,8 +373,9 @@ private fun GoalMetric(modifier: Modifier, done: Int, goal: Int) {
         Spacer(Modifier.width(12.dp))
         Column {
             Text(stringResource(R.string.home_metric_goal), color = Color(0x99000000), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            Text("$done/$goal", color = Color.Black, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.home_metric_goal_sub), color = Color(0x99000000), fontSize = 12.sp)
+            Text(if (done >= goal) "$done" else "$done/$goal", color = Color.Black, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+            Text(if (done >= goal) stringResource(R.string.home_metric_goal_done, goal) else stringResource(R.string.home_metric_goal_sub),
+                color = Color(0x99000000), fontSize = 12.sp)
         }
     }
 }
