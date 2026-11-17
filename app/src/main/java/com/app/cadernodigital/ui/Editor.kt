@@ -2546,6 +2546,82 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         return item
     }
 
+    // ---- Voz e IA (ui/voz, ui/ai): só ganchos; a lógica fica nos arquivos de lá. ----
+
+    /** A página na tela agora. */
+    fun vozPaginaAtual(): Int = state.currentPageIndex()
+
+    /** A página (ou [pagina], quando dada) e o ponto no espaço dela sob o ponto [viewport] da área da nota; null fora das páginas. */
+    fun vozPontoNaPagina(viewport: Pt, pagina: Int? = null): Pair<Int, Pt>? {
+        val content = state.viewportToContent(viewport)
+        val i = pagina ?: state.pageIndexAtContent(content) ?: return null
+        return i to state.toPageSpace(i, content)
+    }
+
+    /**
+     * O texto das páginas [paginas] para ler ou mandar à IA: o do PDF, o texto corrido e as caixas
+     * de texto; com [area] (espaço da página, só para uma página), só o que cai nela. Entregue na
+     * thread principal.
+     */
+    fun vozTexto(paginas: IntRange, area: Rect?, pronto: (String) -> Unit) {
+        if (canvasOpen) return pronto("")
+        val pages = state.document.pages
+        val faixa = paginas.first.coerceAtLeast(0)..paginas.last.coerceAtMost(pages.lastIndex)
+        republishFlowIfStale()
+        val digitados = TypedTexts.of(pages, state.document.flow, publishedFlow?.frame)
+        val ptPerPx = 72.0 / state.document.dpi
+        readPdfTexts(faixa) { pdf ->
+            val sb = StringBuilder()
+            for (p in faixa) {
+                val page = pages.getOrNull(p) ?: continue
+                pdf[p]?.let { t ->
+                    val s = if (area == null) com.app.cadernodigital.core.voz.Leitura.textoPdf(t) else {
+                        val a = page.sourcePoint(Pt(area.left, area.top), clamp = true) ?: Pt(area.left, area.top)
+                        val b = page.sourcePoint(Pt(area.right, area.bottom), clamp = true) ?: Pt(area.right, area.bottom)
+                        com.app.cadernodigital.core.voz.Leitura.textoPdfNaArea(
+                            t, (a.x * ptPerPx).toFloat(), (a.y * ptPerPx).toFloat(), (b.x * ptPerPx).toFloat(), (b.y * ptPerPx).toFloat(),
+                        )
+                    }
+                    if (s.isNotBlank()) sb.append(s.trim()).append("\n\n")
+                }
+                for (d in digitados) {
+                    if (d.pageOf(0) != p) continue
+                    val dentro = when (val alvo = d.target) {
+                        is com.app.cadernodigital.core.search.SearchTarget.Box -> area == null || area.intersects(alvo.item.bounds())
+                        is com.app.cadernodigital.core.search.SearchTarget.Label -> area == null || area.intersects(alvo.item.bounds())
+                        // O texto corrido não tem caixa: entra só na leitura da página inteira.
+                        else -> area == null
+                    }
+                    if (dentro) sb.append(d.source.trim()).append("\n\n")
+                }
+            }
+            pronto(sb.toString().trim())
+        }
+    }
+
+    /** Põe [texto] numa caixa de texto nova no meio da tela, selecionada. False quando não dá (tela infinita, texto vazio). */
+    fun vozInserirTexto(texto: String): Boolean {
+        if (canvasOpen || texto.isBlank() || state.document.pages.isEmpty()) return false
+        val doc = state.document
+        val centre = state.viewportToContent(Pt(state.viewportW / 2.0, state.viewportH / 3.0))
+        val index = (state.pageIndexAtContent(centre) ?: state.currentPageIndex()).coerceIn(0, doc.pages.lastIndex)
+        val page = doc.pages[index]
+        val cover = state.footprint(page)
+        val local = state.toPageSpace(index, centre)
+        val w = (page.width * 0.7).coerceAtMost(cover.w)
+        val x = (local.x - w / 2).coerceIn(cover.left, (cover.right - w).coerceAtLeast(cover.left))
+        val y = local.y.coerceIn(cover.top, (cover.bottom - 40.0).coerceAtLeast(cover.top))
+        val item = TextItem(Pt(x, y), w, 0.0, texto.trim(), controller.inkColor, controller.textPointSize, controller.textFace, textMeasurer)
+        page.items.add(item)
+        state.appendToCache(page, item)
+        history.push(AddItem(page, item))
+        doc.dirty = true
+        refreshContent()
+        controller.selectPlaced(index, listOf(item))
+        view.requestRender()
+        return true
+    }
+
     /** Read [item]'s waveform in the background, then show it and keep it with the note. */
     private fun readPeaks(item: com.app.cadernodigital.core.model.AudioItem) {
         val audio = item.audio

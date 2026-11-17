@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DonutLarge
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Widgets
@@ -108,6 +109,7 @@ fun ShortcutBubble(editor: Editor) {
             val next = when (editor.preferences.readingFilter) { "off" -> "dim"; "dim" -> "warm"; else -> "off" }
             editor.applyHomePreferences(editor.preferences.copy(readingFilter = next))
         },
+        Shortcut(Icons.Rounded.RecordVoiceOver, stringResource(R.string.voz_atalho)) { com.app.cadernodigital.ui.voz.VozNaNota.abrirMenu() },
     )
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
