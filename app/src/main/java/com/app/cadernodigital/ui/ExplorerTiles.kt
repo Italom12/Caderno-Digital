@@ -265,13 +265,22 @@ internal fun EntryMenuButton(b: ExplorerBody, e: BrowseEntry, tint: Color, size:
                 Icon(XnotesIcons.more, stringResource(R.string.more_for, b.label(e)), tint = tint, modifier = Modifier.size(17.dp))
             }
         }
-        EntryMenuFor(b, e, open) { open = false }
+        var pickIcon by remember { mutableStateOf(false) }
+        EntryMenuFor(b, e, open, onFolderIcon = if (e.isDir) ({ pickIcon = true }) else null) { open = false }
+        if (pickIcon) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            FolderIconDialog(
+                current = com.app.cadernodigital.platform.FolderIcons.get(ctx, e.documentUri),
+                onPick = { com.app.cadernodigital.platform.FolderIcons.set(ctx, e.documentUri, it); pickIcon = false },
+                onDismiss = { pickIcon = false },
+            )
+        }
     }
 }
 
 /** An entry's overflow menu, with the file-only block for notes and canvases and the pin toggle for folders. */
 @Composable
-internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, onDismiss: () -> Unit) {
+internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, onFolderIcon: (() -> Unit)? = null, onDismiss: () -> Unit) {
     val m = b.host.menu
     EntryMenu(
         expanded, onDismiss,
@@ -288,6 +297,7 @@ internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, on
         onMoveTo = { m.moveTo(e) },
         onPreview = if (e.isDir) null else ({ m.preview(e) }),
         deleteLabel = b.deleteLabel,
+        onFolderIcon = onFolderIcon,
     )
 }
 
@@ -509,6 +519,11 @@ internal fun FolderGlassTile(b: ExplorerBody, e: BrowseEntry, modifier: Modifier
     ) {
         GlassFolder(sheets, open = if (pressed || active) 1f else 0f, tint = code, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().padding(start = 14.dp, end = 8.dp, bottom = 10.dp)) {
+                // O ícone escolhido para a pasta, no alto do vidro.
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val iconVersion = com.app.cadernodigital.platform.FolderIcons.version.intValue
+                val icon = remember(e.documentUri, iconVersion) { com.app.cadernodigital.platform.FolderIcons.get(ctx, e.documentUri) }
+                if (icon != null) FolderIconBadge(icon, Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 4.dp))
                 Column(Modifier.align(Alignment.BottomStart).padding(end = 44.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(b.label(e), color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val meta = b.metaOverride?.invoke(e) ?: b.counts[e.documentUri]?.let { itemsLabel(b.words, it) }

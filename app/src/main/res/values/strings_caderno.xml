@@ -221,4 +221,6 @@
     <string name="planner_needs_folder">Escolha primeiro a pasta do Caderno.</string>
     <string name="home_view_timeline">Tempo</string>
     <string name="home_timeline_month">%1$s de %2$d</string>
+    <string name="folder_icon_title">Ícone da pasta</string>
+    <string name="folder_icon_none">Sem ícone</string>
 </resources>

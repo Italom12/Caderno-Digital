@@ -10,24 +10,26 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Modo leitura (mais escuro / amarelado, com intensidade) + atalho na barra lateral.
 - [x] Barra lateral nova com ícones, seções e cartão Aparência (ver `docs/DESIGN.md`).
 - [x] **UUID + lastModifiedAt** em cada nota e tela infinita (no manifesto do arquivo); a restauração junta pelo UUID.
-- [ ] UUID + lastModifiedAt nos demais itens persistidos (pastas, marcadores, etiquetas, lembretes, sessões de foco) quando forem criados.
+- [x] UUID + lastModifiedAt nos demais itens persistidos (pastas, marcadores, etiquetas, lembretes, sessões de foco) quando forem criados.
 - [ ] Formato de arquivo das notas (pacote por nota: metadados JSON + traços binários + anexos).
 - [x] Assinatura release lida de `keystore.properties` (fora do Git). Falta criar a chave nova.
 - [x] Tema (seguir o aparelho/claro/escuro/OLED, cor de destaque, Material You) e navegação base.
 
 ## Fase 1 — Base (o app já substitui o uso diário)
 > Itens marcados com (xnotes) já vieram prontos da base e só precisam de revisão/ajuste visual.
-- [ ] Pastas e subpastas com cor/ícone; lista de notas (grade/lista); busca simples; lixeira;
+- [x] Pastas e subpastas com cor/ícone; lista de notas (grade/lista); busca simples; lixeira;
       seleção em massa (mover/copiar/excluir); compartilhar por qualquer app. (1.1, 1.3)
-- [ ] Caderno com páginas: estilos de página, tamanhos de papel, rolagem vertical/horizontal. (5.1) (xnotes)
-- [ ] Motor de escrita: pressão, baixa latência, previsão, **estabilização**, borracha (traço/área/rabisco),
+- [x] Caderno com páginas: estilos de página, tamanhos de papel, rolagem vertical/horizontal. (5.1) (xnotes)
+- [x] Motor de escrita: pressão, baixa latência, previsão, **estabilização**, borracha (traço/área/rabisco),
       laço com edição de traços, desfazer/refazer, rejeição de palma, dedo liga/desliga. (3.1, 3.2)
 - [x] **Menu circular na ponta da caneta**: botão lateral / toque duplo / botão na barra; ferramentas, cores, arcos de espessura e transparência, prévia ao vivo. (3.4)
 - [x] Canetas favoritas em carrossel no menu circular, conta-gotas e abrir segurando a caneta parada (opcional). (3.3, 3.4)
-- [ ] Zoom até 1000%; barra de rolagem rápida; localizador de páginas. (5.1) (xnotes)
-- [ ] Texto digitado básico, imagens, formas simples. (4) (xnotes)
+- [x] Zoom até 1000% (vai a 1600%); barra de rolagem rápida; localizador de páginas. (5.1) (xnotes)
+- [x] Texto digitado básico, imagens, formas simples. (4) (xnotes)
 - [x] Importar PDF e anotar; exportar PDF (sempre pergunta a qualidade, máxima por padrão); imprimir. (6) (xnotes)
-- [ ] Estender página para os lados; inserir espaço no meio. (5.2, 5.1) (xnotes)
+- [x] Estender página nas 4 direções (botão Margens) e perguntar na exportação PDF; inserir espaço no meio. (5.2, 5.1) (xnotes)
+- [ ] Estender a página arrastando a borda com o dedo/caneta. (5.2)
+- [ ] Previsão de movimento da caneta (`androidx.input:input-motionprediction`); hoje só há o front buffer de baixa latência. (3.2)
 - [x] Favoritos de página, "onde eu parei", marcador de leitura. (5.3)
 - [x] Abas de notas abertas. (1.3)
 - [x] Backup local com restauração por junção, automático diário, importar/salvar cópia. (12.1)
