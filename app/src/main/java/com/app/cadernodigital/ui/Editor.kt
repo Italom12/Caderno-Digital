@@ -5543,6 +5543,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 saveNoteGuarded(uri, snapshot, title, doc)
             }
+            // Histórico de versões: no máximo uma cópia a cada X minutos, ainda dentro da fila de salvamentos.
+            if (res != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { com.app.cadernodigital.platform.NoteVersions.afterSave(appContext, res.uri, snapshot.uuid, title) }
+            }
             if (res != null) {
                 // The note may have been closed or switched while the bytes were going out. The write
                 // still counts, but only the document it belongs to may have its flags touched.

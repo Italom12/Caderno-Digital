@@ -26,6 +26,8 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Página de uma nota como papel de parede (o app pergunta antes de trocar). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Backup no WebDAV (opcional, só quando o usuário configura um servidor). -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- The apps that act on selected text ("Translate", "Search"), listed in a PDF text
          selection's menu; Android 11 and later hide them from apps that do not ask. -->
@@ -205,6 +207,12 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Modo apresentação: a nota em tela cheia (e numa tela externa, se houver). -->
+        <activity
+            android:name=".ui.apresentacao.PresentationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Xnotes"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <!-- Notas rápidas: o toque na notificação do lembrete, o disparo do alarme e o reagendar. -->
         <activity
             android:name=".ui.quick.QuickNoteOpenActivity"

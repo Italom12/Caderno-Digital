@@ -213,6 +213,9 @@ fun BackupScreen(editor: Editor, onImport: () -> Unit, onSaveCopy: () -> Unit, o
                     }
                 }
 
+                // WebDAV (Nextcloud, ownCloud, Koofr…): não precisa de chave de API.
+                WebDavCard(editor, onChanged = { reload++; onChanged() })
+
                 // Google Drive: precisa do cadastro no Google Cloud antes de funcionar.
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {

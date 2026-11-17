@@ -588,7 +588,7 @@ fun PreferencesPane(
                     if (font.mono) {
                         Text(stringResource(R.string.mono_suffix), color = palette.accent.toComposeColor(), fontSize = 11.sp)
                     }
-                    TextButton(onClick = { editor.removeCustomFont(font.face) }) { Text(stringResource(R.string.remove), fontSize = 12.sp) }
+                    FontRemoveButton(font.label) { editor.removeCustomFont(font.face) }
                 }
             }
 

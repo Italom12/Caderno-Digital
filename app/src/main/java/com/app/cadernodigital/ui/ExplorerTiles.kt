@@ -115,6 +115,8 @@ internal class EntryActions(
     val saveCopy: (BrowseEntry) -> Unit,
     val exportPdf: (BrowseEntry) -> Unit,
     val preview: (BrowseEntry) -> Unit,
+    /** Relê a pasta (depois de criar uma cópia restaurada de uma versão). */
+    val refresh: () -> Unit = {},
 )
 
 /** Everything an explorer layout draws from: the view, what's in it, and how to describe each item. */
@@ -282,6 +284,7 @@ internal fun EntryMenuButton(b: ExplorerBody, e: BrowseEntry, tint: Color, size:
 @Composable
 internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, onFolderIcon: (() -> Unit)? = null, onDismiss: () -> Unit) {
     val m = b.host.menu
+    var noteTool by remember { mutableStateOf<NoteTool?>(null) }
     EntryMenu(
         expanded, onDismiss,
         onRename = { m.rename(e) }, onCopy = { m.copy(e) }, onCut = { m.cut(e) }, onDelete = { m.delete(e) },
@@ -298,7 +301,11 @@ internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, on
         onPreview = if (e.isDir) null else ({ m.preview(e) }),
         deleteLabel = b.deleteLabel,
         onFolderIcon = onFolderIcon,
+        onVersions = if (e.isDir || !isPagedNote(e)) null else ({ noteTool = NoteTool.VERSIONS }),
+        onPresent = if (e.isDir || !isPagedNote(e)) null else ({ noteTool = NoteTool.PRESENT }),
     )
+    // Versões e apresentação (Fase 4): abrem depois de o menu fechar.
+    NoteToolHost(b.editor, e, noteTool, onRefresh = m.refresh) { noteTool = null }
 }
 
 /** Keeps a tile's coordinates registered for hit-testing a drag, and drops them when it leaves. */

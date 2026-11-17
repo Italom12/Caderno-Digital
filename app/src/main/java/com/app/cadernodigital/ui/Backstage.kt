@@ -1356,6 +1356,7 @@ private fun ExplorerSection(
                 saveCopy = { callsNow.value.saveCopyFile(it.documentUri) },
                 exportPdf = { callsNow.value.exportFilePdf(it.documentUri) },
                 preview = { previewing = it },
+                refresh = { refreshKey++ },
             ),
         )
     }
@@ -2266,6 +2267,8 @@ internal fun EntryMenu(
     onPreview: (() -> Unit)? = null,
     deleteLabel: String = stringResource(R.string.delete),
     onFolderIcon: (() -> Unit)? = null,
+    onVersions: (() -> Unit)? = null,
+    onPresent: (() -> Unit)? = null,
 ) {
     val palette = LocalPalette.current
     // "Colour code" swaps the menu's contents for the swatch picker until a colour (or None) is chosen;
@@ -2277,6 +2280,8 @@ internal fun EntryMenu(
             ColorCodeMenuContent { c -> onDismiss(); onColor?.invoke(c) }
         } else {
             if (onPreview != null) DropdownMenuItem(text = { Text(stringResource(R.string.preview)) }, onClick = { onDismiss(); onPreview() })
+            if (onPresent != null) DropdownMenuItem(text = { Text(stringResource(R.string.present_menu)) }, onClick = { onDismiss(); onPresent() })
+            if (onVersions != null) DropdownMenuItem(text = { Text(stringResource(R.string.versions_menu)) }, onClick = { onDismiss(); onVersions() })
             DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, onClick = { onDismiss(); onRename?.invoke() })
             if (onMoveTo != null) DropdownMenuItem(text = { Text(stringResource(R.string.move_to_folder_ellipsis)) }, onClick = { onDismiss(); onMoveTo() })
             DropdownMenuItem(text = { Text(stringResource(R.string.copy)) }, onClick = { onDismiss(); onCopy?.invoke() })

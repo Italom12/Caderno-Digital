@@ -167,6 +167,10 @@ object LocalBackups {
 class DailyBackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val root = SettingsRepository(applicationContext).load().browseRoot ?: return Result.success()
-        return runCatching { LocalBackups.create(applicationContext, root) }.fold({ Result.success() }, { Result.retry() })
+        return runCatching { LocalBackups.create(applicationContext, root) }.fold({
+            // Com o WebDAV ligado ao automático, o mesmo arquivo também vai para o servidor.
+            com.app.cadernodigital.platform.webdav.WebDavBackup.afterAutoBackup(applicationContext, it)
+            Result.success()
+        }, { Result.retry() })
     }
 }

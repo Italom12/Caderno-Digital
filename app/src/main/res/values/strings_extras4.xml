@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fase 4: backup WebDAV, modo apresentação, histórico de versões e fontes personalizadas. -->
+<resources>
+    <!-- Backup WebDAV -->
+    <string name="webdav_title">WebDAV</string>
+    <string name="webdav_sub">Nextcloud, ownCloud, Koofr ou servidor próprio. Sem cadastro no app.</string>
+    <string name="webdav_sub_on">Ligado a %1$s</string>
+    <string name="webdav_url">Endereço WebDAV</string>
+    <string name="webdav_url_hint">https://nuvem.exemplo.com/remote.php/dav/files/usuario/</string>
+    <string name="webdav_user">Usuário</string>
+    <string name="webdav_password">Senha (ou senha de app)</string>
+    <string name="webdav_password_kept">Senha guardada. Deixe em branco para manter.</string>
+    <string name="webdav_password_note">A senha fica cifrada com a chave protegida do aparelho e nunca sai dele.</string>
+    <string name="webdav_save">Salvar</string>
+    <string name="webdav_edit">Editar</string>
+    <string name="webdav_test">Testar conexão</string>
+    <string name="webdav_testing">Testando…</string>
+    <string name="webdav_test_ok">Conexão funcionando</string>
+    <string name="webdav_upload_now">Enviar backup agora</string>
+    <string name="webdav_uploading">Enviando…</string>
+    <string name="webdav_uploaded">Backup enviado ao WebDAV</string>
+    <string name="webdav_restore">Restaurar do WebDAV</string>
+    <string name="webdav_restore_list_title">Backups no WebDAV</string>
+    <string name="webdav_restore_loading">Buscando os backups…</string>
+    <string name="webdav_restore_empty">Nenhum backup do Caderno Digital neste servidor ainda.</string>
+    <string name="webdav_restoring">Baixando e juntando…</string>
+    <string name="webdav_auto">Enviar também o backup automático</string>
+    <string name="webdav_auto_sub">Quando o backup automático rodar, o mesmo arquivo vai para o servidor</string>
+    <string name="webdav_last_upload">Último envio %1$s</string>
+    <string name="webdav_forget">Desconectar</string>
+    <string name="webdav_forget_title">Desconectar do WebDAV?</string>
+    <string name="webdav_forget_text">O app esquece o endereço, o usuário e a senha. Os backups no servidor e no aparelho continuam onde estão.</string>
+    <string name="webdav_folder_note">Os backups vão para a pasta \"%1$s\" no servidor. Nada é apagado lá.</string>
+    <string name="webdav_err_url">Confira o endereço: ele precisa começar com https:// (ou http://).</string>
+    <string name="webdav_err_fields">Preencha endereço, usuário e senha.</string>
+    <string name="webdav_err_auth">Usuário ou senha não conferem. No Nextcloud, use uma senha de app.</string>
+    <string name="webdav_err_not_found">Endereço não encontrado no servidor. Confira o caminho WebDAV.</string>
+    <string name="webdav_err_host">Servidor não encontrado. Confira o endereço e a internet.</string>
+    <string name="webdav_err_ssl">O certificado de segurança do servidor não foi aceito.</string>
+    <string name="webdav_err_cleartext">Este servidor usa http sem segurança, que o Android bloqueia. Use https://.</string>
+    <string name="webdav_err_timeout">O servidor demorou para responder. Tente de novo.</string>
+    <string name="webdav_err_http">O servidor recusou (código %1$d).</string>
+    <string name="webdav_err_generic">Não foi possível falar com o servidor.</string>
+    <string name="webdav_no_folder">Escolha primeiro a pasta das notas.</string>
+
+    <!-- Histórico de versões -->
+    <string name="versions_menu">Versões…</string>
+    <string name="versions_title">Versões</string>
+    <string name="versions_loading">Procurando as versões…</string>
+    <string name="versions_empty">Ainda não há versões desta nota. Elas aparecem conforme você edita (no máximo uma a cada intervalo escolhido).</string>
+    <string name="versions_restore_copy">Restaurar como cópia</string>
+    <string name="versions_copy_prefix">versão de</string>
+    <string name="versions_restored">Cópia criada: %1$s</string>
+    <string name="versions_restore_failed">Não foi possível criar a cópia.</string>
+    <string name="versions_settings">Ajustes do histórico</string>
+    <string name="versions_enabled">Guardar versões</string>
+    <string name="versions_enabled_sub">Cópias no armazenamento do app; as mais antigas saem sozinhas</string>
+    <string name="versions_interval">Uma versão a cada</string>
+    <string name="versions_minutes">%1$d min</string>
+    <string name="versions_per_note">Máximo por nota</string>
+    <string name="versions_space">Espaço máximo do histórico</string>
+    <string name="versions_used">Em uso agora: %1$s</string>
+    <string name="versions_locked">Desbloqueie a nota para ver as versões.</string>
+
+    <!-- Modo apresentação -->
+    <string name="present_menu">Apresentar</string>
+    <string name="present_failed">Não foi possível abrir a nota para apresentar.</string>
+    <string name="present_loading">Preparando…</string>
+    <string name="present_page">%1$d de %2$d</string>
+    <string name="present_prev">Página anterior</string>
+    <string name="present_next">Próxima página</string>
+    <string name="present_exit">Sair da apresentação</string>
+    <string name="present_mode_nav">Navegar</string>
+    <string name="present_mode_laser">Laser</string>
+    <string name="present_mode_pen">Caneta temporária</string>
+    <string name="present_external">Mostrando na tela externa: %1$s</string>
+    <string name="present_hint">Toque nas laterais ou use as teclas de volume para mudar de página</string>
+    <string name="present_locked">Desbloqueie a nota para apresentar.</string>
+
+    <!-- Fontes personalizadas -->
+    <string name="font_remove_title">Remover a fonte \"%1$s\"?</string>
+    <string name="font_remove_text">Ela sai da lista de fontes. As caixas de texto que a usam passam a mostrar a fonte padrão até você importá-la de novo.</string>
+</resources>
