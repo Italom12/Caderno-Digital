@@ -67,8 +67,13 @@ private class Cat(val id: String, val label: String, val icon: ImageVector, val 
  * Limpar o cache dissolve os blocos dele; a lixeira abre no explorador, que pede confirmação.
  */
 @Composable
-fun StorageTab(editor: Editor, data: HomeData?, onChanged: () -> Unit, onOpenTrash: () -> Unit) {
+fun StorageTab(editor: Editor, data: HomeData?, onChanged: () -> Unit, onOpenTrash: () -> Unit, onOpenPage: (String, Int) -> Unit = { _, _ -> }) {
     val scope = rememberCoroutineScope()
+    var galleryOpen by remember { mutableStateOf(false) }
+    if (galleryOpen && data != null) {
+        val sources = remember(data) { com.app.cadernodigital.ui.organizacao.gallerySources(data) }
+        com.app.cadernodigital.ui.organizacao.ContentGalleryScreen(sources, onOpenPage) { galleryOpen = false }
+    }
     var cacheGone by remember(data) { mutableStateOf(false) }
     val cats = listOf(
         Cat("cadernos", stringResource(R.string.home_storage_notebooks), Icons.Rounded.Gesture, Color(0xFF60A5FA), data?.bytesOf(DocType.CADERNO) ?: 0),
@@ -138,6 +143,19 @@ fun StorageTab(editor: Editor, data: HomeData?, onChanged: () -> Unit, onOpenTra
                         "lixeira" -> PillButton(stringResource(R.string.home_storage_open_trash), Icons.Rounded.Delete, primary = false, onDark = true, onClick = onOpenTrash)
                     }
                 }
+            }
+            // Galeria de conteúdo: imagens, áudios, PDFs e links de todas as notas.
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x0AFFFFFF)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x26F472B6)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Image, null, tint = Color(0xFFF472B6), modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.org_gallery_title), color = Color.White, fontSize = 14.sp)
+                    Text(stringResource(R.string.org_gallery_sub), color = Color(0x73FFFFFF), fontSize = 12.sp)
+                }
+                PillButton(stringResource(R.string.org_gallery_open), Icons.Rounded.Image, primary = true, onDark = true) { galleryOpen = true }
             }
             Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.home_storage_note), color = Color(0x66FFFFFF), fontSize = 12.sp)

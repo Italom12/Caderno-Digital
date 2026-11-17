@@ -1036,6 +1036,7 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     val base = remember { editor.toolConfig(Tool.TAPE) }
     var mode by remember { mutableStateOf(base.tapeMode) }
     var pattern by remember { mutableStateOf(base.tapePattern) }
+    var decorative by remember { mutableStateOf(base.tapeDecorative) }
     var width by remember { mutableStateOf(ToolConversions.snapWidth(Tool.TAPE, base.baseWidth).toFloat()) }
     var scale by remember { mutableStateOf(base.scale) }
     var colorOverride by remember { mutableStateOf(base.colorOverride) }
@@ -1043,7 +1044,7 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     fun emit() = editor.updateToolConfig(
         Tool.TAPE,
         base.copy(
-            tapeMode = mode, tapePattern = pattern, baseWidth = ToolConversions.snapWidth(Tool.TAPE, width.toDouble()),
+            tapeMode = mode, tapePattern = pattern, tapeDecorative = decorative, baseWidth = ToolConversions.snapWidth(Tool.TAPE, width.toDouble()),
             scale = scale, colorOverride = colorOverride,
         ),
     )
@@ -1053,6 +1054,12 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             PopupTitle(stringResource(R.string.tool_tape))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (m in TapeMode.entries) ModeChip(stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
+            }
+            // Estudo (esconde e descola com um toque) ou decorativa (enfeite que sai na exportação).
+            Spacer(Modifier.size(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.org_tape_study), selected = !decorative) { decorative = false; emit() }
+                ModeChip(stringResource(R.string.org_tape_decorative), selected = decorative) { decorative = true; emit() }
             }
             Spacer(Modifier.size(8.dp))
             StyleCaption(stringResource(R.string.caption_colour))

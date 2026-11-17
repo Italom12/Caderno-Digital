@@ -13,7 +13,7 @@ fun CanvasItem.deepCopy(measurer: TextMeasurer): CanvasItem = when (this) {
     is ImageItem -> ImageItem(image, rect, orientation, angle, flip, part)
     is AudioItem -> AudioItem(audio, rect, name, rid, measurer)
     // The shape is immutable, so the copy can share it; a copy starts covered.
-    is TapeItem -> TapeItem(shape, rgba, pattern)
+    is TapeItem -> TapeItem(shape, rgba, pattern).also { it.decorative = decorative }
     is TextItem -> TextItem(pos, width, height, text, rgba, pointSize, face, measurer)
     is ShapeItem ->
         ShapeItem(

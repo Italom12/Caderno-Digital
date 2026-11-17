@@ -410,6 +410,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
         j.name("rgba")
         writeRgba(j, t.rgba)
         if (t.pattern != TapePattern.SOLID) j.name("pattern").value(t.pattern.id)
+        if (t.decorative) j.name("decorative").value(true)
         if (t.locked) j.name("locked").value(true)
         t.group?.let { j.name("group").value(it) }
         j.endObject()
@@ -749,6 +750,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
     /** Union of every kind's fields, so an item parses in one pass whatever its key order. */
     private class ItemScratch {
         var locked = false
+        var decorative = false
         var group: Int? = null
         var kind: String? = null
         var id: Int? = null
@@ -863,6 +865,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
                 "dash_length" -> s.dashLength = doubleOr(p, 10.0)
                 "dash_gap" -> s.dashGap = doubleOr(p, 8.0)
                 "locked" -> s.locked = boolOr(p, false)
+                "decorative" -> s.decorative = boolOr(p, false)
                 "group" -> s.group = intOrNull(p)
                 "rid" -> s.rid = intOr(p, 0)
                 "name" -> s.name = stringOr(p, "")
@@ -924,7 +927,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
             TapeShape(mode, if (mode == TapeMode.FREEHAND) points else points.take(2), width),
             s.rgba ?: InkPalette.LEGACY,
             TapePattern.fromId(s.pattern),
-        )
+        ).also { it.decorative = s.decorative }
     }
 
     private fun buildStroke(s: ItemScratch): Stroke {

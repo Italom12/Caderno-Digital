@@ -104,6 +104,8 @@ data class ToolConfig(
     val tapeMode: TapeMode = TapeMode.STRAIGHT,
     /** Tape: what is printed on it. Only used by [Tool.TAPE]. */
     val tapePattern: TapePattern = TapePattern.SOLID,
+    /** Fita: decorativa (não descola, sai na exportação) em vez de fita de estudo. Only used by [Tool.TAPE]. */
+    val tapeDecorative: Boolean = false,
     /** Speed pen: how far along the path its width changes are blurred, in pen widths. Only used by [Tool.SPEED]. */
     val speedSmoothing: Double = StrokeEngine.DEFAULT_SPEED_SMOOTHING,
     /** Speed pen: the speed in dp/ms at which the line reaches its thinnest. Only used by [Tool.SPEED]. */

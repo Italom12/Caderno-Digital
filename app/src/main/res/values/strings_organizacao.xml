@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Organização e conteúdo (Fase 2): planejador completo, modelos, capas, galeria de conteúdo, post-its, adesivos. -->
+<resources>
+    <!-- Planejador completo -->
+    <string name="org_planner_complete">Ano completo</string>
+    <string name="org_planner_complete_hint">Capa, índice clicável, os 12 meses e todas as semanas, com abas laterais dos meses. Toque com o dedo num mês, num dia ou numa aba para ir à página.</string>
+    <string name="org_planner_no_days">Sem os dias</string>
+    <string name="org_planner_with_days">Com uma página por dia</string>
+
+    <!-- Salvar página como modelo -->
+    <string name="org_save_page_as_template">Salvar como modelo</string>
+    <string name="org_page_template_name">%1$s · página %2$d</string>
+    <string name="org_note_fallback">Nota</string>
+    <string name="org_err_page_template">Não deu para desenhar a página.</string>
+
+    <!-- Post-its -->
+    <string name="org_postit">Post-it</string>
+    <string name="org_postit_title">Post-it: tamanho e cor</string>
+    <string name="org_postit_hint">Toque numa cor para pôr o post-it na página. Escreva nele com a caneta; segure para mover ou travar.</string>
+    <string name="org_size_small">Pequeno</string>
+    <string name="org_size_medium">Médio</string>
+    <string name="org_size_large">Grande</string>
+
+    <!-- Fita -->
+    <string name="org_tape_study">Fita de estudo</string>
+    <string name="org_tape_decorative">Decorativa</string>
+
+    <!-- Galeria de conteúdo -->
+    <string name="org_back">Voltar</string>
+    <string name="org_gallery_title">Galeria de conteúdo</string>
+    <string name="org_gallery_sub">Imagens, áudios, PDFs e links de todas as notas</string>
+    <string name="org_gallery_open">Abrir</string>
+    <string name="org_gallery_search">Buscar pelo nome da nota ou pelo link</string>
+    <string name="org_gallery_all">Tudo</string>
+    <string name="org_gallery_images">Imagens</string>
+    <string name="org_gallery_audios">Áudios</string>
+    <string name="org_gallery_pdfs">PDFs</string>
+    <string name="org_gallery_links">Links</string>
+    <string name="org_gallery_empty">Nada por aqui ainda. Imagens, áudios, PDFs e links que você puser nas notas aparecem nesta galeria.</string>
+    <string name="org_gallery_page">Página %1$d</string>
+    <plurals name="org_gallery_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+
+    <!-- Capas personalizadas -->
+    <string name="org_cover_create">Criar capa</string>
+    <string name="org_cover_default_name">Minha capa</string>
+    <string name="org_cover_background">Fundo</string>
+    <string name="org_cover_solid">Cor sólida</string>
+    <string name="org_cover_gradient">Degradê</string>
+    <string name="org_cover_image">Imagem</string>
+    <string name="org_cover_pick_image">Escolher outra imagem</string>
+    <string name="org_cover_crop">Recorte</string>
+    <string name="org_cover_zoom">Zoom</string>
+    <string name="org_cover_pos_x">Horizontal</string>
+    <string name="org_cover_pos_y">Vertical</string>
+    <string name="org_cover_blur">Desfoque</string>
+    <string name="org_cover_brightness">Escurecer / clarear</string>
+    <string name="org_cover_format">Formato</string>
+    <string name="org_cover_notebook">Caderno (com lombada)</string>
+    <string name="org_cover_flat">Plano</string>
+    <string name="org_cover_text">Título na capa</string>
+    <string name="org_cover_title">Título</string>
+    <string name="org_cover_subtitle">Subtítulo</string>
+    <string name="org_cover_top">No alto</string>
+    <string name="org_cover_middle">No meio</string>
+    <string name="org_cover_bottom">Embaixo</string>
+    <string name="org_cover_light_text">Letra clara</string>
+    <string name="org_cover_dark_text">Letra escura</string>
+    <string name="org_cover_serif">Letra com serifa</string>
+    <string name="org_cover_save">Salvar capa</string>
+    <string name="org_cancel">Cancelar</string>
+    <string name="org_cover_err_image">Não deu para abrir essa imagem.</string>
+    <string name="org_cover_err_save">Não deu para salvar a capa.</string>
+    <string name="org_cover_apply_many">Mudar capa…</string>
+    <plurals name="org_cover_applied">
+        <item quantity="one">Capa aplicada em %1$d nota.</item>
+        <item quantity="other">Capa aplicada em %1$d notas.</item>
+    </plurals>
+    <string name="org_cover_applied_some">Capa aplicada em %1$d nota(s); %2$d não puderam ser alteradas.</string>
+</resources>

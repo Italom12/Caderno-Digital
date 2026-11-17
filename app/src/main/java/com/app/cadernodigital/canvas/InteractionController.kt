@@ -633,7 +633,7 @@ class InteractionController(
         for (page in state.document.pages) {
             var dirty: Rect? = null
             for (item in page.items) {
-                if (item !is TapeItem || item.peeled == peeled) continue
+                if (item !is TapeItem || item.decorative || item.peeled == peeled) continue
                 item.peeled = peeled
                 dirty = dirty?.union(item.paintBounds()) ?: item.paintBounds()
             }
@@ -2572,7 +2572,7 @@ class InteractionController(
         val width = if (cfg.scale) cfg.baseWidth else cfg.baseWidth / state.zoom
         if (cfg.tapeMode == TapeMode.FREEHAND && at.distanceTo(tapePath.last()) * state.zoom >= TAPE_STEP) tapePath.add(at)
         val shape = TapeGeometry.laid(cfg.tapeMode, start, at, tapePath.toList(), width)
-        val tape = pendingTape ?: TapeItem(shape, cfg.colorOverride ?: inkColor, cfg.tapePattern).also { pendingTape = it }
+        val tape = pendingTape ?: TapeItem(shape, cfg.colorOverride ?: inkColor, cfg.tapePattern).also { it.decorative = cfg.tapeDecorative; pendingTape = it }
         tape.shape = shape
         requestRender()
     }
@@ -2616,7 +2616,7 @@ class InteractionController(
     /** The topmost tape on page [pi] at page point [local], within a fingertip of its edge, or null. */
     private fun tapeAt(pi: Int, local: Pt): TapeItem? {
         val reach = TAPE_TAP_REACH * state.devicePxPerDp / state.zoom
-        return state.document.pages.getOrNull(pi)?.items?.lastOrNull { it is TapeItem && it.under(local, reach) } as? TapeItem
+        return state.document.pages.getOrNull(pi)?.items?.lastOrNull { it is TapeItem && !it.decorative && it.under(local, reach) } as? TapeItem
     }
 
     /** Whether the tape at [local] on page [pi] lies over every shape a shape-tool tap there would pick. */

@@ -119,9 +119,16 @@ class TapeItem(
     @Volatile
     var peeled: Boolean = false
 
+    /**
+     * Fita decorativa: só enfeita a página. Nunca descola com um toque, entra nas exportações e é
+     * guardada no arquivo; a de estudo (o padrão) esconde o que cobre e fica fora das exportações.
+     */
+    @Volatile
+    var decorative: Boolean = false
+
     val mode: TapeMode get() = shape.mode
 
-    override val exported: Boolean get() = false
+    override val exported: Boolean get() = decorative
 
     /** The colour it covers with: its own, always opaque, since hiding is the point. */
     val coverColor: Rgba get() = rgba.withAlpha(255)

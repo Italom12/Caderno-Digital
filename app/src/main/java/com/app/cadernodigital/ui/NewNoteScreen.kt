@@ -241,6 +241,8 @@ internal fun NewNoteScreen(
         var tag by remember { mutableStateOf<String?>(null) }
 
         // A template the library gains while this is open was imported from here: select it.
+        var designingCover by remember { mutableStateOf(false) }
+        if (designingCover) com.app.cadernodigital.ui.organizacao.CoverDesigner(editor, coverEdit?.pageMm ?: editor.firstPageMm) { designingCover = false }
         var handled by remember { mutableStateOf(editor.adoptedTemplate) }
         val adopted = editor.adoptedTemplate
         LaunchedEffect(adopted, all) {
@@ -814,6 +816,8 @@ internal fun NewNoteScreen(
                 }
                 item { ActionTile(XnotesIcons.importDoc, stringResource(R.string.import_template_file), onImportTemplate) }
                 item { ActionTile(XnotesIcons.image, stringResource(R.string.cover_from_image)) { onTemplateFromImage(TemplateKind.COVER) } }
+                // Capa feita no app: cor, degradê ou foto com recorte, lombada e título.
+                item { ActionTile(XnotesIcons.palette, stringResource(R.string.org_cover_create)) { designingCover = true } }
             }
         }
 
