@@ -4539,6 +4539,26 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) }
     }
 
+    /**
+     * Cria na pasta raiz um caderno de planejador com datas reais ([spec]), uma página por mês,
+     * semana ou dia, no tamanho de papel padrão de nota nova. Devolve o URI, ou null. IO.
+     */
+    fun createPlannerFile(spec: com.app.cadernodigital.core.template.PlannerGen.Spec): String? {
+        val treeUri = browseRoot ?: return null
+        val parentId = android.provider.DocumentsContract.getTreeDocumentId(android.net.Uri.parse(treeUri))
+        val pages = com.app.cadernodigital.core.template.PlannerGen.pages(spec)
+        val name = uniqueDocumentName(treeUri, parentId, com.app.cadernodigital.core.template.PlannerGen.title(spec), com.app.cadernodigital.core.util.DocumentKind.NOTE)
+        val dpi = PageSize.DEFAULT_DPI
+        val sample = blankDocument()
+        val w = sample.pages.firstOrNull()?.width ?: PageSize.mmToPx(210.0, dpi)
+        val h = sample.pages.firstOrNull()?.height ?: PageSize.mmToPx(297.0, dpi)
+        val doc = Document(dpi = dpi).also { it.created = System.currentTimeMillis() }
+        stampNewNoteDefaults(doc)
+        doc.templates = doc.templates + pages.associate { it.key to it.json }
+        pages.forEach { p -> doc.pages.add(Page(w, h, style = PageStyle().withTemplate(null, p.key))) }
+        return createNoteFile(treeUri, parentId, name) { codec.write(doc, it) }
+    }
+
     /** Imports the PDF at [pdfFile] into a new `.xnote` under [parentDocId] (named after [rawName]);
      *  returns its URI, or null. The PDF is streamed straight into the bundle, never held in RAM. IO. */
     fun createPdfNoteFile(treeUri: String, parentDocId: String, rawName: String, pdfFile: java.io.File): String? {

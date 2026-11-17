@@ -206,4 +206,17 @@
     <string name="pdf_extra_title">Incluir a área estendida</string>
     <string name="pdf_extra_sub">As bordas que você puxou para fora das páginas</string>
     <string name="pdf_extra_remember">Lembrar a escolha</string>
+    <!-- Planejador com datas reais -->
+    <string name="planner_button">Planejador</string>
+    <string name="planner_title">Planejador com datas</string>
+    <string name="planner_yearly">Anual</string>
+    <string name="planner_monthly">Mensal</string>
+    <string name="planner_weekly">Semanal</string>
+    <string name="planner_daily">Diário</string>
+    <string name="planner_week_start">A semana começa na</string>
+    <string name="planner_monday">Segunda-feira</string>
+    <string name="planner_sunday">Domingo</string>
+    <string name="planner_hint">Com os feriados nacionais. O anual traz o ano numa página e um mês por página.</string>
+    <string name="planner_create">Criar</string>
+    <string name="planner_needs_folder">Escolha primeiro a pasta do Caderno.</string>
 </resources>

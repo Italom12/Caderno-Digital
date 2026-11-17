@@ -81,6 +81,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.cadernodigital.R
 import com.app.cadernodigital.ui.Editor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.rounded.CalendarMonth
 import com.app.cadernodigital.ui.rememberThumb
 import com.app.cadernodigital.ui.theme.LocalPalette
 import com.app.cadernodigital.ui.theme.toComposeColor
@@ -287,6 +289,7 @@ private fun StatusBody(onNew: () -> Unit, onImport: () -> Unit, onFolders: () ->
         PillButton(stringResource(R.string.scan_document), Icons.Rounded.DocumentScanner, primary = false, onDark = true, onClick = onScan)
         PillButton(stringResource(R.string.home_import_pdf), Icons.Rounded.UploadFile, primary = false, onDark = true, onClick = onImport)
         PillButton(stringResource(R.string.home_tab_folders), Icons.Rounded.Folder, primary = false, onDark = true, onClick = onFolders)
+        PlannerButton()
     }
 }
 
@@ -556,3 +559,30 @@ private fun ColorDot(c: Rgba?, selected: Boolean, label: String?, onClick: () ->
         if (label != null) Box(Modifier.semantics { contentDescription = label })
     }
 }
+
+/** "Planejador": cria um caderno com datas reais e abre. */
+@Composable
+private fun PlannerButton() {
+    val editor = LocalHomeEditor.current ?: return
+    val open = LocalHomeOpen.current
+    val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var show by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    PillButton(stringResource(R.string.planner_button), Icons.Rounded.CalendarMonth, primary = false, onDark = true) {
+        if (editor.browseRoot == null) editor.message = ctx.getString(R.string.planner_needs_folder) else show = true
+    }
+    if (show) PlannerDialog(busy, onDismiss = { show = false }, onCreate = { spec ->
+        busy = true
+        scope.launch {
+            val uri = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { editor.createPlannerFile(spec) }
+            busy = false
+            show = false
+            if (uri != null) open(uri) else editor.message = ctx.getString(R.string.err_create_note)
+        }
+    })
+}
+
+/** O editor e o "abrir arquivo" para os botões do painel, sem passar por todos os parâmetros. */
+val LocalHomeEditor = androidx.compose.runtime.staticCompositionLocalOf<Editor?> { null }
+val LocalHomeOpen = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }

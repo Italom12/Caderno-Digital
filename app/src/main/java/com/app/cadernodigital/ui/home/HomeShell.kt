@@ -173,12 +173,14 @@ fun HomeShell(editor: Editor, actions: HomeActions, backstageView: BackstageView
                     }), editor, onSearch = { go(HomeTab.PASTAS) })
                     Box(Modifier.weight(1f)) {
                         when (HomeTab.entries[t]) {
-                            HomeTab.NOTAS -> NotesTab(editor, data, actions,
+                            HomeTab.NOTAS -> androidx.compose.runtime.CompositionLocalProvider(LocalHomeEditor provides editor, LocalHomeOpen provides actions.openFile) {
+                                NotesTab(editor, data, actions,
                                 onNew = { jump(HomeTab.PASTAS); createRequest++ },
                                 onFolders = { go(HomeTab.PASTAS) },
                                 // A tela de nome da nota digitalizada aparece em Pastas.
                                 onScan = { jump(HomeTab.PASTAS); actions.scan() },
                                 onChanged = { refresh++ })
+                            }
                             HomeTab.ARMAZENAMENTO -> StorageTab(editor, data, onChanged = { refresh++ }, onOpenTrash = { toBackstage(BackstageView.TRASH) })
                             HomeTab.IA -> AiTab(data)
                             else -> ProfileTab(editor, data, toBackstage, onBackup = { backupOpen = true })
