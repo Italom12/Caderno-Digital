@@ -112,6 +112,12 @@ object NotebookBackup {
                     .toString().toByteArray(Charsets.UTF_8),
             )
             zip.closeEntry()
+            // As notas rápidas (ficam no app, não na pasta do caderno). Backups antigos não têm esta entrada.
+            runCatching { QuickNotesStore.exportBytes(context) }.getOrNull()?.let { quick ->
+                zip.putNextEntry(ZipEntry(QuickNotesStore.BACKUP_ENTRY))
+                zip.write(quick)
+                zip.closeEntry()
+            }
             for (d in dirs) {
                 zip.putNextEntry(ZipEntry(FILES + d))
                 zip.closeEntry()
@@ -197,6 +203,8 @@ object NotebookBackup {
             var n = 0
             while (true) {
                 val e = zip.nextEntry ?: break
+                // Notas rápidas: juntam pelo uuid (fica a mais nova), sem apagar nada do aparelho.
+                if (e.name == QuickNotesStore.BACKUP_ENTRY) { runCatching { QuickNotesStore.mergeBackup(context, zip.readBytes()) }; continue }
                 if (!e.name.startsWith(FILES)) continue
                 val rel = e.name.removePrefix(FILES)
                 // Proteção contra caminhos que tentam sair da pasta do caderno.
