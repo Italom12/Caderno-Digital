@@ -65,7 +65,7 @@ import kotlin.random.Random
 
 /** Aba IA: escolher notas e o nível do assistente (cérebro deslizante). A IA no aparelho chega na Fase 3. */
 @Composable
-fun AiTab(data: HomeData?) {
+fun AiTab(data: HomeData?, onOpenPage: ((uri: String, page: Int) -> Unit)? = null) {
     val palette = LocalPalette.current
     val levels = stringArrayResource(R.array.home_ai_levels)
     var level by remember { mutableIntStateOf(1) }
@@ -86,6 +86,9 @@ fun AiTab(data: HomeData?) {
                 Spacer(Modifier.size(6.dp))
                 Text(stringResource(R.string.home_ai_private), color = palette.textDim.toComposeColor(), fontSize = 13.sp)
             }
+            // Ferramentas do ML Kit no aparelho (escrita → texto, busca, OCR, formas, traduzir, remover fundo).
+            com.app.cadernodigital.ui.ai.AiToolsPanel(onOpenPage)
+            Text(stringResource(R.string.ia_assistant_section), color = palette.text.toComposeColor(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             if (docs.isNotEmpty()) {
                 Text(stringResource(R.string.home_ai_pick, picked.size), color = palette.textDim.toComposeColor(), fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
