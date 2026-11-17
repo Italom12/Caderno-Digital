@@ -3644,6 +3644,29 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         goToPage(page.coerceIn(0, (state.document.pages.size - 1).coerceAtLeast(0)))
     }
 
+    // --- Ganchos da IA no aparelho (a lógica fica em ui/ai/NoteAi.kt) ---
+
+    /** A página [index] desenhada num bitmap (fundo, PDF e tinta), para o OCR; null fora das páginas. */
+    fun aiRenderPage(index: Int): android.graphics.Bitmap? = state.pageRects.getOrNull(index)?.let { renderRegionBitmap(it) }
+
+    /** Põe [text] numa caixa de texto nova na página [index], logo abaixo de [below] (espaço da página) ou no alto dela. */
+    fun aiInsertText(text: String, index: Int, below: Rect?) {
+        val pages = state.document.pages
+        if (text.isBlank() || pages.isEmpty()) return
+        val page = pages[index.coerceIn(0, pages.lastIndex)]
+        val w = (below?.w ?: (page.width * 0.6)).coerceIn(page.width * 0.3, page.width * 0.9)
+        val item = TextItem(Pt(0.0, 0.0), w, 0.0, text.trim(), flowDefaultColor(), controller.textPointSize, controller.textFace, textMeasurer)
+        val x = (below?.left ?: (page.width * 0.1)).coerceIn(0.0, (page.width - w).coerceAtLeast(0.0))
+        val y = (below?.let { it.bottom + 16.0 } ?: (page.height * 0.1)).coerceIn(0.0, (page.height - item.contentHeight()).coerceAtLeast(0.0))
+        item.pos = Pt(x, y)
+        page.items.add(item)
+        state.appendToCache(page, item)
+        history.push(AddItem(page, item))
+        state.document.dirty = true
+        refreshContent()
+        view.requestRender()
+    }
+
     fun renameBookmark(mark: Bookmark, label: String) {
         val found = state.document.bookmarks.firstOrNull { it === mark } ?: return
         if (label.isBlank() || label == found.label) return

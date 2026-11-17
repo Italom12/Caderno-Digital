@@ -183,6 +183,8 @@ fun SelectionMenu(
     onSaveAudio: ((com.app.cadernodigital.core.model.AudioItem) -> Unit)? = null,
     onShareAudio: ((com.app.cadernodigital.core.model.AudioItem) -> Unit)? = null,
     onShareImage: ((java.io.File) -> Unit)? = null,
+    /** "IA no aparelho…" (escrita → texto, OCR, traduzir, remover fundo); só nas notas paginadas. */
+    onAi: (() -> Unit)? = null,
 ) {
     val rect = host.selectionMenuRect ?: return
     val palette = LocalPalette.current
@@ -244,6 +246,9 @@ fun SelectionMenu(
                     onDismissRequest = { overflowOpen = false },
                     properties = PopupProperties(focusable = false),
                 ) {
+                    onAi?.let { ai ->
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ia_note_menu)) }, onClick = { overflowOpen = false; ai() })
+                    }
                     // A lone recording's own actions come first.
                     if (audio != null) {
                         DropdownMenuItem(
@@ -642,7 +647,11 @@ interface LongPressMenuHost {
  * nothing else can be done with one and there is no other way back.
  */
 @Composable
-fun LongPressMenu(host: LongPressMenuHost, onInsertImageAt: (com.app.cadernodigital.core.geometry.Pt) -> Unit) {
+fun LongPressMenu(
+    host: LongPressMenuHost,
+    onInsertImageAt: (com.app.cadernodigital.core.geometry.Pt) -> Unit,
+    onAi: ((com.app.cadernodigital.core.geometry.Pt) -> Unit)? = null,
+) {
     val target = host.contextMenu ?: return
     val density = LocalDensity.current
     val xDp = with(density) { target.viewportX.toFloat().toDp() }
@@ -670,6 +679,11 @@ fun LongPressMenu(host: LongPressMenuHost, onInsertImageAt: (com.app.cadernodigi
             DropdownMenuItem(text = { Text(stringResource(R.string.insert_image_ellipsis)) }, onClick = {
                 onInsertImageAt(target.content); host.dismissContextMenu()
             })
+            onAi?.let { ai ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.ia_note_menu)) }, onClick = {
+                    ai(target.content); host.dismissContextMenu()
+                })
+            }
         }
     }
 }

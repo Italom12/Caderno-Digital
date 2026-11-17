@@ -180,7 +180,7 @@ fun HomeShell(editor: Editor, actions: HomeActions, backstageView: BackstageView
                                 onScan = { jump(HomeTab.PASTAS); actions.scan() },
                                 onChanged = { refresh++ })
                             HomeTab.ARMAZENAMENTO -> StorageTab(editor, data, onChanged = { refresh++ }, onOpenTrash = { toBackstage(BackstageView.TRASH) })
-                            HomeTab.IA -> AiTab(data)
+                            HomeTab.IA -> AiTab(data, onOpenPage = { uri, page -> editor.pendingPage = uri to page; actions.openFile(uri) })
                             else -> ProfileTab(editor, data, toBackstage, onBackup = { backupOpen = true })
                         }
                     }

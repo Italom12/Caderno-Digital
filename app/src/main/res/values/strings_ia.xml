@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IA no aparelho com ML Kit (seção 10): escrita → texto, busca na escrita, OCR, formas, tradução, remover fundo. -->
+<resources>
+    <!-- Painel de ferramentas da aba IA -->
+    <string name="ia_tools_title">Ferramentas no aparelho</string>
+    <string name="ia_tools_subtitle">Funcionam sem internet depois de baixar o modelo. Nada sai do aparelho.</string>
+    <string name="ia_assistant_section">Assistente de estudo</string>
+
+    <string name="ia_ink_title">Escrita → texto</string>
+    <string name="ia_ink_desc">Transforma o que você escreveu com a caneta em texto digitado.</string>
+    <string name="ia_ink_hint">Na nota: selecione com o laço (ou segure o dedo na página) e toque em “IA no aparelho”. Aqui você pode testar escrevendo no quadro.</string>
+    <string name="ia_search_title">Buscar na escrita</string>
+    <string name="ia_search_desc">Encontra palavras escritas à mão nas páginas já indexadas.</string>
+    <string name="ia_ocr_title">Ler texto de imagem</string>
+    <string name="ia_ocr_desc">Copia o texto de uma foto, print ou página (OCR).</string>
+    <string name="ia_shapes_title">Formas perfeitas</string>
+    <string name="ia_shapes_desc">Desenhe uma forma e segure a caneta parada no fim: ela vira uma forma certinha.</string>
+    <string name="ia_shapes_info">O reconhecimento de formas já faz parte da caneta e funciona sem baixar nada. Para ligar ou desligar: Configurações › Detectar formas. Desenhe um círculo, retângulo, triângulo, seta ou linha e mantenha a caneta parada no fim do traço.</string>
+    <string name="ia_translate_title">Traduzir</string>
+    <string name="ia_translate_desc">Traduz textos entre português, inglês, espanhol e outros idiomas.</string>
+    <string name="ia_removebg_title">Remover fundo</string>
+    <string name="ia_removebg_desc">Recorta a pessoa ou o objeto da foto e deixa o fundo transparente.</string>
+
+    <!-- Estado dos modelos -->
+    <string name="ia_state_ready">Baixado</string>
+    <string name="ia_state_builtin">Incluído no app</string>
+    <string name="ia_state_download">Baixar (%1$d MB)</string>
+    <string name="ia_state_per_language">Por idioma (%1$d MB)</string>
+    <string name="ia_state_checking">Verificando…</string>
+    <string name="ia_state_pages">%1$d páginas indexadas</string>
+
+    <!-- Download -->
+    <string name="ia_download_title">Baixar modelo?</string>
+    <string name="ia_download_ink">O modelo de escrita à mão em português tem cerca de %1$d MB. Ele é baixado uma vez e depois funciona sem internet.</string>
+    <string name="ia_download_translate">Para traduzir é preciso baixar o modelo de cada idioma (cerca de %1$d MB cada). Depois funciona sem internet.</string>
+    <string name="ia_download_seg">A remoção de fundo usa um módulo do Google Play services de cerca de %1$d MB. Ele é baixado uma vez e depois funciona sem internet.</string>
+    <string name="ia_download">Baixar</string>
+    <string name="ia_downloading">Baixando o modelo…</string>
+    <string name="ia_downloading_pct">Baixando o modelo… %1$d%%</string>
+    <string name="ia_download_failed">Não foi possível baixar o modelo. Verifique a internet e o espaço livre.</string>
+    <string name="ia_delete_model">Apagar modelo</string>
+
+    <!-- Trabalhando / resultado -->
+    <string name="ia_working_ink">Lendo a escrita…</string>
+    <string name="ia_working_ocr">Lendo o texto…</string>
+    <string name="ia_working_translate">Traduzindo…</string>
+    <string name="ia_working_removebg">Removendo o fundo…</string>
+    <string name="ia_working_index">Indexando a página %1$d de %2$d…</string>
+    <string name="ia_result_title">Texto reconhecido</string>
+    <string name="ia_result_translated">Tradução</string>
+    <string name="ia_copy">Copiar</string>
+    <string name="ia_copied">Texto copiado</string>
+    <string name="ia_insert">Inserir como texto na página</string>
+    <string name="ia_translate_action">Traduzir</string>
+    <string name="ia_close">Fechar</string>
+    <string name="ia_nothing_found">Nenhum texto encontrado.</string>
+    <string name="ia_failed">Não deu certo: %1$s</string>
+    <string name="ia_no_ink">Não há escrita à mão aqui para converter.</string>
+
+    <!-- Quadro de teste da escrita -->
+    <string name="ia_pad_title">Escreva aqui</string>
+    <string name="ia_pad_clear">Limpar</string>
+    <string name="ia_pad_recognize">Reconhecer</string>
+
+    <!-- Busca na escrita -->
+    <string name="ia_search_hint">Palavra escrita à mão</string>
+    <string name="ia_search_empty">Nada encontrado nas páginas indexadas.</string>
+    <string name="ia_search_none_indexed">Nenhuma página indexada ainda. Abra uma nota, segure o dedo numa página vazia, toque em “IA no aparelho” e em “Indexar a escrita desta nota”.</string>
+    <string name="ia_search_page">Página %1$d</string>
+
+    <!-- Tradução -->
+    <string name="ia_translate_from">De</string>
+    <string name="ia_translate_to">Para</string>
+    <string name="ia_translate_input">Texto para traduzir</string>
+    <string-array name="ia_language_names">
+        <item>Português</item>
+        <item>Inglês</item>
+        <item>Espanhol</item>
+        <item>Francês</item>
+        <item>Alemão</item>
+        <item>Italiano</item>
+    </string-array>
+
+    <!-- Remover fundo -->
+    <string name="ia_removebg_result">Fundo removido</string>
+    <string name="ia_removebg_save">Salvar PNG</string>
+    <string name="ia_removebg_insert">Inserir na página</string>
+    <string name="ia_removebg_saved">Imagem salva</string>
+    <string name="ia_removebg_none">Não encontrei um objeto ou pessoa na imagem.</string>
+    <string name="ia_pick_image">Escolher imagem</string>
+
+    <!-- Dentro da nota -->
+    <string name="ia_note_menu">IA no aparelho…</string>
+    <string name="ia_note_title">IA no aparelho</string>
+    <string name="ia_note_ink_selection">Converter a escrita selecionada em texto</string>
+    <string name="ia_note_ink_page">Converter a escrita da página em texto</string>
+    <string name="ia_note_ocr_image">Ler texto da imagem selecionada</string>
+    <string name="ia_note_ocr_page">Ler texto da página (OCR)</string>
+    <string name="ia_note_removebg_image">Remover fundo da imagem selecionada</string>
+    <string name="ia_note_removebg_pick">Remover fundo de uma imagem e inserir</string>
+    <string name="ia_note_translate">Traduzir o texto selecionado</string>
+    <string name="ia_note_index">Indexar a escrita desta nota (para a busca)</string>
+    <string name="ia_note_indexed">%1$d páginas com escrita indexadas</string>
+    <string name="ia_note_traces">%1$d traços</string>
+</resources>
