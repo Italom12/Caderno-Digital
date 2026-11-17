@@ -855,7 +855,24 @@ private fun ContentsTab(editor: Editor) {
     val version = editor.tocVersion
     val entries = remember(version) { editor.tableOfContents }
     if (entries.isEmpty()) {
-        EmptyHint(stringResource(R.string.no_contents))
+        // Sem sumário de PDF: o índice da nota vem dos títulos do texto digitado.
+        val heads = remember(version, editor.pageCount, editor.dirty) { editor.noteHeadings() }
+        if (heads.isEmpty()) {
+            EmptyHint(stringResource(R.string.no_contents))
+            return
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            itemsIndexed(heads) { _, e ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { editor.goToPage(e.destPage) }
+                        .padding(start = (10 + e.level.coerceAtMost(6) * 12).dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(e.title, color = palette.text.toComposeColor(), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text((e.destPage + 1).toString(), color = palette.textDim.toComposeColor(), fontSize = 11.sp)
+                }
+            }
+        }
         return
     }
     LazyColumn(Modifier.fillMaxSize()) {
