@@ -96,11 +96,18 @@ fun LockOverlay() {
     }
     if (AppLock.appLocked) {
         BackHandler { activity?.moveTaskToBack(true) }
-        UnlockPanel(
-            title = stringResource(R.string.lock_app_title),
-            fullScreen = true,
-            onResult = { ok -> if (ok) AppLock.markAppUnlocked() },
-        )
+        // As telas cheias abertas como diálogo (Segurança, Foco, Notas rápidas...) ficam numa janela
+        // por cima desta; um diálogo aberto agora fica acima de todas e cobre o que estava na tela.
+        Dialog(
+            onDismissRequest = { activity?.moveTaskToBack(true) },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false),
+        ) {
+            UnlockPanel(
+                title = stringResource(R.string.lock_app_title),
+                fullScreen = true,
+                onResult = { ok -> if (ok) AppLock.markAppUnlocked() },
+            )
+        }
         return
     }
     val req = AppLock.request
