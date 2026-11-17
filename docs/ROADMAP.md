@@ -33,7 +33,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Backup local com restauração por junção, automático diário, importar/salvar cópia. (12.1)
 - [ ] Backup no Google Drive (precisa do ID de cliente OAuth Android do pacote `com.app.cadernodigital`). (12.1)
 - [x] Bolinha flutuante de atalhos (arrastável, gruda na borda, esconde como tracinho, transparente ao escrever). (11)
-- [ ] Escolher os atalhos da bolinha; gestos de 4 dedos (modo foco); modo foco/Pomodoro. (11, 8)
+- [ ] Escolher os atalhos da bolinha; gestos de 4 dedos (modo foco). (11)
+- [x] Modo foco/Pomodoro (atalho "Foco" na bolinha). (8)
 
 ## Fase 2 — Produtividade e organização
 - [ ] Notas rápidas estilo Keep + lembretes. (2.2)
@@ -45,7 +46,7 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Lupa de escrita; tinta neon e que desaparece. (3.5, 3.1)
 - [ ] PDF: grifar/sublinhar/riscar texto, comentários, filtros de cor, desbloquear PDFs em lote. (6)
 - [ ] Capas personalizadas; galeria de conteúdo; linha do tempo; duas notas lado a lado. (1.2, 1.3)
-- [ ] Cronômetro Foco (Pomodoro/livre/temporizador) + estatísticas. (8)
+- [x] Cronômetro Foco (Pomodoro/livre/temporizador) + estatísticas. (8)
 - [ ] Widgets, papel de parede com nota, notificação fixa. (11)
 - [ ] Exportação em lote; exportar Word/PPT/imagem/texto. (6)
 - [ ] Bloqueio de app/pasta/nota. (1.4)

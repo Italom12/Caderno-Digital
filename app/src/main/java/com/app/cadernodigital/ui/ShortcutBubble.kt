@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DonutLarge
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Widgets
@@ -107,6 +108,9 @@ fun ShortcutBubble(editor: Editor) {
         Shortcut(Icons.Rounded.WbTwilight, stringResource(R.string.reading_mode), prefs.readingFilter != "off") {
             val next = when (editor.preferences.readingFilter) { "off" -> "dim"; "dim" -> "warm"; else -> "off" }
             editor.applyHomePreferences(editor.preferences.copy(readingFilter = next))
+        },
+        Shortcut(Icons.Rounded.Timer, stringResource(R.string.focus_title), com.app.cadernodigital.focus.FocusTimer.run != null) {
+            com.app.cadernodigital.focus.FocusTimer.open()
         },
     )
 
