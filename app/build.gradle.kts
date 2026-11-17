@@ -133,6 +133,8 @@ dependencies {
     implementation(libs.icons.lucide)
     implementation(libs.mlkit.document.scanner)
     implementation(libs.androidx.work)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.biometric)
     implementation(libs.pdfbox.android)
     implementation(libs.androidsvg)
     implementation(libs.latex.base)

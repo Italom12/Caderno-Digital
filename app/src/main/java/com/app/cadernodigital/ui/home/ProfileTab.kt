@@ -29,6 +29,8 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -36,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +60,10 @@ import com.app.cadernodigital.ui.theme.toComposeColor
 fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, onBackup: () -> Unit) {
     val palette = LocalPalette.current
     val prefs = remember(editor.prefsVersion) { editor.preferences }
+    // Segurança (1) e Tela inicial e bloqueio (2), abertas por cima.
+    var extrasOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    if (extrasOpen == 1) com.app.cadernodigital.security.SecurityScreen { extrasOpen = 0 }
+    if (extrasOpen == 2) com.app.cadernodigital.homescreen.HomeScreenTools(onClose = { extrasOpen = 0 }, onMessage = { editor.message = it })
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = NAV_SPACE + 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -108,6 +115,8 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, o
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cardColor()).border(1.dp, palette.border.toComposeColor(), RoundedCornerShape(24.dp))) {
                 LinkRow(Icons.Rounded.Backup, stringResource(R.string.backup_title), stringResource(R.string.home_profile_backup_sub), onClick = onBackup)
                 LinkRow(Icons.Rounded.Settings, stringResource(R.string.preferences), stringResource(R.string.home_profile_settings_sub)) { open(BackstageView.PREFERENCES) }
+                LinkRow(Icons.Rounded.Lock, stringResource(R.string.security_title), stringResource(R.string.profile_security_sub)) { extrasOpen = 1 }
+                LinkRow(Icons.Rounded.Widgets, stringResource(R.string.homescreen_title), stringResource(R.string.profile_homescreen_sub)) { extrasOpen = 2 }
                 LinkRow(Icons.Rounded.Delete, stringResource(R.string.trash), stringResource(R.string.home_profile_trash_sub)) { open(BackstageView.TRASH) }
                 LinkRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.home_profile_about_sub)) { open(BackstageView.ABOUT) }
             }
