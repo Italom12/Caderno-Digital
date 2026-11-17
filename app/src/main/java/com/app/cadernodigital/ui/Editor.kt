@@ -2688,13 +2688,20 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         // A private PdfSource, not the live [pdfSource], which a note switch mid-export would
         // close. A plain note has no PDF and renders identically.
         val src = state.document.pdfFile?.let { com.app.cadernodigital.platform.PdfSource.create(it) }
+        // Sem a área estendida: uma cópia da nota com as bordas de volta ao tamanho original
+        // (o que foi escrito fora delas fica de fora do PDF; a nota em si não muda).
+        val doc = if (com.app.cadernodigital.platform.PdfQuality.includeExtra || !hasPageExtension) state.document else
+            state.document.snapshot().also { d ->
+                d.margins = com.app.cadernodigital.core.model.PageMargins()
+                d.pages.forEach { it.margins = com.app.cadernodigital.core.model.PageMargins() }
+            }
         try {
             com.app.cadernodigital.platform.PdfExporter.export(
-                appContext, state.document, src, out,
-                { exportPaper(state.document, it) },
-                { page, r -> paintExportRuling(state.document, page, r) },
+                appContext, doc, src, out,
+                { exportPaper(doc, it) },
+                { page, r -> paintExportRuling(doc, page, r) },
                 onProgress, isCancelled,
-                flow = flowExportHooks(state.document),
+                flow = flowExportHooks(doc),
                 title = title,
                 headingBookmarks = settings.prefs.pdfHeadingBookmarks,
             )
@@ -2704,6 +2711,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     val preferences: Preferences get() = settings.prefs
+
+    /** Se alguma página da nota aberta foi estendida (bordas puxadas para fora). */
+    val hasPageExtension: Boolean
+        get() = !state.document.margins.isEmpty || state.document.pages.any { !it.margins.isEmpty }
 
     /**
      * First-run only: a device with no stylus/pen cannot draw at all under the default

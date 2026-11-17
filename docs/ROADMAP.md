@@ -28,12 +28,13 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] Texto digitado básico, imagens, formas simples. (4) (xnotes)
 - [x] Importar PDF e anotar; exportar PDF (sempre pergunta a qualidade, máxima por padrão); imprimir. (6) (xnotes)
 - [ ] Estender página para os lados; inserir espaço no meio. (5.2, 5.1) (xnotes)
-- [ ] Favoritos de página, "onde eu parei", marcador de leitura. (5.3)
-- [ ] Abas de notas abertas. (1.3)
+- [x] Favoritos de página, "onde eu parei", marcador de leitura. (5.3)
+- [x] Abas de notas abertas. (1.3)
 - [x] Backup local com restauração por junção, automático diário, importar/salvar cópia. (12.1)
 - [ ] Backup no Google Drive (precisa do ID de cliente OAuth Android do pacote `com.app.cadernodigital`). (12.1)
 - [x] Bolinha flutuante de atalhos (arrastável, gruda na borda, esconde como tracinho, transparente ao escrever). (11)
-- [ ] Escolher os atalhos da bolinha; gestos de 4 dedos (modo foco); modo foco/Pomodoro. (11, 8)
+- [x] Escolher os atalhos da bolinha (4 a 8, tamanho); toque com 4 dedos = modo foco (esconde as barras). (11)
+- [ ] Modo foco/Pomodoro dentro da nota. (8)
 
 ## Fase 2 — Produtividade e organização
 - [ ] Notas rápidas estilo Keep + lembretes. (2.2)

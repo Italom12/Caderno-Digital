@@ -2,6 +2,7 @@ package com.app.cadernodigital.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,9 +45,13 @@ import com.app.cadernodigital.ui.theme.toComposeColor
  * em vetor e imagens sem perda. "Arquivo menor" comprime só as fotos. [onConfirm] recebe se é compacto.
  */
 @Composable
-fun PdfQualityDialog(onConfirm: (compact: Boolean) -> Unit, onDismiss: () -> Unit) {
+fun PdfQualityDialog(onConfirm: (compact: Boolean) -> Unit, onDismiss: () -> Unit, askExtra: Boolean = false) {
     val palette = LocalPalette.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var compact by remember { mutableStateOf(false) }
+    val remembered = remember { com.app.cadernodigital.platform.PdfQuality.rememberedExtra(ctx) }
+    var extra by remember { mutableStateOf(remembered ?: true) }
+    var keep by remember { mutableStateOf(remembered != null) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pdf_quality_title)) },
@@ -54,9 +59,29 @@ fun PdfQualityDialog(onConfirm: (compact: Boolean) -> Unit, onDismiss: () -> Uni
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Option(Icons.Rounded.HighQuality, stringResource(R.string.pdf_quality_best), stringResource(R.string.pdf_quality_best_sub), !compact) { compact = false }
                 Option(Icons.Rounded.Compress, stringResource(R.string.pdf_quality_small), stringResource(R.string.pdf_quality_small_sub), compact) { compact = true }
+                if (askExtra) {
+                    // Páginas estendidas: a área extra entra ou não no PDF (e a escolha pode ficar lembrada).
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.pdf_extra_title), color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.pdf_extra_sub), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                        }
+                        androidx.compose.material3.Switch(extra, { extra = it }, colors = appSwitchColors())
+                    }
+                    Row(Modifier.clickable { keep = !keep }, verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(keep, { keep = it })
+                        Text(stringResource(R.string.pdf_extra_remember), color = palette.textDim.toComposeColor(), fontSize = 13.sp)
+                    }
+                }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(compact) }) { Text(stringResource(R.string.pdf_quality_export)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                com.app.cadernodigital.platform.PdfQuality.includeExtra = extra
+                if (askExtra) com.app.cadernodigital.platform.PdfQuality.rememberExtra(ctx, if (keep) extra else null)
+                onConfirm(compact)
+            }) { Text(stringResource(R.string.pdf_quality_export)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = palette.menuBg.toComposeColor(),
     )

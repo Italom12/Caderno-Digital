@@ -1359,6 +1359,7 @@ private fun EditorScreen(
                 go()
             },
             onDismiss = { pendingPdfExport = null },
+            askExtra = editor.active.noteOpen && editor.active.hasPageExtension,
         )
     }
     exportProgress?.let { p ->

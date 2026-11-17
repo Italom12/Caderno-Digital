@@ -202,4 +202,8 @@
     <string name="bubble_bookmark">Favoritar a página</string>
     <string name="bubble_bookmark_done">Página adicionada aos favoritos</string>
     <string name="marker_none">Esta nota ainda não tem marcador de leitura</string>
+    <!-- Área estendida na exportação -->
+    <string name="pdf_extra_title">Incluir a área estendida</string>
+    <string name="pdf_extra_sub">As bordas que você puxou para fora das páginas</string>
+    <string name="pdf_extra_remember">Lembrar a escolha</string>
 </resources>
