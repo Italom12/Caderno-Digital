@@ -12,13 +12,13 @@ import java.time.YearMonth
  * (fundo da página), por isso a borracha não o apaga.
  */
 object PlannerGen {
-    enum class Kind { ANUAL, MENSAL, SEMANAL, DIARIO }
+    enum class Kind { ANUAL, MENSAL, SEMANAL, DIARIO, COMPLETO }
 
-    /** [month] de 1 a 12; o anual ignora o mês. */
-    data class Spec(val kind: Kind, val year: Int, val month: Int, val mondayFirst: Boolean = true)
+    /** [month] de 1 a 12; o anual e o completo ignoram o mês. [withDays]: o completo inclui uma página por dia. */
+    data class Spec(val kind: Kind, val year: Int, val month: Int, val mondayFirst: Boolean = true, val withDays: Boolean = false)
 
-    /** Uma página: a chave do modelo (única por página) e o JSON dele. */
-    class PageTemplate(val key: String, val json: String)
+    /** Uma página: a chave do modelo (única por página) e o JSON dele; [cover] quando é a capa da nota. */
+    class PageTemplate(val key: String, val json: String, val cover: Boolean = false)
 
     private val MONTHS = listOf("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro")
     private val DAYS = listOf("Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo")
@@ -29,19 +29,27 @@ object PlannerGen {
     /** O nome do arquivo sugerido para o planejador. */
     fun title(s: Spec): String = when (s.kind) {
         Kind.ANUAL -> "Planejador ${s.year}"
+        Kind.COMPLETO -> "Planejador completo ${s.year}"
         else -> "Planejador ${MONTHS[s.month - 1].lowercase()} ${s.year}"
     }
 
-    /** As páginas do planejador, na ordem. */
-    fun pages(s: Spec): List<PageTemplate> {
-        val ym = YearMonth.of(s.year, if (s.kind == Kind.ANUAL) 1 else s.month)
+    /** As páginas do planejador, na ordem; o completo usa o tamanho da página ([widthMm] × [heightMm]) para os links. */
+    fun pages(s: Spec, widthMm: Double = 210.0, heightMm: Double = 297.0): List<PageTemplate> {
+        val ym = YearMonth.of(s.year, if (s.kind == Kind.ANUAL || s.kind == Kind.COMPLETO) 1 else s.month)
         return when (s.kind) {
             Kind.ANUAL -> listOf(year(s.year, s.mondayFirst)) + (1..12).map { month(YearMonth.of(s.year, it), s.mondayFirst) }
             Kind.MENSAL -> listOf(month(ym, s.mondayFirst))
             Kind.SEMANAL -> weeksOf(ym, s.mondayFirst).map { week(it, ym) }
             Kind.DIARIO -> (1..ym.lengthOfMonth()).map { day(ym.atDay(it)) }
+            Kind.COMPLETO -> PlannerBook.pages(s.year, s.mondayFirst, s.withDays, widthMm, heightMm)
         }
     }
+
+    // Páginas avulsas, para o planejador completo (PlannerBook) montar as dele.
+    internal fun yearPage(y: Int, mondayFirst: Boolean) = year(y, mondayFirst)
+    internal fun monthPage(ym: YearMonth, mondayFirst: Boolean) = month(ym, mondayFirst)
+    internal fun weekPage(start: LocalDate, ym: YearMonth) = week(start, ym)
+    internal fun dayPage(d: LocalDate) = day(d)
 
     // ---- Feriados nacionais ----
 

@@ -1665,6 +1665,11 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         // Whatever is added while this note records takes the recording's moment.
         history.onPush = { command -> AudioRecording.stamp(this, command.added()) }
         controller.onLinkTap = onLinkTap@{ pageIndex, pageLocal ->
+            // Índice e abas do planejador completo: áreas de toque guardadas no modelo da página.
+            com.app.cadernodigital.core.template.PlannerLinks.target(state.document, pageIndex, pageLocal.x, pageLocal.y)?.let {
+                goToPage(it)
+                return@onLinkTap true
+            }
             flowLinkAt(pageIndex, pageLocal)?.let {
                 openUrl(it)
                 return@onLinkTap true
@@ -2458,7 +2463,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun insertImage(bytes: ByteArray) = insertImageAt(bytes, null)
 
     /** Insert an image, centred on [atContent] (or on the current page when null). */
-    fun insertImageAt(bytes: ByteArray, atContent: com.app.cadernodigital.core.geometry.Pt?) {
+    fun insertImageAt(bytes: ByteArray, atContent: com.app.cadernodigital.core.geometry.Pt?, displayScale: Double = 1.0) {
         val file = runCatching {
             java.io.File.createTempFile("img", null, imageDir).apply { writeBytes(bytes) }
         }.getOrNull()
@@ -2477,7 +2482,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val (iw, ih) = if (turn % 180 != 0) size.height to size.width else size.width to size.height
         val maxW = page.width * 0.6
         val maxH = page.height * 0.6
-        val scale = minOf(1.0, maxW / iw, maxH / ih)
+        val scale = minOf(displayScale, maxW / iw, maxH / ih)
         val w = iw * scale
         val h = ih * scale
         // Placed anywhere on the paper, margins included, but never hanging off it.
@@ -4649,16 +4654,21 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun createPlannerFile(spec: com.app.cadernodigital.core.template.PlannerGen.Spec): String? {
         val treeUri = browseRoot ?: return null
         val parentId = android.provider.DocumentsContract.getTreeDocumentId(android.net.Uri.parse(treeUri))
-        val pages = com.app.cadernodigital.core.template.PlannerGen.pages(spec)
         val name = uniqueDocumentName(treeUri, parentId, com.app.cadernodigital.core.template.PlannerGen.title(spec), com.app.cadernodigital.core.util.DocumentKind.NOTE)
         val dpi = PageSize.DEFAULT_DPI
         val sample = blankDocument()
         val w = sample.pages.firstOrNull()?.width ?: PageSize.mmToPx(210.0, dpi)
         val h = sample.pages.firstOrNull()?.height ?: PageSize.mmToPx(297.0, dpi)
+        val pages = com.app.cadernodigital.core.template.PlannerGen.pages(spec, w * 25.4 / dpi, h * 25.4 / dpi)
         val doc = Document(dpi = dpi).also { it.created = System.currentTimeMillis() }
         stampNewNoteDefaults(doc)
         doc.templates = doc.templates + pages.associate { it.key to it.json }
-        pages.forEach { p -> doc.pages.add(Page(w, h, style = PageStyle(template = p.key))) }
+        pages.forEach { p ->
+            doc.pages.add(
+                if (p.cover) Page(w, h, style = PageStyle(template = p.key), margins = PageMargins(0.0, 0.0, 0.0, 0.0)).also { it.cover = true }
+                else Page(w, h, style = PageStyle(template = p.key)),
+            )
+        }
         return createNoteFile(treeUri, parentId, name) { codec.write(doc, it) }
     }
 
@@ -8758,6 +8768,19 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                 image.delete()
             }
         }
+    }
+
+    /** Salvar a página [index] como modelo em "Meus modelos" (a página desenhada vira o fundo do modelo). */
+    fun savePageAsTemplate(index: Int) {
+        val bmp = runCatching { renderDocPage(state.document, index, 2400, com.app.cadernodigital.canvas.PdfPageFilter.NONE) }.getOrNull()
+        if (bmp == null) { message = appContext.getString(R.string.org_err_page_template); return }
+        val name = appContext.getString(R.string.org_page_template_name, title.ifBlank { appContext.getString(R.string.org_note_fallback) }, index + 1)
+        adoptTemplate { try { com.app.cadernodigital.platform.PageAsTemplate.save(appContext, bmp, name) } finally { bmp.recycle() } }
+    }
+
+    /** Adiciona à biblioteca o pacote .xtemplate [pkg] (capa criada no app etc.) e o deixa escolhido no seletor. */
+    fun adoptTemplatePackage(pkg: java.io.File, name: String) {
+        adoptTemplate { try { TemplateLibrary.import(pkg, name) } finally { pkg.delete() } }
     }
 
     /** The key of the template last added to the library, so a picker that asked for it can select it. */
