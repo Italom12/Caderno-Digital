@@ -48,9 +48,9 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [ ] PDF: grifar/sublinhar/riscar texto, comentários, filtros de cor, desbloquear PDFs em lote. (6)
 - [ ] Capas personalizadas; galeria de conteúdo; linha do tempo; duas notas lado a lado. (1.2, 1.3)
 - [x] Cronômetro Foco (Pomodoro/livre/temporizador) + estatísticas. (8)
-- [ ] Widgets, papel de parede com nota, notificação fixa. (11)
-- [ ] Exportação em lote; exportar Word/PPT/imagem/texto. (6)
-- [ ] Bloqueio de app/pasta/nota. (1.4)
+- [x] Widgets, papel de parede com nota, notificação fixa. (11)
+- [x] Exportação em lote; exportar Word/PPT/imagem/texto. (6)
+- [x] Bloqueio de app/pasta/nota. (1.4)
 
 ## Fase 3 — Voz e IA (tudo no aparelho)
 - [x] Gravação sincronizada com a escrita + replay. (9)

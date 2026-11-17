@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Página de uma nota como papel de parede (o app pergunta antes de trocar). -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <!-- The apps that act on selected text ("Translate", "Search"), listed in a PDF text
          selection's menu; Android 11 and later hide them from apps that do not ask. -->
@@ -225,6 +227,37 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Widgets da tela inicial: uma página de uma nota e "Continuar lendo". -->
+        <receiver
+            android:name=".homescreen.NotePageWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_add_page">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_note_page" />
+        </receiver>
+        <receiver
+            android:name=".homescreen.ContinueReadingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_add_continue">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_continue" />
+        </receiver>
+        <activity
+            android:name=".homescreen.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Xnotes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <service
             android:name=".platform.RecordingService"

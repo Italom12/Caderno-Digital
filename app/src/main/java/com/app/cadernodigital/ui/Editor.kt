@@ -4114,7 +4114,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** The square tile for the document at [uri], whichever kind it is. */
     suspend fun tileThumbnail(uri: String, name: String): ImageBitmap? =
-        if (com.app.cadernodigital.core.util.DocumentKind.ofName(name) == com.app.cadernodigital.core.util.DocumentKind.CANVAS) {
+        if (com.app.cadernodigital.security.AppLock.hidesContent(appContext, uri)) null // nota bloqueada não mostra o conteúdo
+        else if (com.app.cadernodigital.core.util.DocumentKind.ofName(name) == com.app.cadernodigital.core.util.DocumentKind.CANVAS) {
             canvasTileThumbnail(uri)
         } else {
             noteTileThumbnail(uri)
@@ -4127,7 +4128,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private val pageThumbPx = 600
 
     /** An already-loaded tile for [uri] at its current content, to seed the grid instantly. */
-    fun cachedNoteTile(uri: String): ImageBitmap? = synchronized(noteThumbs) { noteThumbs.get(uri) }
+    fun cachedNoteTile(uri: String): ImageBitmap? =
+        if (com.app.cadernodigital.security.AppLock.hidesContent(appContext, uri)) null else synchronized(noteThumbs) { noteThumbs.get(uri) }
 
     /**
      * The square thumbnail for the note at [uri], for the explorer grid. Returns a cached hit
@@ -4164,7 +4166,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun pageThumbKey(uri: String): String = "$uri#page"
 
     /** An already-rendered whole-page thumbnail for [uri], to seed a tile instantly. */
-    fun cachedPageThumb(uri: String): ImageBitmap? = synchronized(noteThumbs) { noteThumbs.get(pageThumbKey(uri)) }
+    fun cachedPageThumb(uri: String): ImageBitmap? =
+        if (com.app.cadernodigital.security.AppLock.hidesContent(appContext, uri)) null else synchronized(noteThumbs) { noteThumbs.get(pageThumbKey(uri)) }
 
     /**
      * The first page whole, for Gallery and the "Whole page" tiles: [pageThumbPx] tall at the page's own shape,
@@ -4172,6 +4175,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * with them when the document changes.
      */
     suspend fun pageThumbnail(uri: String, name: String): ImageBitmap? {
+        if (com.app.cadernodigital.security.AppLock.hidesContent(appContext, uri)) return null // nota bloqueada
         val generation = thumbnailGeneration
         val key = pageThumbKey(uri)
         synchronized(noteThumbs) { noteThumbs.get(key)?.let { return it } }

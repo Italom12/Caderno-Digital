@@ -1881,6 +1881,28 @@ private fun ExplorerSection(
                                     DropdownMenuItem(text = { Text(stringResource(R.string.save_copy_ellipsis)) }, onClick = { moreOpen = false; selection.clear(); calls.saveCopyFile(one.documentUri) })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.export_pdf)) }, onClick = { moreOpen = false; selection.clear(); calls.exportFilePdf(one.documentUri) })
                                 }
+                                // Word, PowerPoint, imagens e texto, de notas e pastas (em lote quando são várias).
+                                DropdownMenuItem(text = { Text(stringResource(R.string.extras_export_as)) }, onClick = {
+                                    moreOpen = false
+                                    val picked = selection.toList()
+                                    selection.clear()
+                                    ExtraExport.request(picked)
+                                })
+                                // Bloquear ou desbloquear de vez uma nota ou pasta (o desbloqueio pede confirmação).
+                                if (one != null) {
+                                    val lockedNow = remember(one, com.app.cadernodigital.security.AppLock.version) { com.app.cadernodigital.security.AppLock.isMarked(context, one.documentUri) }
+                                    val askTitle = stringResource(R.string.unlock_item_action)
+                                    DropdownMenuItem(text = { Text(stringResource(if (lockedNow) R.string.unlock_item_action else R.string.lock_item_action)) }, onClick = {
+                                        moreOpen = false
+                                        selection.clear()
+                                        val lock = com.app.cadernodigital.security.AppLock
+                                        when {
+                                            lockedNow -> scope.launch { if (lock.ask(askTitle)) { lock.unlockItemForGood(context, one.documentUri); editor.refreshThumbnails() } }
+                                            !lock.hasAnyMethod(context) -> opError = context.getString(R.string.lock_item_needs_method)
+                                            else -> { lock.lockItem(context, one.documentUri, one.name, one.isDir); editor.refreshThumbnails(); editor.message = context.getString(R.string.lock_item_done) }
+                                        }
+                                    })
+                                }
                                 // Only notes merge: a canvas has no pages, a folder no one order.
                                 val notes = selection.filter { !it.isDir && com.app.cadernodigital.core.util.DocumentKind.ofName(it.name) == com.app.cadernodigital.core.util.DocumentKind.NOTE }
                                 if (notes.size >= 2 && notes.size == selection.size) {

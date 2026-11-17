@@ -142,7 +142,8 @@ private fun standardPenAction(action: Int): Int = when (action) {
     else -> -1
 }
 
-class EditorActivity : ComponentActivity() {
+// FragmentActivity (uma ComponentActivity) por causa do pedido de biometria do bloqueio.
+class EditorActivity : androidx.fragment.app.FragmentActivity() {
 
     // The editor owns the fullscreen state (persisted preference, default depends on the display
     // cutout); this activity just applies it to the window. Fullscreen draws edge to edge and lets
@@ -165,6 +166,7 @@ class EditorActivity : ComponentActivity() {
         // or from Recents after the process died or the app was updated; it was handled the first time.
         val rebuilt = savedInstanceState != null || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
         if (!rebuilt) pendingImport = importUri(intent)
+        if (!rebuilt) com.app.cadernodigital.homescreen.OpenNoteRequest.take(intent) // widget ou notificação fixa
         // An editor that a destroyed activity left behind may still be saving. This activity's is
         // built once that is done; on a cold start nothing is pending and the content is set at once.
         lifecycleScope.launch {
@@ -220,6 +222,8 @@ class EditorActivity : ComponentActivity() {
                         // O Foco: a tela cheia do cronômetro e a pílula do tempo dentro da nota.
                         if (ready) com.app.cadernodigital.focus.FocusOverlays(ed)
                         com.app.cadernodigital.ui.ReadingFilterOverlay(ed.preferences.readingFilter, ed.preferences.readingIntensity)
+                        // Bloqueio do app e pedidos de desbloqueio de notas/pastas, por cima de tudo.
+                        com.app.cadernodigital.security.LockOverlay()
                     }
                 }
             }
@@ -321,6 +325,7 @@ class EditorActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         importUri(intent)?.let { pendingImport = it }
+        com.app.cadernodigital.homescreen.OpenNoteRequest.take(intent)
     }
 
     // The PDF or markdown uri carried by an inbound VIEW ("Open with") or SEND ("Share") intent, else null.
@@ -838,6 +843,8 @@ private fun EditorScreen(
      *  spinner so a big embedded PDF doesn't freeze the UI. */
     suspend fun openInto(target: Editor, uriStr: String) {
         val name = displayNameOf(resolver, Uri.parse(uriStr))
+        // Nota (ou pasta) bloqueada: só abre depois de desbloquear.
+        if (!com.app.cadernodigital.security.AppLock.allowOpen(context, uriStr, com.app.cadernodigital.core.util.DocumentKind.stripSuffix(name ?: context.getString(R.string.lock_open_note)))) return
         if (com.app.cadernodigital.core.util.DocumentKind.ofName(name ?: "") == com.app.cadernodigital.core.util.DocumentKind.CANVAS) {
             target.openCanvasAsync(uriStr, name)
         } else {
@@ -1078,6 +1085,18 @@ private fun EditorScreen(
             fullscreen = onToggleFullscreen,
         )
     }
+
+    // Um widget ou a notificação fixa pediu uma nota numa página: abre e vai para ela.
+    val widgetOpen = com.app.cadernodigital.homescreen.OpenNoteRequest.pending
+    LaunchedEffect(widgetOpen) {
+        val (uri, page) = widgetOpen ?: return@LaunchedEffect
+        com.app.cadernodigital.homescreen.OpenNoteRequest.pending = null
+        guardedAll {
+            editor.pendingPage = uri to page
+            openTreeFile(uri)
+        }
+    }
+    com.app.cadernodigital.ui.ExtraExportHost(editor)
 
     // A window over this screen that shows messages itself takes them while it is open.
     LaunchedEffect(editor.message, editor.messageHosts) {

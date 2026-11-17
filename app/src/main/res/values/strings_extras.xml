@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de segurança (bloqueio), widgets, papel de parede, notificação fixa e exportações extras. -->
+<resources>
+    <string name="extras_ok">OK</string>
+
+    <!-- Segurança e bloqueio -->
+    <string name="security_title">Segurança</string>
+    <string name="profile_security_sub">Bloqueio do app, de notas e de pastas</string>
+    <string name="lock_app_title">Caderno Digital bloqueado</string>
+    <string name="lock_bio_title">Desbloquear</string>
+    <string name="lock_enter_pin">Digite o seu PIN</string>
+    <string name="lock_use_bio">Use a digital, o rosto ou a senha do aparelho</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_erase">Apagar</string>
+    <string name="lock_pin_wrong">PIN incorreto.</string>
+    <string name="lock_pin_wait">Muitas tentativas. Espere um pouco.</string>
+    <string name="lock_confirm_change">Confirme para mudar a segurança</string>
+    <string name="lock_need_method">Para bloquear o app, crie um PIN ou ative a biometria antes.</string>
+    <string name="lock_app">Bloquear o app</string>
+    <string name="lock_app_sub">Pede o desbloqueio ao abrir o app e ao voltar para ele.</string>
+    <string name="lock_after">Bloquear depois de</string>
+    <string name="lock_after_now">Imediatamente</string>
+    <string name="lock_after_min">%d min</string>
+    <string name="lock_after_start">Só ao abrir</string>
+    <string name="lock_bio">Biometria ou senha do aparelho</string>
+    <string name="lock_bio_sub">Digital, rosto ou a senha da tela de bloqueio.</string>
+    <string name="lock_bio_missing">Este aparelho não tem biometria nem senha de tela cadastrada.</string>
+    <string name="lock_pin">PIN do app</string>
+    <string name="lock_pin_sub">Um código só do app. Fica guardado de forma protegida, nunca em texto.</string>
+    <string name="lock_pin_create">Criar PIN</string>
+    <string name="lock_pin_change">Trocar PIN</string>
+    <string name="lock_pin_remove">Remover PIN</string>
+    <string name="lock_pin_new">Novo PIN</string>
+    <string name="lock_pin_repeat">Repita o PIN</string>
+    <string name="lock_pin_rules">De %1$d a %2$d números</string>
+    <string name="lock_pin_mismatch">Os PINs não conferem. Comece de novo.</string>
+    <string name="lock_next">Continuar</string>
+    <string name="lock_save_pin">Salvar PIN</string>
+    <string name="lock_hide_recents">Esconder na tela de apps recentes</string>
+    <string name="lock_hide_recents_sub">O conteúdo não aparece na miniatura nem em capturas de tela.</string>
+    <string name="lock_items">Notas e pastas bloqueadas</string>
+    <string name="lock_items_help">Para bloquear, em Pastas toque e segure uma nota ou pasta, abra o menu e escolha Bloquear. Notas bloqueadas não aparecem em widgets, papel de parede, notificação nem exportação sem desbloquear.</string>
+    <string name="lock_items_empty">Nada bloqueado por enquanto.</string>
+    <string name="lock_remove_item">Remover bloqueio</string>
+    <string name="lock_now">Bloquear agora</string>
+    <string name="lock_item_action">Bloquear</string>
+    <string name="unlock_item_action">Remover bloqueio</string>
+    <string name="lock_open_note">Abrir nota bloqueada</string>
+    <string name="lock_item_done">Bloqueado. Para abrir vai pedir o desbloqueio.</string>
+    <string name="lock_item_needs_method">Crie um PIN ou ative a biometria em Perfil › Segurança antes de bloquear.</string>
+
+    <!-- Exportar em outros formatos -->
+    <string name="extras_export_as">Exportar em outro formato…</string>
+    <string name="extras_export_title">Exportar como</string>
+    <string name="extras_export_many">%d itens selecionados (pastas entram com tudo o que têm).</string>
+    <string name="extras_fmt_docx">Word</string>
+    <string name="extras_fmt_pptx">PowerPoint</string>
+    <string name="extras_fmt_png">Imagens PNG</string>
+    <string name="extras_fmt_jpg">Imagens JPG</string>
+    <string name="extras_fmt_txt">Texto</string>
+    <string name="extras_fmt_md">Markdown</string>
+    <string name="extras_quality">Qualidade</string>
+    <string name="extras_exporting">Exportando…</string>
+    <string name="extras_export_done">Exportado.</string>
+    <string name="extras_export_failed">Não foi possível exportar.</string>
+    <string name="extras_unlock_to_export">Desbloquear para exportar</string>
+    <string name="extras_export_batch_name">notas</string>
+    <string name="extras_export_page_n">Página %d</string>
+    <string name="extras_export_recognized">Texto reconhecido</string>
+    <plurals name="extras_export_batch_done">
+        <item quantity="one">%d nota exportada.</item>
+        <item quantity="other">%d notas exportadas.</item>
+    </plurals>
+
+    <!-- Tela inicial do Android: widgets, papel de parede e notificação fixa -->
+    <string name="homescreen_title">Tela inicial e bloqueio</string>
+    <string name="profile_homescreen_sub">Widgets, papel de parede e notificação com uma página</string>
+    <string name="homescreen_locked_note">Notas bloqueadas nunca aparecem em widgets, no papel de parede nem na notificação.</string>
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_sub">Uma página de uma nota na tela inicial, com setas para trocar de página, ou as notas que você está lendo. Também dá para adicionar pelo menu de widgets do aparelho.</string>
+    <string name="widget_add_page">Widget de página</string>
+    <string name="widget_add_continue">Widget Continuar lendo</string>
+    <string name="widget_pin_unsupported">Este aparelho não deixa adicionar daqui. Toque e segure a tela inicial e escolha Widgets.</string>
+    <string name="widget_page_desc">Uma página de uma nota, com setas para mudar de página.</string>
+    <string name="widget_continue_desc">As notas que você está lendo, na página onde parou.</string>
+    <string name="widget_not_set">Toque e segure para escolher a nota</string>
+    <string name="widget_locked">Nota bloqueada</string>
+    <string name="widget_missing">Nota não encontrada</string>
+    <string name="widget_page_of">Página %1$d de %2$d</string>
+    <string name="widget_page_short">%1$d/%2$d</string>
+    <string name="widget_prev">Página anterior</string>
+    <string name="widget_next">Próxima página</string>
+    <string name="widget_continue_empty">Abra uma nota para ela aparecer aqui.</string>
+    <string name="widget_config_title">Escolha a página do widget</string>
+    <string name="widget_config_done">Colocar no widget</string>
+    <string name="picker_no_notes">Nenhuma nota encontrada. Abra o app e escolha a pasta das notas.</string>
+    <string name="picker_choose_note">Escolha a nota</string>
+    <string name="picker_locked">Bloqueada</string>
+    <string name="picker_other_note">Outra nota</string>
+    <string name="pick_page">Escolher página</string>
+    <string name="pinned_page_now">Agora: %1$s, página %2$d</string>
+    <string name="wallpaper_title">Papel de parede</string>
+    <string name="wallpaper_sub">Uma página como papel de parede da tela inicial, da tela de bloqueio ou das duas. Ele se atualiza sozinho quando a nota muda.</string>
+    <string name="wallpaper_home">Tela inicial</string>
+    <string name="wallpaper_lock">Tela de bloqueio</string>
+    <string name="wallpaper_both">As duas</string>
+    <string name="wallpaper_apply">Aplicar</string>
+    <string name="wallpaper_stop">Parar de atualizar</string>
+    <string name="wallpaper_confirm_title">Trocar o papel de parede?</string>
+    <string name="wallpaper_confirm_text">O papel de parede atual será trocado pela página %2$d de \"%1$s\".</string>
+    <string name="wallpaper_applied">Papel de parede aplicado.</string>
+    <string name="wallpaper_failed">Não foi possível trocar o papel de parede.</string>
+    <string name="pin_notification_title">Notificação fixa</string>
+    <string name="pin_notification_sub">Uma página sempre à mão na barra de notificações (e na tela de bloqueio, se o aparelho mostrar).</string>
+    <string name="pin_notification_show">Mostrar na notificação</string>
+    <string name="pin_notification_remove">Tirar a notificação</string>
+    <string name="pin_notification_channel">Página fixa</string>
+    <string name="pin_notification_text">Página %d · toque para abrir</string>
+    <string name="pin_notification_denied">Sem permissão de notificações, a página não pode aparecer.</string>
+</resources>

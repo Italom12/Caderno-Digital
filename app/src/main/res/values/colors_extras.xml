@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores dos widgets (tema claro); o escuro fica em values-night/colors_extras.xml. -->
+<resources>
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_border">#1A000000</color>
+    <color name="widget_text">#FF0B0B0C</color>
+    <color name="widget_text_dim">#FF6B6B70</color>
+    <color name="widget_surface">#FFF2F2F4</color>
+</resources>
