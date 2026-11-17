@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.ManageSearch
@@ -151,6 +152,23 @@ fun NoteAiSheet(editor: Editor) {
                             run { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                         }
                     }
+                    // Solucionador de matemática: a escrita é lida no aparelho e vai para o diálogo, onde pode ser corrigida.
+                    if (t.traces.isNotEmpty() || t.text != null) {
+                        AiRow(Icons.Rounded.Calculate, stringResource(R.string.mat_resolver_ia), stringResource(R.string.mat_resolver_ia_sub)) {
+                            run {
+                                if (t.traces.isEmpty()) {
+                                    com.app.cadernodigital.ui.matematica.Matematica.abrirSolucionador(t.editor, t.pageIndex, t.bounds, t.text.orEmpty())
+                                } else {
+                                    flow.withInkModel {
+                                        flow.phase = AiPhase.Working(t.editor.appCtx.getString(R.string.ia_working_ink))
+                                        val lido = OnDeviceAi.recognizeInk(t.traces).replace('\n', ' ')
+                                        flow.phase = null
+                                        com.app.cadernodigital.ui.matematica.Matematica.abrirSolucionador(t.editor, t.pageIndex, t.bounds, lido)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if (t.text != null) {
                         AiRow(Icons.Rounded.Translate, stringResource(R.string.ia_note_translate)) { run { flow.openTranslate(t.text) } }
                     }
@@ -163,6 +181,7 @@ fun NoteAiSheet(editor: Editor) {
         )
     }
 
+    com.app.cadernodigital.ui.matematica.MatematicaHost(editor)
     AiFlowHost(
         flow,
         onInsertText = { text -> active?.let { it.editor.aiInsertText(text, it.pageIndex, it.bounds) } },
