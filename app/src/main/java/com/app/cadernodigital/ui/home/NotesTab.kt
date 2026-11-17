@@ -83,6 +83,7 @@ import com.app.cadernodigital.R
 import com.app.cadernodigital.ui.Editor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Timeline
 import com.app.cadernodigital.ui.rememberThumb
 import com.app.cadernodigital.ui.theme.LocalPalette
 import com.app.cadernodigital.ui.theme.toComposeColor
@@ -107,7 +108,9 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
         return
     }
     val palette = LocalPalette.current
-    var list by rememberSaveable { mutableStateOf(false) }
+    // 0 = cartões, 1 = lista, 2 = linha do tempo (lista agrupada por mês).
+    var view by rememberSaveable { mutableStateOf(0) }
+    val list = view != 0
     var dissolving by remember { mutableStateOf(setOf<String>()) }
     val scope = rememberCoroutineScope()
     val trashedMsg = stringResource(R.string.home_moved_to_trash)
@@ -150,7 +153,7 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
                     Text(stringResource(R.string.home_recent_title), color = palette.text.toComposeColor(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.home_recent_sub, data?.docs?.size ?: 0), color = palette.textDim.toComposeColor(), fontSize = 13.sp)
                 }
-                ViewSwitch(list) { list = it }
+                ViewSwitch(view) { view = it }
             }
         }
         if (data != null && docs.isEmpty()) {
@@ -161,7 +164,14 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
                 ) { Text(stringResource(R.string.home_empty), color = palette.textDim.toComposeColor(), fontSize = 14.sp) }
             }
         }
-        items(docs, key = { it.entry.documentUri }) { doc ->
+        // Linha do tempo: um título de mês antes da primeira nota de cada mês.
+        val monthOf = { d: HomeDoc -> java.time.Instant.ofEpochMilli(d.entry.modified).atZone(java.time.ZoneId.systemDefault()).let { it.year * 100 + it.monthValue } }
+        docs.forEachIndexed { i, doc ->
+          if (view == 2 && (i == 0 || monthOf(docs[i - 1]) != monthOf(doc))) {
+            val ym = monthOf(doc)
+            item(span = { GridItemSpan(maxLineSpan) }, key = "mes-$ym") { TimelineHeader(ym / 100, ym % 100) }
+          }
+          item(key = doc.entry.documentUri) {
             DissolveBox(
                 active = doc.entry.documentUri in dissolving,
                 onDone = {
@@ -188,6 +198,7 @@ fun NotesTab(editor: Editor, data: HomeData?, actions: HomeActions, onNew: () ->
                     },
                 )
             }
+          }
         }
     }
 }
@@ -387,15 +398,16 @@ private fun GoalMetric(modifier: Modifier, done: Int, goal: Int) {
 
 /** Alternar cartões/lista: uma pílula que desliza com mola. */
 @Composable
-private fun ViewSwitch(list: Boolean, onChange: (Boolean) -> Unit) {
+private fun ViewSwitch(view: Int, onChange: (Int) -> Unit) {
     val palette = LocalPalette.current
     val segW = 84.dp
-    val x by animateDpAsState(if (list) segW else 0.dp, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium), label = "pílula")
+    val x by animateDpAsState(segW * view, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium), label = "pílula")
     Box(Modifier.clip(CircleShape).background(palette.surface.toComposeColor()).border(1.dp, palette.border.toComposeColor(), CircleShape).padding(4.dp)) {
         Box(Modifier.offset(x = x).size(segW, 36.dp).shadow(4.dp, CircleShape).clip(CircleShape).background(palette.bg.toComposeColor()))
         Row {
-            Segment(Icons.Rounded.GridView, stringResource(R.string.home_view_cards), !list, segW) { onChange(false) }
-            Segment(Icons.Rounded.ViewAgenda, stringResource(R.string.home_view_list), list, segW) { onChange(true) }
+            Segment(Icons.Rounded.GridView, stringResource(R.string.home_view_cards), view == 0, segW) { onChange(0) }
+            Segment(Icons.Rounded.ViewAgenda, stringResource(R.string.home_view_list), view == 1, segW) { onChange(1) }
+            Segment(Icons.Rounded.Timeline, stringResource(R.string.home_view_timeline), view == 2, segW) { onChange(2) }
         }
     }
 }
@@ -588,3 +600,19 @@ private fun PlannerButton() {
 /** O editor e o "abrir arquivo" para os botões do painel, sem passar por todos os parâmetros. */
 val LocalHomeEditor = androidx.compose.runtime.staticCompositionLocalOf<Editor?> { null }
 val LocalHomeOpen = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/** O título de um mês na linha do tempo: um ponto na linha e "novembro de 2026". */
+@Composable
+private fun TimelineHeader(year: Int, month: Int) {
+    val palette = LocalPalette.current
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(palette.text.toComposeColor()))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(R.string.home_timeline_month, com.app.cadernodigital.core.template.PlannerGen.monthName(month).lowercase(), year),
+            color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(palette.border.toComposeColor()))
+    }
+}
