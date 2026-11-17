@@ -221,7 +221,7 @@ object FocusTimer {
 
     // ---- Pílula dentro da nota ---------------------------------------------------------------
 
-    fun pillSpot(ctx: Context): Pair<Float, Float> = prefs(ctx).let { it.getFloat(KEY_PILL_X, 0.5f) to it.getFloat(KEY_PILL_Y, 0.06f) }
+    fun pillSpot(ctx: Context): Pair<Float, Float> = prefs(ctx).let { it.getFloat(KEY_PILL_X, 0.5f) to it.getFloat(KEY_PILL_Y, 0.8f) }
 
     fun savePillSpot(ctx: Context, x: Float, y: Float) {
         prefs(ctx).edit().putFloat(KEY_PILL_X, x).putFloat(KEY_PILL_Y, y).apply()

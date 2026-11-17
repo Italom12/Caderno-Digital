@@ -185,7 +185,7 @@
     <string name="favorite_page_n">Página %1$d</string>
     <string name="tab_close">Fechar aba</string>
     <string name="pref_note_tabs">Mostrar as abas das notas abertas</string>
-    <string name="home_metric_goal_done">notas editadas · meta de %1$d batida</string>
+    <string name="home_metric_goal_done">editadas · meta %1$d ✓</string>
     <!-- Marcador de leitura -->
     <string name="marker_toggle">Marcador de leitura</string>
     <string name="marker_go">Ir para o marcador · página %1$d</string>

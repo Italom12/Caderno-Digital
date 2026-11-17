@@ -4658,7 +4658,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val doc = Document(dpi = dpi).also { it.created = System.currentTimeMillis() }
         stampNewNoteDefaults(doc)
         doc.templates = doc.templates + pages.associate { it.key to it.json }
-        pages.forEach { p -> doc.pages.add(Page(w, h, style = PageStyle().withTemplate(null, p.key))) }
+        pages.forEach { p -> doc.pages.add(Page(w, h, style = PageStyle(template = p.key))) }
         return createNoteFile(treeUri, parentId, name) { codec.write(doc, it) }
     }
 

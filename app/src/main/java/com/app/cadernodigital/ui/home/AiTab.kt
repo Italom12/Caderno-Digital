@@ -63,14 +63,10 @@ import com.app.cadernodigital.ui.theme.LocalPalette
 import com.app.cadernodigital.ui.theme.toComposeColor
 import kotlin.random.Random
 
-/** Aba IA: escolher notas e o nível do assistente (cérebro deslizante). A IA no aparelho chega na Fase 3. */
+/** Aba IA: as ferramentas do ML Kit no aparelho e o assistente com o modelo local. */
 @Composable
 fun AiTab(data: HomeData?, onOpenPage: ((uri: String, page: Int) -> Unit)? = null) {
     val palette = LocalPalette.current
-    val levels = stringArrayResource(R.array.home_ai_levels)
-    var level by remember { mutableIntStateOf(1) }
-    val docs = data?.byRecent?.take(12).orEmpty()
-    var picked by remember(data) { mutableStateOf(docs.take(2).map { it.entry.documentUri }.toSet()) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = NAV_SPACE + 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -89,36 +85,7 @@ fun AiTab(data: HomeData?, onOpenPage: ((uri: String, page: Int) -> Unit)? = nul
             // Ferramentas do ML Kit no aparelho (escrita → texto, busca, OCR, formas, traduzir, remover fundo).
             com.app.cadernodigital.ui.ai.AiToolsPanel(onOpenPage)
             Text(stringResource(R.string.ia_assistant_section), color = palette.text.toComposeColor(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            if (docs.isNotEmpty()) {
-                Text(stringResource(R.string.home_ai_pick, picked.size), color = palette.textDim.toComposeColor(), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    docs.forEach { d ->
-                        val on = d.entry.documentUri in picked
-                        Row(
-                            Modifier.clip(CircleShape).background(if (on) palette.text.toComposeColor() else palette.surface.toComposeColor())
-                                .border(1.dp, if (on) Color.Transparent else palette.border.toComposeColor(), CircleShape)
-                                .clickable { picked = if (on) picked - d.entry.documentUri else picked + d.entry.documentUri }
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (on) {
-                                Icon(Icons.Rounded.Check, null, tint = palette.bg.toComposeColor(), modifier = Modifier.size(14.dp))
-                                Spacer(Modifier.size(4.dp))
-                            }
-                            Text(
-                                com.app.cadernodigital.core.util.DocumentKind.stripSuffix(d.entry.name),
-                                color = if (on) palette.bg.toComposeColor() else palette.textDim.toComposeColor(), fontSize = 13.sp, maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            }
             com.app.cadernodigital.ui.ai.AssistenteCartao(data)
-            BrainSlider(level, levels, onChange = { level = it })
-            Box(Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).background(palette.text.toComposeColor().copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.home_ai_generate, levels[level]), color = palette.bg.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Text(stringResource(R.string.home_ai_soon), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
         }
     }
 }

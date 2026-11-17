@@ -69,18 +69,24 @@ class NotePageWidget : GlanceAppWidget() {
             if (pin == null || locked) null to 0
             else runCatching { PageImages.page(context, pin.uri, pin.page, WIDGET_PAGE_PX) to PageImages.pageCount(context, pin.uri) }.getOrDefault(null to 0)
         }
-        provideContent { PageContent(context, pin, bmp, count, locked) }
+        provideContent { PageContent(context, pin, bmp, count, locked, appWidgetId) }
     }
 }
 
 @Composable
-private fun PageContent(ctx: Context, pin: PagePin?, bmp: Bitmap?, count: Int, locked: Boolean) {
+private fun PageContent(ctx: Context, pin: PagePin?, bmp: Bitmap?, count: Int, locked: Boolean, appWidgetId: Int) {
     Column(
         GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg)).cornerRadius(24.dp).padding(10.dp),
     ) {
+        // Sem nota escolhida, um toque abre a escolha (o widget fixado pelo app não passa pela configuração).
         val open = pin?.let { actionStartActivity(OpenNoteRequest.intent(ctx, it.uri, it.page)) }
+            ?: actionStartActivity(
+                android.content.Intent(ctx, WidgetConfigActivity::class.java)
+                    .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
         Box(
-            GlanceModifier.defaultWeight().fillMaxWidth().cornerRadius(16.dp).let { m -> if (open != null) m.clickable(open) else m },
+            GlanceModifier.defaultWeight().fillMaxWidth().cornerRadius(16.dp).clickable(open),
             contentAlignment = Alignment.Center,
         ) {
             when {

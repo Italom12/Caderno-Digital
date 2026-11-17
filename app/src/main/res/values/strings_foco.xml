@@ -82,7 +82,7 @@
     <string name="focus_stat_today">Hoje</string>
     <string name="focus_stat_week">Esta semana</string>
     <string name="focus_stat_month">Este mês</string>
-    <string name="focus_stat_sessions">%1$d sessões</string>
+    <string name="focus_stat_sessions">Sessões: %1$d</string>
     <string name="focus_streak">Sequência: %1$d %2$s</string>
     <string name="focus_streak_best">Melhor sequência: %1$d %2$s</string>
     <string name="focus_day">dia</string>
