@@ -26,3 +26,10 @@
 # --- PDFium JNI ---------------------------------------------------------------------------------
 # pdf_jni.cpp reads CancelToken.isCancelled by name while a render runs.
 -keepclassmembers class com.app.cadernodigital.platform.CancelToken { boolean isCancelled; }
+
+# --- MediaPipe LLM Inference (LLM local) ---------------------------------------------------------
+# O motor nativo chama classes Java e protos por nome; mantém tudo dele inteiro.
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-dontwarn com.google.mediapipe.**
+-dontwarn com.google.protobuf.**

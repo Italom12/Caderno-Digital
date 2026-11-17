@@ -110,6 +110,7 @@ fun AiTab(data: HomeData?) {
                     }
                 }
             }
+            com.app.cadernodigital.ui.ai.AssistenteCartao(data)
             BrainSlider(level, levels, onChange = { level = it })
             Box(Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).background(palette.text.toComposeColor().copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.home_ai_generate, levels[level]), color = palette.bg.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)

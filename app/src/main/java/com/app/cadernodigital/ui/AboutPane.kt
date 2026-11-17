@@ -143,6 +143,7 @@ fun AboutPane() {
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.about_libraries), color = palette.textDim.toComposeColor(), fontSize = 12.sp, lineHeight = 16.sp)
+                Text(stringResource(R.string.ia_creditos), color = palette.textDim.toComposeColor(), fontSize = 12.sp, lineHeight = 16.sp)
             }
         }
     }
