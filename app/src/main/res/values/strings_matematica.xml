@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Solucionador de matemática -->
+    <string name="mat_resolver_titulo">Resolver conta</string>
+    <string name="mat_resolver_menu">Resolver conta…</string>
+    <string name="mat_resolver_ia">Resolver conta (matemática)</string>
+    <string name="mat_resolver_ia_sub">Reconhece a escrita e resolve com passo a passo</string>
+    <string name="mat_campo">Conta ou equação</string>
+    <string name="mat_campo_exemplo">Ex.: 2 + 3 × 4, 2x + 3 = 7, x² − 5x + 6 = 0</string>
+    <string name="mat_graus">Graus</string>
+    <string name="mat_radianos">Radianos</string>
+    <string name="mat_passo_a_passo">Passo a passo</string>
+    <string name="mat_inserir_texto">Inserir como texto</string>
+    <string name="mat_inserir_formula">Inserir como fórmula</string>
+    <string name="mat_copiar">Copiar</string>
+    <string name="mat_copiado">Resultado copiado</string>
+    <string name="mat_fechar">Fechar</string>
+    <string name="mat_inserido">Inserido na página</string>
+    <string name="mat_reconhecido_vazio">Não consegui ler a conta escrita. Digite-a no campo.</string>
+    <string name="mat_dica">Funciona no aparelho, sem internet: contas, potências, raízes, sen/cos/tg, log, porcentagem e equações de 1º e 2º grau em x.</string>
+
+    <!-- Respostas -->
+    <string name="mat_resp_conta">= %1$s</string>
+    <string name="mat_resp_fracao">= %1$s (fração: %2$s)</string>
+    <string name="mat_resp_verdadeiro">Verdadeiro: os dois lados dão %1$s</string>
+    <string name="mat_resp_falso">Falso: os dois lados não são iguais</string>
+    <string name="mat_resp_x">x = %1$s</string>
+    <string name="mat_resp_x1x2">x₁ = %1$s   ·   x₂ = %2$s</string>
+    <string name="mat_resp_sem_raiz">Sem raízes reais (Δ &lt; 0)</string>
+    <string name="mat_resp_identidade">Qualquer número serve para x</string>
+    <string name="mat_resp_impossivel">Nenhum número serve para x</string>
+    <string name="mat_texto_conta">%1$s = %2$s</string>
+    <string name="mat_texto_equacao">%1$s → %2$s</string>
+
+    <!-- Passos -->
+    <string name="mat_op_soma">Soma</string>
+    <string name="mat_op_subtracao">Subtração</string>
+    <string name="mat_op_multiplicacao">Multiplicação</string>
+    <string name="mat_op_divisao">Divisão</string>
+    <string name="mat_op_potencia">Potência</string>
+    <string name="mat_op_raiz">Raiz</string>
+    <string name="mat_op_funcao">Função</string>
+    <string name="mat_op_porcentagem">Porcentagem</string>
+    <string name="mat_op_fatorial">Fatorial</string>
+    <string name="mat_op_constante">Valor da constante</string>
+    <string name="mat_op_sinal">Sinal</string>
+    <string name="mat_passo_operacao">%1$s: %2$s</string>
+    <string name="mat_passo_fica">Fica: %1$s</string>
+    <string name="mat_passo_igualar">Sem sinal de igual, a expressão com x é igualada a zero: %1$s</string>
+    <string name="mat_passo_forma0">Passando tudo para o lado esquerdo, o x some: %1$s</string>
+    <string name="mat_passo_forma1">Passe tudo para o lado esquerdo e junte os termos (equação de 1º grau): %1$s</string>
+    <string name="mat_passo_forma2">Passe tudo para o lado esquerdo e junte os termos (equação de 2º grau): %1$s</string>
+    <string name="mat_passo_isolar">Passe o número para o outro lado trocando o sinal: %1$s</string>
+    <string name="mat_passo_dividir">Divida pelo número que multiplica o x: %1$s = %2$s</string>
+    <string name="mat_passo_coef">Coeficientes: a = %1$s, b = %2$s, c = %3$s</string>
+    <string name="mat_passo_delta">Calcule o discriminante: %1$s = %2$s</string>
+    <string name="mat_passo_delta_neg">Como Δ é negativo, não há raiz real (as raízes complexas são %1$s).</string>
+    <string name="mat_passo_raiz_dupla">Como Δ = 0, há uma raiz só: %1$s = %2$s</string>
+    <string name="mat_passo_bhaskara">Fórmula de Bhaskara: %1$s</string>
+    <string name="mat_passo_raiz">x%1$s = %2$s = %3$s</string>
+    <string name="mat_passo_identidade">Sobrou 0 = 0, que é sempre verdade: qualquer x serve.</string>
+    <string name="mat_passo_impossivel">Sobrou um número diferente de zero igual a zero, o que nunca acontece: nenhum x serve.</string>
+
+    <!-- Erros -->
+    <string name="mat_erro_vazia">Escreva uma conta.</string>
+    <string name="mat_erro_sintaxe">A conta está incompleta ou com um sinal fora do lugar.</string>
+    <string name="mat_erro_sintaxe_em">A conta está incompleta ou com um sinal fora do lugar (perto de \"%1$s\").</string>
+    <string name="mat_erro_parenteses">Os parênteses não fecham.</string>
+    <string name="mat_erro_desconhecido">Não reconheci \"%1$s\". Use números, x, + − × ÷ ^ √ %%, π, sen, cos, tg, log, ln.</string>
+    <string name="mat_erro_div_zero">Divisão por zero não existe.</string>
+    <string name="mat_erro_raiz_negativa">Raiz par de número negativo não é um número real.</string>
+    <string name="mat_erro_log">Logaritmo só existe para números maiores que zero.</string>
+    <string name="mat_erro_dominio">Essa conta não existe nos números reais (fora do domínio da função).</string>
+    <string name="mat_erro_fatorial">Fatorial só existe para números inteiros a partir de zero.</string>
+    <string name="mat_erro_grande">O resultado é grande demais para calcular.</string>
+    <string name="mat_erro_grau">Por enquanto só resolvo equações de 1º e 2º grau.</string>
+    <string name="mat_erro_nao_polinomial">Só resolvo equações em que x aparece somado, multiplicado ou ao quadrado (sem x no denominador, em raízes ou funções).</string>
+    <string name="mat_erro_iguais">Use só um sinal de igual.</string>
+
+    <!-- Fórmula LaTeX -->
+    <string name="mat_formula_titulo">Inserir fórmula</string>
+    <string name="mat_formula_menu">Fórmula (LaTeX)…</string>
+    <string name="mat_formula_campo">Fórmula em LaTeX</string>
+    <string name="mat_formula_exemplo">Ex.: \\frac{a}{b} + \\sqrt{x^2 + 1}</string>
+    <string name="mat_formula_previa">Prévia</string>
+    <string name="mat_formula_erro">A fórmula tem um erro e não pode ser desenhada.</string>
+    <string name="mat_formula_vazia">A prévia aparece aqui.</string>
+    <string name="mat_formula_inserir">Inserir</string>
+    <string name="mat_formula_dica">Com o cursor num texto da página, a fórmula entra no texto (e pode ser editada tocando nela). Fora do texto, entra como imagem.</string>
+    <string name="mat_formula_falhou">Não consegui desenhar a fórmula.</string>
+
+    <!-- Enviar para o NotebookLM -->
+    <string name="nlm_menu">Enviar para o NotebookLM…</string>
+    <string name="nlm_titulo">Enviar para o NotebookLM</string>
+    <string name="nlm_explicacao">O Caderno Digital gera um arquivo da nota e abre o compartilhamento do Android. No NotebookLM, a nota entra como fonte de um caderno seu. Nada é enviado sem você confirmar no app dele.</string>
+    <string name="nlm_instalado">O app NotebookLM está instalado: o envio abre direto nele.</string>
+    <string name="nlm_nao_instalado">O app NotebookLM não foi encontrado: escolha onde salvar ou com quem compartilhar (por exemplo, o Google Drive, para adicionar depois no NotebookLM).</string>
+    <string name="nlm_pdf">Como PDF</string>
+    <string name="nlm_pdf_sub">Recomendado: páginas, escrita à mão e texto do PDF</string>
+    <string name="nlm_texto">Como texto</string>
+    <string name="nlm_texto_sub">Só o texto digitado e a escrita já reconhecida</string>
+    <string name="nlm_compartilhar_titulo">Enviar \"%1$s\"</string>
+    <string name="nlm_falhou">Não consegui preparar a nota para o NotebookLM.</string>
+
+    <!-- PDF com senha -->
+    <string name="pdfs_titulo">PDF com senha</string>
+    <string name="pdfs_explicacao">\"%1$s\" é protegido por senha. Digite a senha para abrir. A nota guarda uma cópia sem senha; o arquivo original não muda e a senha não é guardada.</string>
+    <string name="pdfs_campo">Senha do PDF</string>
+    <string name="pdfs_salvar_copia">Salvar também uma cópia do PDF sem senha</string>
+    <string name="pdfs_abrir">Abrir</string>
+    <string name="pdfs_errada">Senha errada. Tente de novo.</string>
+    <string name="pdfs_falhou">Não consegui abrir esse PDF.</string>
+    <string name="pdfs_abrindo">Abrindo…</string>
+    <string name="pdfs_copia_salva">Cópia sem senha salva</string>
+    <string name="pdfs_copia_nome">%1$s (sem senha).pdf</string>
+</resources>

@@ -51,6 +51,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -694,6 +696,8 @@ private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhot
             InsertRow(XnotesIcons.paste, stringResource(R.string.paste_image)) { editor.pasteImage() },
             InsertRow(XnotesIcons.sticker, stringResource(R.string.stickers), more = true) { stickersOpen = true },
             InsertRow(XnotesIcons.sticker, stringResource(R.string.org_postit), more = true) { postItOpen = true },
+            InsertRow(androidx.compose.material.icons.Icons.Rounded.Functions, stringResource(R.string.mat_formula_menu)) { com.app.cadernodigital.ui.matematica.Matematica.abrirFormula(editor) },
+            InsertRow(androidx.compose.material.icons.Icons.Rounded.Calculate, stringResource(R.string.mat_resolver_menu)) { com.app.cadernodigital.ui.matematica.Matematica.abrirSolucionador(editor) },
         ),
         onAudioFromFile = onInsertAudio,
         onRecord = onRecordAudio,

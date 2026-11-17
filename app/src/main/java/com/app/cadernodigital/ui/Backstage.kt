@@ -1961,6 +1961,8 @@ private fun ExplorerSection(
         ) { coverBatch = null }
     }
     val pendingImport = editor.pendingImport
+    // PDF com senha: pede a senha na hora (ui/unlock/PdfSenhaDialog.kt).
+    com.app.cadernodigital.ui.unlock.PdfSenhaHost(editor)
     // Clear any stale error when a fresh name dialog opens for a new operation.
     LaunchedEffect(createMode, pendingImport) { fieldError = null }
     // A new note gets the full-screen New note; it opens once it is made.
@@ -2022,6 +2024,11 @@ private fun ExplorerSection(
                         val uri = editor.commitImportAsync(root, currentDocId, n)
                         when {
                             uri != null -> refreshKey++
+                            editor.pendingImport != null && editor.lastImportError == PdfOpenError.PASSWORD -> {
+                                val pdf = editor.pendingImport!!
+                                editor.cancelImport()
+                                com.app.cadernodigital.ui.unlock.PdfSenha.pedir(pdf.uri, n, root, currentDocId) { refreshKey++ }
+                            }
                             editor.pendingImport != null -> fieldError = context.getString( // genuine failure; keep the prompt
                                 if (editor.lastImportError == PdfOpenError.PASSWORD) R.string.err_pdf_password else R.string.err_save_that_note,
                             )

@@ -53,7 +53,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Galeria de conteúdo (Armazenamento → Galeria de conteúdo): imagens, áudios, PDFs e links de todas as notas, com filtros, busca e toque abrindo a nota na página; leitura em segundo plano com cache. (1.3)
 - [x] Linha do tempo (aba Notas) e duas notas lado a lado (explorador → selecionar 2 notas → "Abrir lado a lado", tela dividida do editor). (1.3)
 - [x] PDF: grifar/sublinhar/riscar/ondulado no texto, comentário (nota) em cada marcação, filtros de cor só na exibição (inverter, sépia, contraste, brilho, manter imagens) — já vinham do xnotes; desbloquear PDFs em lote (Perfil → Desbloquear PDFs). (6)
-- [ ] PDF: ao abrir um PDF com senha, pedir a senha na hora e oferecer salvar a versão desbloqueada; nota adesiva solta no PDF (fora de uma marcação). (6)
+- [x] PDF com senha ao importar: pede a senha na hora (em vez de recusar), cria a nota com a cópia desbloqueada (original intacto, senha não guardada) e oferece salvar também a cópia sem senha. (6)
+- [ ] PDF: senha ao inserir páginas de outro PDF numa nota (ainda só avisa); nota adesiva solta no PDF fora de uma marcação (o motor de marcações é preso ao texto; por ora, usar os post-its). (6)
 - [x] Formas com preenchimento liso/transparente (xnotes), **degradê** (linear e radial) e **padrões** (hachura, xadrez, pontos, grade), editáveis depois na seleção; agrupar/desagrupar elementos (xnotes). (4)
 - [x] Guias inteligentes: ímã de alinhamento a bordas/centros dos outros elementos e da página ao mover e redimensionar; ângulos de 45° ao girar. (3.6)
 - [ ] Guias inteligentes: espaçamento igual com medida, mesmo tamanho, margens; degradê/padrão desenhados na tela infinita. (3.6, 4)
@@ -75,8 +76,9 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Ditado inteligente. (9)
 - [x] Gravar aula com transcrição ao vivo + resumos. (9)
 - [x] LLM local: resumir, corrigir, formatar, "Pergunte às suas notas", flashcards/simulados, mapa mental. (10)
-- [ ] Solucionador de matemática; fórmulas LaTeX. (10, 4)
-- [ ] Enviar para o NotebookLM. (10)
+- [x] Solucionador de matemática no aparelho: pelo laço (lê a escrita com o ML Kit) ou Inserir → Resolver conta; contas, potências, raízes, trigonometria (graus/radianos), log, %, fatorial e equações de 1º e 2º grau (Bhaskara) com passo a passo em pt-BR; insere como texto ou fórmula. Fórmulas LaTeX: Inserir → Fórmula (LaTeX) com atalhos e prévia (com o cursor no texto digitado vira fórmula editável; fora dele, imagem). (10, 4)
+- [ ] Solucionador: grau 3+, sistemas, x em funções/denominador e casos complexos pelo LLM local; editar depois uma fórmula inserida como imagem. (10, 4)
+- [x] Enviar para o NotebookLM (explorador → Compartilhar → "Enviar para o NotebookLM…"): PDF ou texto pelo compartilhamento do Android, direto no app oficial quando instalado; sem API nem cliente não oficial. (10)
 
 ## Fase 4 — Importação e extras
 - [x] Assistente "Importar de outro app": Keep (Takeout → notas rápidas), Evernote (.enex), Notion/Obsidian/Logseq (Markdown/HTML zip, mantém pastas), Joplin (.jex), PDF, Word, PowerPoint, TXT; pula duplicados. (12.2)
