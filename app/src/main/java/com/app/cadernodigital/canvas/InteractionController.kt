@@ -361,6 +361,7 @@ class InteractionController(
     private var snapRunStartEdge: Pt? = null         // start of the current engaged run, on the edge (viewport)
     private var snapCurrentEdge: Pt? = null          // current point on the edge (viewport)
     private var snapPenViewport: Pt? = null          // actual (unprojected) pen, for readout placement
+    private var snapEdgeIndex = -1                   // edge of a finite tool (set square/protractor) being ridden
 
     // MAGIC WAND (ephemeral "disappearing ink"; no model/undo/cache/save state)
     private var wandMode = false
@@ -865,6 +866,7 @@ class InteractionController(
                 when (btn) {
                     RulerButton.LOCK_POS -> ruler.lockPosition = !ruler.lockPosition
                     RulerButton.LOCK_ANGLE -> ruler.lockAngle = !ruler.lockAngle
+                    RulerButton.KIND -> ruler.kind = ruler.kind.next()
                 }
                 mode = PointerMode.IDLE
                 requestRender()
@@ -876,7 +878,11 @@ class InteractionController(
             val moveHalf =
                 if (toolType == MotionEvent.TOOL_TYPE_STYLUS) (ruler.thicknessPx / 2.0 - band).coerceAtLeast(0.0)
                 else ruler.thicknessPx / 2.0
-            if (abs(ruler.signedAcross(v)) <= moveHalf) {
+            val onBody = if (ruler.kind.finite) {
+                ruler.finiteContains(v) &&
+                    (toolType != MotionEvent.TOOL_TYPE_STYLUS || ruler.edges().all { ruler.distanceTo(it, v) > band })
+            } else abs(ruler.signedAcross(v)) <= moveHalf
+            if (onBody) {
                 if (ruler.lockPosition) {
                     mode = PointerMode.IDLE // locked: swallow so it neither pans nor draws under the ruler
                 } else {
@@ -4761,7 +4767,9 @@ class InteractionController(
     }
 
     /** How far the rotation handles sit from the ruler centre (kept on-screen). */
-    private fun rulerHandleDist(): Double = 0.30 * minOf(state.viewportW, state.viewportH).toDouble()
+    private fun rulerHandleDist(): Double =
+        if (ruler.kind.finite) ruler.reachPx() + ruler.handleRadiusPx() * 2.2
+        else 0.30 * minOf(state.viewportW, state.viewportH).toDouble()
 
     /** Drag a rotation handle: spin the ruler about its centre so the grabbed handle tracks the pointer. */
     private fun updateRulerRotate(e: MotionEvent) {
@@ -4781,6 +4789,7 @@ class InteractionController(
      */
     private fun magnetize(vp: Pt): Pt {
         if (!ruler.visible) return vp
+        if (ruler.kind.finite) return magnetizeFinite(vp)
         val ht = ruler.thicknessPx / 2.0
         val band = RULER_SNAP_DP * state.devicePxPerDp
         val across = ruler.signedAcross(vp)
@@ -4811,10 +4820,49 @@ class InteractionController(
         return edge
     }
 
+    /**
+     * The magnet of a set square or protractor: the pen engages the nearest side (or the arc) once
+     * within the snap band of it — or anywhere over the body — and rides it, clamped on, until it
+     * retreats outward past the band or slides off the edge's ends.
+     */
+    private fun magnetizeFinite(vp: Pt): Pt {
+        val band = RULER_SNAP_DP * state.devicePxPerDp
+        val edges = ruler.edges()
+        var edge = edges.getOrNull(snapEdgeIndex)
+        if (snapEngaged && edge != null) {
+            if (ruler.outwardOffset(edge, vp) > band || ruler.beyondEnds(edge, vp) > band) {
+                snapEngaged = false
+                snapRunStartEdge = null
+                snapCurrentEdge = null
+                snapEdgeIndex = -1
+                edge = null
+            }
+        } else edge = null
+        if (edge == null) {
+            val i = edges.indices.minByOrNull { ruler.distanceTo(edges[it], vp) } ?: return vp
+            if (ruler.distanceTo(edges[i], vp) > band && !ruler.finiteContains(vp)) return vp
+            snapEdgeIndex = i
+            snapEngaged = true
+            edge = edges[i]
+        }
+        snapPenViewport = vp
+        val on = ruler.projectOnEdge(edge, vp)
+        if (snapRunStartEdge == null) snapRunStartEdge = on
+        snapCurrentEdge = on
+        return on
+    }
+
     /** Paint the ruler in viewport space: an infinite frosted band, dual-edge graduations and readouts. */
     private fun drawRuler(r: Renderer) {
         val pal = state.palette
         val density = state.devicePxPerDp
+        if (ruler.kind.finite) {
+            DraftingPainter.paintBody(r, ruler, pal, density, state.zoom, document.dpi)
+            drawRulerButtons(r, pal)
+            drawRulerHandles(r, density, pal)
+            drawFiniteReadout(r, density, pal)
+            return
+        }
         // Visible along-range: project the four viewport corners onto the band's length axis.
         val d = ruler.direction()
         val vw = state.viewportW.toDouble()
@@ -4850,6 +4898,23 @@ class InteractionController(
                 drawReadout(r, "%.1f cm".format(cm), pen + Pt(30.0, -30.0) * density, density, pal)
             }
         }
+    }
+
+    /** While the pen rides a set square: the run's length; on the protractor's arc: the angle swept and the pen's angle. */
+    private fun drawFiniteReadout(r: Renderer, density: Double, pal: Palette) {
+        if (!snapEngaged) return
+        val a = snapRunStartEdge ?: return
+        val b = snapCurrentEdge ?: return
+        val pen = snapPenViewport ?: return
+        val edge = ruler.edges().getOrNull(snapEdgeIndex) ?: return
+        val text = if (edge is RulerEdge.Arc) {
+            val from = ruler.protractorAngleDeg(a)
+            val to = ruler.protractorAngleDeg(b)
+            "%.0f° (%.0f°)".format(to, abs(to - from))
+        } else {
+            "%.1f cm".format(RulerMath.viewportLenToCm(a.distanceTo(b), state.zoom, document.dpi))
+        }
+        drawReadout(r, text, pen + Pt(30.0, -30.0) * density, density, pal)
     }
 
     /** The two rotation handles with permanent angle readouts: counter-clockwise from −x on the +x
@@ -4922,6 +4987,7 @@ class InteractionController(
             val active = when (btn) {
                 RulerButton.LOCK_POS -> ruler.lockPosition
                 RulerButton.LOCK_ANGLE -> ruler.lockAngle
+                RulerButton.KIND -> false
             }
             r.fillCircle(c, radius, pal.menuBg.scaleAlpha(0.95))
             r.strokeEllipse(c, radius, radius, Pen(if (active) pal.text else pal.border, 1.3, cosmetic = true))
@@ -4942,6 +5008,7 @@ class InteractionController(
                     r.strokePolyline(listOf(v, Pt(c.x + s, c.y - s)), pen)
                     r.strokePolyline(arcPolyline(v, s * 0.95, 0.0, -45.0, 6), pen)
                 }
+                RulerButton.KIND -> DraftingPainter.paintKindGlyph(r, c, radius, pen)
             }
         }
     }
