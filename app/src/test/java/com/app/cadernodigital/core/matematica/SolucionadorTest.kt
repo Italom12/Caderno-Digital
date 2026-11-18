@@ -317,9 +317,9 @@ class SolucionadorTest {
     }
 
     @Test fun equacoesQueNaoSabeResolver() {
-        erro(TipoErro.GRAU_ALTO, "x³ = 8")
+        erro(TipoErro.GRAU_ALTO, "x⁴ = 8")
         erro(TipoErro.NAO_POLINOMIAL, "sen(x) = 0")
-        erro(TipoErro.NAO_POLINOMIAL, "1/x = 2")
+        erro(TipoErro.NAO_POLINOMIAL, "raiz(x) = 2")
         erro(TipoErro.NAO_POLINOMIAL, "2^x = 8")
         erro(TipoErro.SINTAXE, "= 3")
         // "=" no fim pede o resultado; com x, a expressão é igualada a zero.

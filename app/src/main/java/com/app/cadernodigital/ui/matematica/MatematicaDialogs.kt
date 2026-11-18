@@ -51,6 +51,15 @@ import com.app.cadernodigital.core.geometry.Rect
 import com.app.cadernodigital.core.matematica.Angulo
 import com.app.cadernodigital.core.matematica.ErroMat
 import com.app.cadernodigital.core.matematica.Passo
+import com.app.cadernodigital.core.matematica.PassoCardano
+import com.app.cadernodigital.core.matematica.PassoDenominador
+import com.app.cadernodigital.core.matematica.PassoDescartada
+import com.app.cadernodigital.core.matematica.PassoDeterminante
+import com.app.cadernodigital.core.matematica.PassoDivisao
+import com.app.cadernodigital.core.matematica.PassoRaizRacional
+import com.app.cadernodigital.core.matematica.PassoSistema
+import com.app.cadernodigital.core.matematica.PassoSistemaSemUnica
+import com.app.cadernodigital.core.matematica.PassoValor
 import com.app.cadernodigital.core.matematica.Solucao
 import com.app.cadernodigital.core.matematica.Solucionador
 import com.app.cadernodigital.core.matematica.TipoErro
@@ -68,7 +77,14 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
 /** Onde o resultado vai: a nota de [editor], a página [pageIndex], logo abaixo de [bounds] (espaço da página). */
-class AlvoMat(val editor: Editor, val pageIndex: Int, val bounds: Rect?, val texto: String)
+class AlvoMat(
+    val editor: Editor,
+    val pageIndex: Int,
+    val bounds: Rect?,
+    val texto: String,
+    /** Reedição: a fórmula (imagem) a trocar pela nova, no mesmo lugar. */
+    val substituir: com.app.cadernodigital.core.model.ImageItem? = null,
+)
 
 /**
  * O solucionador de matemática e o editor de fórmulas LaTeX (seções 4 e 10 da especificação).
@@ -87,6 +103,15 @@ object Matematica {
         formula = AlvoMat(editor, pageIndex, bounds, latex)
     }
 
+    /** Um toque de dedo em [local] da página: numa fórmula inserida como imagem, reabre o editor com o LaTeX dela. */
+    fun tocarFormula(editor: Editor, pageIndex: Int, items: List<com.app.cadernodigital.core.model.CanvasItem>, local: Pt): Boolean {
+        val img = items.lastOrNull { it is com.app.cadernodigital.core.model.ImageItem && it.latex != null && it.contains(local) }
+            as? com.app.cadernodigital.core.model.ImageItem ?: return false
+        if (img.locked) return false
+        formula = AlvoMat(editor, pageIndex, img.bounds(), img.latex.orEmpty(), substituir = img)
+        return true
+    }
+
     /** Tamanho (pt) da fórmula que entra como imagem. */
     private const val TAMANHO_PT = 16.0
 
@@ -99,7 +124,7 @@ object Matematica {
      */
     suspend fun inserirFormula(alvo: AlvoMat, latex: String): Boolean {
         val ed = alvo.editor
-        if (ed.flowEditingActive) {
+        if (ed.flowEditingActive && alvo.substituir == null) {
             ed.flowInsertMath(latex)
             return true
         }
@@ -109,8 +134,10 @@ object Matematica {
                 ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
             }
         } ?: return false
-        ed.insertImageAt(png, pontoAbaixo(alvo), 1.0 / ESCALA_BITMAP)
-        return true
+        val antiga = alvo.substituir
+        val nova = if (antiga != null) ed.replaceImageWith(antiga, png, 1.0 / ESCALA_BITMAP) else ed.insertImageAt(png, pontoAbaixo(alvo), 1.0 / ESCALA_BITMAP)
+        nova?.latex = latex
+        return nova != null
     }
 
     /** Vive mais que o diálogo, que fecha antes de a fórmula ser desenhada. */
@@ -274,10 +301,19 @@ internal fun resposta(ctx: Context, s: Solucao): String = when (s.tipo) {
         ?: ctx.getString(R.string.mat_resp_conta, s.valorTexto)
     TipoSolucao.VERDADEIRO -> ctx.getString(R.string.mat_resp_verdadeiro, s.valorTexto)
     TipoSolucao.FALSO -> ctx.getString(R.string.mat_resp_falso)
-    TipoSolucao.PRIMEIRO_GRAU, TipoSolucao.SEGUNDO_GRAU -> {
+    TipoSolucao.PRIMEIRO_GRAU, TipoSolucao.SEGUNDO_GRAU, TipoSolucao.TERCEIRO_GRAU -> {
         val r = s.raizesTexto
-        if (r.size == 1) ctx.getString(R.string.mat_resp_x, r[0]) else ctx.getString(R.string.mat_resp_x1x2, r[0], r[1])
+        val base = when (r.size) {
+            0 -> ctx.getString(R.string.mat_resp_impossivel)
+            1 -> ctx.getString(R.string.mat_resp_x, r[0])
+            2 -> ctx.getString(R.string.mat_resp_x1x2, r[0], r[1])
+            else -> r.mapIndexed { i, v -> "x${"₁₂₃₄₅₆".getOrElse(i) { ' ' }} = $v" }.joinToString("   ·   ")
+        }
+        if (s.aproximado) ctx.getString(R.string.acab_mat_aproximado, base) else base
     }
+    TipoSolucao.SISTEMA -> s.nomes.indices.joinToString("   ·   ") { "${s.nomes[it]} = ${s.raizesTexto[it]}" }
+    TipoSolucao.SISTEMA_IMPOSSIVEL -> ctx.getString(R.string.acab_mat_sist_impossivel)
+    TipoSolucao.SISTEMA_INDETERMINADO -> ctx.getString(R.string.acab_mat_sist_indeterminado)
     TipoSolucao.SEM_RAIZ_REAL -> ctx.getString(R.string.mat_resp_sem_raiz)
     TipoSolucao.IDENTIDADE -> ctx.getString(R.string.mat_resp_identidade)
     TipoSolucao.IMPOSSIVEL -> ctx.getString(R.string.mat_resp_impossivel)
@@ -315,7 +351,7 @@ internal fun passoTexto(ctx: Context, p: Passo): List<String> = when (p) {
     is Passo.IgualarAZero -> listOf(ctx.getString(R.string.mat_passo_igualar, p.equacao))
     is Passo.FormaGeral -> listOf(
         ctx.getString(
-            when (p.grau) { 0 -> R.string.mat_passo_forma0; 1 -> R.string.mat_passo_forma1; else -> R.string.mat_passo_forma2 },
+            when (p.grau) { 0 -> R.string.mat_passo_forma0; 1 -> R.string.mat_passo_forma1; 2 -> R.string.mat_passo_forma2; else -> R.string.acab_mat_forma3 },
             p.equacao,
         ),
     )
@@ -329,6 +365,15 @@ internal fun passoTexto(ctx: Context, p: Passo): List<String> = when (p) {
     is Passo.Raiz -> listOf(ctx.getString(R.string.mat_passo_raiz, if (p.indice == 1) "₁" else "₂", p.conta, p.valor))
     Passo.Identidade -> listOf(ctx.getString(R.string.mat_passo_identidade))
     Passo.Impossivel -> listOf(ctx.getString(R.string.mat_passo_impossivel))
+    is PassoSistema -> listOf(ctx.getString(R.string.acab_mat_sistema, p.linhas.joinToString("; ")))
+    is PassoDeterminante -> listOf(ctx.getString(R.string.acab_mat_det, p.nome, p.conta, p.valor))
+    is PassoValor -> listOf(ctx.getString(R.string.acab_mat_valor, p.nome, p.conta, p.valor))
+    is PassoSistemaSemUnica -> listOf(ctx.getString(if (p.impossivel) R.string.acab_mat_sist_impossivel else R.string.acab_mat_sist_indeterminado))
+    is PassoRaizRacional -> listOf(ctx.getString(R.string.acab_mat_raiz_racional, p.raiz))
+    is PassoDivisao -> listOf(ctx.getString(R.string.acab_mat_divisao, p.raiz, p.quociente))
+    is PassoCardano -> listOf(ctx.getString(R.string.acab_mat_cardano, p.p, p.q, p.discriminante), ctx.getString(R.string.acab_mat_cardano_raizes, p.raizes))
+    is PassoDenominador -> listOf(ctx.getString(R.string.acab_mat_denominador, p.condicoes, p.equacao))
+    is PassoDescartada -> listOf(ctx.getString(R.string.acab_mat_descartada, p.valor))
 }
 
 internal fun mensagemErro(ctx: Context, e: ErroMat): String = when (e.tipo) {
@@ -342,8 +387,8 @@ internal fun mensagemErro(ctx: Context, e: ErroMat): String = when (e.tipo) {
     TipoErro.FORA_DO_DOMINIO -> ctx.getString(R.string.mat_erro_dominio)
     TipoErro.FATORIAL_INVALIDO -> ctx.getString(R.string.mat_erro_fatorial)
     TipoErro.MUITO_GRANDE -> ctx.getString(R.string.mat_erro_grande)
-    TipoErro.GRAU_ALTO -> ctx.getString(R.string.mat_erro_grau)
-    TipoErro.NAO_POLINOMIAL -> ctx.getString(R.string.mat_erro_nao_polinomial)
+    TipoErro.GRAU_ALTO -> ctx.getString(R.string.acab_mat_erro_grau)
+    TipoErro.NAO_POLINOMIAL -> ctx.getString(R.string.acab_mat_erro_nao_polinomial)
     TipoErro.VARIOS_IGUAIS -> ctx.getString(R.string.mat_erro_iguais)
 }
 
@@ -418,7 +463,7 @@ private fun FormulaDialog(alvo: AlvoMat, onClose: () -> Unit) {
                 val latex = campo.text.trim()
                 onClose()
                 Matematica.inserirFormulaDepois(alvo, latex, inseridoMsg, falhouMsg)
-            }) { Text(stringResource(R.string.mat_formula_inserir)) }
+            }) { Text(stringResource(if (alvo.substituir != null) R.string.acab_mat_formula_atualizar else R.string.mat_formula_inserir)) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.mat_fechar)) } },
     )

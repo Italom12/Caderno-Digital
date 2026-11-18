@@ -393,6 +393,11 @@ class InteractionController(
     private var guides: GuideSet? = null
     private var guideX: Double? = null
     private var guideY: Double? = null
+    /** Os vãos iguais acesos ao mover e as caixas de mesmo tamanho ao redimensionar (guias inteligentes). */
+    private var guideGaps: List<GuideGap> = emptyList()
+    private var guideSameW: Rect? = null
+    private var guideSameH: Rect? = null
+    private var resizeStartBox: Rect? = null
     private var moveStartBox: Rect? = null
 
     // SCREENSHOT (drag a rectangle; on release it stays frozen and offers "copy as image")
@@ -580,6 +585,9 @@ class InteractionController(
     /** Front-buffered wet ink, installed by the host when the device can do it. */
     var frontInk: FrontInk? = null
 
+    /** Previsão do traço (experimental); null com a opção desligada, e então nada muda no caminho da tinta. */
+    var penPrediction: PenPrediction? = null
+
     init {
         state.isLiftedItem = { item ->
             item === editingText || item === editingLabel || item in followed || frontInk?.holding(item) == true ||
@@ -670,6 +678,7 @@ class InteractionController(
     // --- touch entry point ---
 
     fun onTouch(e: MotionEvent): Boolean {
+        penPrediction?.record(e)
         if (touchTakenBack && e.actionMasked != MotionEvent.ACTION_DOWN) return true
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -1311,8 +1320,20 @@ class InteractionController(
             e.getX(idx).toDouble(), e.getY(idx).toDouble(),
             if (drawingIsStylus) e.getPressure(idx).toDouble() else 1.0, e.eventTime, force = false,
         )
+        penPrediction?.let { pp -> frontInk?.predicted = predictedPagePoints(pp) }
         frontInk?.wet(liveStroke, strokePageIndex)
         requestRender()
+    }
+
+    /**
+     * Os pontos previstos da caneta em espaço da página, só para desenhar a ponta no front buffer.
+     * Fora quando a tinta não segue a caneta ao pé da letra (estabilizador, régua) ou não é caneta.
+     */
+    private fun predictedPagePoints(pp: PenPrediction): List<Pt>? {
+        if (!drawingIsStylus || steadier != null || snapEngaged) return null
+        val pi = strokePageIndex ?: return null
+        if (state.pageRects.getOrNull(pi) == null) return null
+        return pp.predicted(drawingPointerId).map { state.toPageSpace(pi, state.viewportToContent(it)) }
     }
 
     private fun addStrokePoint(vx: Double, vy: Double, pressure: Double, timeMs: Long, force: Boolean) {
@@ -1480,6 +1501,8 @@ class InteractionController(
     }
 
     private fun endDraw(e: MotionEvent) {
+        // A ponta prevista sai antes de o traço ser entregue: só o que a caneta fez fica.
+        if (penPrediction != null) frontInk?.dropPrediction()
         // Drop the dwell timer before the final sample so the lift can't re-arm or fire a snap.
         cancelDwell()
         dwellEligible = false
@@ -3750,6 +3773,10 @@ class InteractionController(
     private fun beginGuides() {
         guideX = null
         guideY = null
+        guideGaps = emptyList()
+        guideSameW = null
+        guideSameH = null
+        resizeStartBox = selectionBoundsContent()
         val first = selection.firstOrNull()
         val pr = first?.let { state.pageRects.getOrNull(it.pageIndex) }
         if (first == null || pr == null) {
@@ -3770,6 +3797,10 @@ class InteractionController(
         guides = null
         guideX = null
         guideY = null
+        guideGaps = emptyList()
+        guideSameW = null
+        guideSameH = null
+        resizeStartBox = null
         moveStartBox = null
     }
 
@@ -3780,19 +3811,39 @@ class InteractionController(
     private fun snapMove(raw: Pt): Pt {
         val g = guides ?: return raw
         val box = moveStartBox ?: return raw
-        val s = SmartGuides.snapBox(box.translate(raw.x, raw.y), g, guideTolerance())
+        val tol = guideTolerance()
+        val s = SmartGuides.snapBox(box.translate(raw.x, raw.y), g, tol)
         guideX = s.x
         guideY = s.y
-        return Pt(raw.x + s.dx, raw.y + s.dy)
+        var dx = s.dx
+        var dy = s.dy
+        // Sem alinhamento num eixo, tenta o espaçamento igual nele (com a medida do vão).
+        val gaps = ArrayList<GuideGap>()
+        if (s.x == null) SmartSpacing.snapX(box.translate(raw.x, raw.y + dy), g.boxes, tol)?.let { dx = it.delta; gaps += it.gaps }
+        if (s.y == null) SmartSpacing.snapY(box.translate(raw.x + dx, raw.y), g.boxes, tol)?.let { dy = it.delta; gaps += it.gaps }
+        guideGaps = gaps
+        return Pt(raw.x + dx, raw.y + dy)
     }
 
     /** A alça [content] de um redimensionamento, puxada para a guia mais próxima. */
     private fun snapPointToGuides(content: Pt): Pt {
         val g = guides ?: return content
-        val s = SmartGuides.snapPoint(content, g, guideTolerance())
+        val tol = guideTolerance()
+        val s = SmartGuides.snapPoint(content, g, tol)
         guideX = s.x
         guideY = s.y
-        return Pt(content.x + s.dx, content.y + s.dy)
+        var dx = s.dx
+        var dy = s.dy
+        // Sem alinhamento num eixo, tenta o mesmo tamanho de outro elemento nele.
+        guideSameW = null
+        guideSameH = null
+        val start = resizeStartBox
+        if (start != null) {
+            val z = SmartSpacing.snapSize(Pt(content.x + dx, content.y + dy), start, g.boxes, tol)
+            if (s.x == null && z.sameW != null) { dx += z.dx; guideSameW = z.sameW }
+            if (s.y == null && z.sameH != null) { dy += z.dy; guideSameH = z.sameH }
+        }
+        return Pt(content.x + dx, content.y + dy)
     }
 
     /** As guias acesas, de ponta a ponta da página (coordenadas da tela). */
@@ -3805,6 +3856,28 @@ class InteractionController(
         }
         guideY?.let { y ->
             r.strokePolyline(listOf(state.contentToViewport(Pt(g.extent.x, y)), state.contentToViewport(Pt(g.extent.right, y))), pen)
+        }
+        drawSpacingGuides(r, pen)
+    }
+
+    /** Os vãos iguais (linha com pontas e a medida em cm) e o contorno das caixas de mesmo tamanho. */
+    private fun drawSpacingGuides(r: Renderer, pen: Pen) {
+        val density = state.devicePxPerDp
+        val tick = 5.0 * density
+        for (gap in guideGaps) {
+            val a = if (gap.horizontal) state.contentToViewport(Pt(gap.from, gap.at)) else state.contentToViewport(Pt(gap.at, gap.from))
+            val b = if (gap.horizontal) state.contentToViewport(Pt(gap.to, gap.at)) else state.contentToViewport(Pt(gap.at, gap.to))
+            r.strokePolyline(listOf(a, b), pen)
+            val n = if (gap.horizontal) Pt(0.0, tick) else Pt(tick, 0.0)
+            r.strokePolyline(listOf(a - n, a + n), pen)
+            r.strokePolyline(listOf(b - n, b + n), pen)
+            val cm = RulerMath.contentPxToCm(gap.length, state.document.dpi)
+            drawReadout(r, "%.1f cm".format(cm), Pt((a.x + b.x) / 2.0, (a.y + b.y) / 2.0) + (if (gap.horizontal) Pt(0.0, -12.0 * density) else Pt(22.0 * density, 0.0)), density, state.palette)
+        }
+        for (box in listOfNotNull(guideSameW, guideSameH).distinct()) {
+            val a = state.contentToViewport(Pt(box.x, box.y))
+            val b = state.contentToViewport(Pt(box.right, box.bottom))
+            r.strokeRect(Rect(minOf(a.x, b.x), minOf(a.y, b.y), abs(b.x - a.x), abs(b.y - a.y)), Pen(state.palette.accent, 1.2, cosmetic = true, dashed = true))
         }
     }
 

@@ -51,7 +51,13 @@ sealed interface Passo {
     data object Impossivel : Passo
 }
 
-enum class TipoSolucao { CONTA, VERDADEIRO, FALSO, PRIMEIRO_GRAU, SEGUNDO_GRAU, SEM_RAIZ_REAL, IDENTIDADE, IMPOSSIVEL }
+enum class TipoSolucao {
+    CONTA, VERDADEIRO, FALSO, PRIMEIRO_GRAU, SEGUNDO_GRAU, SEM_RAIZ_REAL, IDENTIDADE, IMPOSSIVEL,
+    /** 3º grau: as raízes reais em [Solucao.raizes] (uma a três). */
+    TERCEIRO_GRAU,
+    /** Sistema linear com uma solução: os valores em [Solucao.raizes], com os nomes em [Solucao.nomes]. */
+    SISTEMA, SISTEMA_IMPOSSIVEL, SISTEMA_INDETERMINADO,
+}
 
 /**
  * O que o solucionador achou. [valor]/[raizes] são os números; [valorTexto]/[raizesTexto] já escritos
@@ -66,6 +72,10 @@ class Solucao(
     val latex: String,
     val valor: Double? = null,
     val raizes: List<Double> = emptyList(),
+    /** Num sistema, o nome de cada valor de [raizes] (x, y, z). */
+    val nomes: List<String> = emptyList(),
+    /** Verdadeiro quando as raízes vêm de um método numérico (aproximadas). */
+    val aproximado: Boolean = false,
 ) {
     val valorTexto: String? get() = valor?.let { NumeroBr.formatar(it) }
 
@@ -85,13 +95,24 @@ object Solucionador {
     const val MAX_PASSOS = 40
 
     fun resolver(entrada: String, angulo: Angulo = Angulo.GRAUS): Solucao {
+        // Sistemas lineares (com y/z ou várias equações separadas por ";" ou linhas).
+        if (Sistemas.pareceSistema(entrada)) return Sistemas.resolver(entrada)
         val leitura = Leitor.ler(entrada)
         val calc = Calculadora(angulo)
         return when {
             leitura.direita == null && !leitura.temX -> conta(leitura.esquerda, calc)
-            leitura.direita == null -> equacao(leitura.esquerda, Num(0.0), calc, igualada = true)
+            leitura.direita == null -> try {
+                equacao(leitura.esquerda, Num(0.0), calc, igualada = true)
+            } catch (e: ErroMat) {
+                if (e.tipo == TipoErro.NAO_POLINOMIAL) Racional.resolver(leitura.esquerda, Num(0.0), calc) else throw e
+            }
             !leitura.temX -> verificar(leitura.esquerda, leitura.direita, calc)
-            else -> equacao(leitura.esquerda, leitura.direita, calc, igualada = false)
+            else -> try {
+                equacao(leitura.esquerda, leitura.direita, calc, igualada = false)
+            } catch (e: ErroMat) {
+                // x no denominador: multiplica pelos denominadores e descarta o que os zeraria.
+                if (e.tipo == TipoErro.NAO_POLINOMIAL) Racional.resolver(leitura.esquerda, leitura.direita, calc) else throw e
+            }
         }
     }
 
@@ -250,29 +271,35 @@ object Solucionador {
         }
     }
 
-    private fun soma(a: DoubleArray, b: DoubleArray, s: Double): DoubleArray =
+    internal fun soma(a: DoubleArray, b: DoubleArray, s: Double): DoubleArray =
         DoubleArray(maxOf(a.size, b.size)) { (a.getOrElse(it) { 0.0 }) + s * (b.getOrElse(it) { 0.0 }) }
 
-    private fun vezes(a: DoubleArray, b: DoubleArray): DoubleArray {
+    internal fun vezes(a: DoubleArray, b: DoubleArray): DoubleArray {
         val r = DoubleArray(a.size + b.size - 1)
         for (i in a.indices) for (j in b.indices) r[i + j] += a[i] * b[j]
         if (grau(r) > GRAU_LIMITE) throw ErroMat(TipoErro.GRAU_ALTO)
         return r
     }
 
-    private fun grau(c: DoubleArray): Int {
+    internal fun grau(c: DoubleArray): Int {
         for (i in c.indices.reversed()) if (c[i] != 0.0) return i
         return 0
     }
 
     private fun equacao(esq: Expr, dir: Expr, calc: Calculadora, igualada: Boolean): Solucao {
         val p = soma(polinomio(esq, calc), polinomio(dir, calc), -1.0).map { Calculadora.limpo(it) }.toDoubleArray()
-        val g = grau(p)
-        if (g > 2) throw ErroMat(TipoErro.GRAU_ALTO)
         val enunciado = "${Escrita.texto(esq)} = ${Escrita.texto(dir)}"
         val enunciadoTex = "${Escrita.latex(esq)} = ${Escrita.latex(dir)}"
         val passos = ArrayList<Passo>()
         if (igualada) passos += Passo.IgualarAZero(enunciado)
+        return porCoeficientes(p, enunciado, enunciadoTex, passos)
+    }
+
+    /** Resolve o polinômio [p] = 0 (até o 3º grau), com os passos a partir da forma geral. */
+    internal fun porCoeficientes(p: DoubleArray, enunciado: String, enunciadoTex: String, passos: ArrayList<Passo>): Solucao {
+        val g = grau(p)
+        if (g > 3) throw ErroMat(TipoErro.GRAU_ALTO)
+        if (g == 3) return Cubica.resolver(p, enunciado, enunciadoTex, passos)
         val c = p.getOrElse(0) { 0.0 }
         val b = p.getOrElse(1) { 0.0 }
         val a = p.getOrElse(2) { 0.0 }
@@ -299,7 +326,7 @@ object Solucionador {
         }
     }
 
-    private fun bhaskara(a: Double, b: Double, c: Double, p: DoubleArray, enunciado: String, tex: String, passos: ArrayList<Passo>): Solucao {
+    internal fun bhaskara(a: Double, b: Double, c: Double, p: DoubleArray, enunciado: String, tex: String, passos: ArrayList<Passo>): Solucao {
         passos += Passo.FormaGeral(2, polinomioTexto(p) + " = 0")
         val fa = NumeroBr.formatar(a)
         val fb = NumeroBr.formatar(b)
@@ -343,7 +370,7 @@ object Solucionador {
     }
 
     /** O número entre parênteses quando é negativo: (−5). */
-    private fun entre(v: Double): String = NumeroBr.formatar(v).let { if (v < 0) "($it)" else it }
+    internal fun entre(v: Double): String = NumeroBr.formatar(v).let { if (v < 0) "($it)" else it }
 
     /** a·x^n escrito como no caderno: x, −x, 3x², 0,5x. */
     private fun monomio(coef: Double, n: Int, primeiro: Boolean): String {

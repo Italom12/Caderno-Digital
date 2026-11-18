@@ -10,7 +10,7 @@ import com.app.cadernodigital.core.pal.TextMeasurer
  */
 fun CanvasItem.deepCopy(measurer: TextMeasurer): CanvasItem = when (this) {
     is Stroke -> Stroke(this)
-    is ImageItem -> ImageItem(image, rect, orientation, angle, flip, part).also { it.video = video }
+    is ImageItem -> ImageItem(image, rect, orientation, angle, flip, part).also { it.video = video; it.latex = latex }
     is AudioItem -> AudioItem(audio, rect, name, rid, measurer)
     // The shape is immutable, so the copy can share it; a copy starts covered.
     is TapeItem -> TapeItem(shape, rgba, pattern).also { it.decorative = decorative }
@@ -122,6 +122,7 @@ private fun Document.snapshotCopy(): Document = Document(
             // Os pontos de ligação também: sem isto o salvamento automático os perdia.
             it.linkId = p.linkId
             it.links = p.links
+            it.stickies = p.stickies
             Layering.copyShallow(p, it) // as camadas e os itens das ocultas, para o arquivo não perdê-los
         }
     },

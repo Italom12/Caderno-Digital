@@ -192,6 +192,11 @@ fun InfiniteToolbar(
                         active = editor.zoomLocked,
                     ) { editor.toggleZoomLock() }
 
+                    ToolbarItem.LENS -> {
+                        val lens = com.app.cadernodigital.ui.acabamentos.LenteInfinita.of(editor)
+                        ToolbarIcon(XnotesIcons.writingLens, stringResource(R.string.lens_title), active = lens.open) { lens.toggle() }
+                    }
+
                     // Everything else belongs to the paged bar; a canvas layout never holds one.
                     else -> Unit
                 }

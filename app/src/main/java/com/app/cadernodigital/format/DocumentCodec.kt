@@ -397,6 +397,7 @@ class DocumentCodec(
         writeMargins(j, page.margins)
         writeRooms(j, page.rooms)
         writeLinks(j, page.links)
+        writeStickies(j, page.stickies)
         writeLayers(j, page)
         j.endObject()
     }
@@ -417,6 +418,24 @@ class DocumentCodec(
         }
         j.endArray()
         if (page.activeLayer.isNotEmpty()) j.name("active_layer").value(page.activeLayer)
+    }
+
+    /** As notas adesivas soltas de uma página, só quando há alguma (campo opcional: builds antigos ignoram). */
+    private fun writeStickies(j: JsonWrite, list: List<com.app.cadernodigital.core.model.PageSticky>) {
+        if (list.isEmpty()) return
+        j.name("stickies").beginArray()
+        for (s in list) {
+            j.beginObject()
+            j.name("uuid").value(s.uuid)
+            j.name("x").value(s.at.x)
+            j.name("y").value(s.at.y)
+            j.name("text").value(s.text)
+            j.name("color")
+            writeRgba(j, s.color)
+            j.name("last_modified_at").value(s.lastModifiedAt)
+            j.endObject()
+        }
+        j.endArray()
     }
 
     /** Os pontos de ligação de uma página, escritos só quando há algum (campos opcionais, para builds antigos ignorarem). */
@@ -560,6 +579,8 @@ class DocumentCodec(
             j.name("video").value(videoAsset)
             j.name("video_ms").value(item.video?.durationMs ?: 0L)
         }
+        // Fórmula inserida como imagem: o LaTeX dela (campo opcional), para reeditar.
+        item.latex?.let { j.name("latex").value(it) }
         item.sync?.let { writeSync(j, it) }
         if (item.locked) j.name("locked").value(true)
         item.group?.let { j.name("group").value(it) }
@@ -1070,6 +1091,7 @@ class DocumentCodec(
         val part: Rect? = null,
         val video: String? = null,
         val videoMs: Long = 0L,
+        val latex: String? = null,
     ) : Pending(index, asset)
 
     private class PendingAudio(
@@ -1203,6 +1225,7 @@ class DocumentCodec(
             var rooms = emptyList<Room>()
             var linkId: String? = null
             var links = emptyList<com.app.cadernodigital.core.model.PageLink>()
+            var stickies = emptyList<com.app.cadernodigital.core.model.PageSticky>()
             var layers = emptyList<PageLayer>()
             var activeLayer = ""
             val items = mutableListOf<CanvasItem>()
@@ -1221,6 +1244,7 @@ class DocumentCodec(
                     "rooms" -> rooms = parseRooms(p)
                     "link_id" -> linkId = stringOrNull(p)?.takeIf { it.isNotBlank() }
                     "links" -> links = parseLinks(p)
+                    "stickies" -> stickies = parseStickies(p)
                     "layers" -> layers = parseLayers(p)
                     "active_layer" -> activeLayer = stringOr(p, "")
                     "items" -> parseItems(p, items, pending, glue)
@@ -1244,6 +1268,7 @@ class DocumentCodec(
             page.cover = cover && m.pages.isEmpty()
             page.linkId = linkId
             page.links = links
+            page.stickies = stickies
             m.pages.add(page)
             m.pageGlue.add(glue)
             if (layers.isNotEmpty()) m.pageLayers.add(Triple(page, layers, activeLayer))
@@ -1353,6 +1378,7 @@ class DocumentCodec(
         var durationMs = 0
         var video: String? = null
         var videoMs = 0L
+        var latex: String? = null
         var peaks: ByteArray? = null
         var rec: Int? = null
         var recMs = 0
@@ -1443,6 +1469,7 @@ class DocumentCodec(
                 "duration_ms" -> s.durationMs = intOr(p, 0)
                 "video" -> s.video = stringOrNull(p)?.takeIf { it.startsWith(VIDEO_ASSET) }
                 "video_ms" -> s.videoMs = doubleOr(p, 0.0).toLong()
+                "latex" -> s.latex = stringOrNull(p)?.takeIf { it.isNotBlank() }
                 "peaks" -> s.peaks = stringOrNull(p)?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
                 "rec" -> s.rec = intOrNull(p)
                 "rec_ms" -> s.recMs = intOr(p, 0)
@@ -1465,7 +1492,7 @@ class DocumentCodec(
                         PendingImage(
                             items.size + pending.size, asset, s.rect, s.srcW, s.srcH,
                             s.orientation, s.angle, Flip.fromId(s.flip), s.locked, s.id, sync, s.group, s.part,
-                            s.video, s.videoMs,
+                            s.video, s.videoMs, s.latex,
                         ).also { it.layer = s.layer },
                     )
                 }
@@ -1900,6 +1927,7 @@ class DocumentCodec(
                 it.group = spec.group
                 // Um vídeo que não veio no pacote deixa o cartão como imagem comum.
                 spec.video?.let { v -> videoFiles[v]?.let { f -> it.video = VideoData(f, v.substringAfterLast('.', "mp4"), spec.videoMs) } }
+                it.latex = spec.latex
             }
     }
 
@@ -2008,6 +2036,49 @@ class DocumentCodec(
 
     /** A page's room as written, the broken rooms left out and the rest within the page and apart. */
     /** Os pontos de ligação de uma página; um sem alvo que se entenda é deixado de fora. */
+    /** As notas adesivas soltas de uma página; uma sem uuid ou sem posição é deixada de lado. */
+    private fun parseStickies(p: JsonPull): List<com.app.cadernodigital.core.model.PageSticky> {
+        if (p.peek() != JsonPull.Token.BEGIN_ARRAY) {
+            p.skipValue()
+            return emptyList()
+        }
+        val out = ArrayList<com.app.cadernodigital.core.model.PageSticky>()
+        p.beginArray()
+        while (p.hasNext()) {
+            if (p.peek() != JsonPull.Token.BEGIN_OBJECT) {
+                p.skipValue()
+                continue
+            }
+            var uuid: String? = null
+            var x = Double.NaN
+            var y = Double.NaN
+            var text = ""
+            var color: Rgba? = null
+            var modified = 0L
+            p.beginObject()
+            while (p.hasNext()) {
+                when (p.nextName()) {
+                    "uuid" -> uuid = stringOrNull(p)
+                    "x" -> x = doubleOr(p, Double.NaN)
+                    "y" -> y = doubleOr(p, Double.NaN)
+                    "text" -> text = stringOr(p, "")
+                    "color" -> color = rgbaOrNull(p)
+                    "last_modified_at" -> modified = longOr(p, 0L)
+                    else -> p.skipValue()
+                }
+            }
+            p.endObject()
+            val id = uuid?.takeIf { it.isNotBlank() } ?: continue
+            if (!x.isFinite() || !y.isFinite()) continue
+            out += com.app.cadernodigital.core.model.PageSticky(
+                id, com.app.cadernodigital.core.geometry.Pt(x, y), text,
+                color ?: com.app.cadernodigital.core.model.Stickies.DEFAULT_COLOR, modified,
+            )
+        }
+        p.endArray()
+        return out
+    }
+
     private fun parseLinks(p: JsonPull): List<com.app.cadernodigital.core.model.PageLink> {
         if (p.peek() != JsonPull.Token.BEGIN_ARRAY) {
             p.skipValue()

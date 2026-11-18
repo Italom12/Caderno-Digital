@@ -1744,7 +1744,9 @@ private fun EditorPane(
                         )
                         com.app.cadernodigital.ui.CropOverlay(canvas)
                         com.app.cadernodigital.ui.TextStyleBar(canvas)
-                        com.app.cadernodigital.ui.LongPressMenu(canvas, onInsertImageAt = { c -> actions.onInsertCanvasImage(editor, c) })
+                        com.app.cadernodigital.ui.LongPressMenu(canvas, onInsertImageAt = { c -> actions.onInsertCanvasImage(editor, c) },
+                            onLens = { com.app.cadernodigital.ui.acabamentos.LenteInfinita.of(canvas).toggle() })
+                        com.app.cadernodigital.ui.acabamentos.LenteInfinitaHost(canvas)
                         com.app.cadernodigital.ui.CanvasDebugOverlay(canvas)
                     }
                 }
@@ -1804,9 +1806,11 @@ private fun EditorPane(
                             com.app.cadernodigital.ui.LongPressMenu(editor, onInsertImageAt = { c -> actions.onInsertImage(editor, c) },
                                 onAi = { c -> com.app.cadernodigital.ui.ai.NoteAi.openAt(editor, c) },
                                 onLinks = { com.app.cadernodigital.ui.links.LinksUi.panel = editor },
-                                onLayers = { com.app.cadernodigital.ui.LayersUi.open(editor) })
+                                onLayers = { com.app.cadernodigital.ui.LayersUi.open(editor) },
+                                onSticky = { c -> com.app.cadernodigital.ui.acabamentos.StickyNotesUi.createAt(editor, c) })
                             com.app.cadernodigital.ui.ai.NoteAiSheet(editor)
                             com.app.cadernodigital.ui.links.LinksHost(editor)
+                            com.app.cadernodigital.ui.acabamentos.AcabamentosHost(editor)
                             com.app.cadernodigital.ui.LayersHost(editor)
                             com.app.cadernodigital.ui.FlowEditMenu(editor)
                             com.app.cadernodigital.ui.PdfSelectionMenu(editor)

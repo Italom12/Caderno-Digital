@@ -28,6 +28,19 @@ object LinkInbox {
         prefs(ctx).edit().putString(noteUuid, arr.toString()).apply()
     }
 
+    /** Tira da espera a ponta [linkUuid] da nota [noteUuid] (já entregue direto no arquivo). */
+    fun remove(ctx: Context, noteUuid: String, linkUuid: String) {
+        val raw = prefs(ctx).getString(noteUuid, null) ?: return
+        val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return
+        val kept = JSONArray()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optJSONObject("ligacao")?.optString("uuid") != linkUuid) kept.put(o)
+        }
+        if (kept.length() == 0) prefs(ctx).edit().remove(noteUuid).apply()
+        else prefs(ctx).edit().putString(noteUuid, kept.toString()).apply()
+    }
+
     /** Tira e devolve as pontas guardadas para a nota [noteUuid]. */
     fun take(ctx: Context, noteUuid: String): List<Entry> {
         val raw = prefs(ctx).getString(noteUuid, null) ?: return emptyList()

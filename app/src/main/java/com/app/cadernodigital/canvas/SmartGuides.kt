@@ -9,7 +9,7 @@ import kotlin.math.abs
  * centros dos outros elementos da página e as bordas e o centro da própria página, em [xs]
  * (verticais) e [ys] (horizontais). [extent] é a área em que as guias se desenham (a página).
  */
-class GuideSet(val xs: DoubleArray, val ys: DoubleArray, val extent: Rect)
+class GuideSet(val xs: DoubleArray, val ys: DoubleArray, val extent: Rect, val boxes: List<Rect> = emptyList())
 
 /** O ímã aplicado: o deslocamento a somar e as guias que acenderam (null = nenhuma naquele eixo). */
 data class GuideSnap(val dx: Double, val dy: Double, val x: Double?, val y: Double?)
@@ -35,7 +35,11 @@ object SmartGuides {
             xs += o.x; xs += o.x + o.w / 2.0; xs += o.right
             ys += o.y; ys += o.y + o.h / 2.0; ys += o.bottom
         }
-        return GuideSet(xs.toDoubleArray(), ys.toDoubleArray(), page)
+        // Margens iguais: a mesma distância da borda que os outros elementos têm, do outro lado da página.
+        val (mx, my) = SmartSpacing.mirrorMargins(page, others)
+        xs += mx
+        ys += my
+        return GuideSet(xs.toDoubleArray(), ys.toDoubleArray(), page, others)
     }
 
     /** O valor de [lines] mais perto de algum dos [probes], dentro de [tol]: (correção, guia) ou null. */

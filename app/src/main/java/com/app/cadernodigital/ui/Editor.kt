@@ -1789,6 +1789,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun tapAudio(pageIndex: Int, local: com.app.cadernodigital.core.geometry.Pt): Boolean {
         val page = state.document.pages.getOrNull(pageIndex) ?: return false
         if (com.app.cadernodigital.ui.midia.VideoNaNota.tocar(page.items, local)) return true // cartão de vídeo
+        if (com.app.cadernodigital.ui.matematica.Matematica.tocarFormula(this, pageIndex, page.items, local)) return true // fórmula: reabre o editor
         val item = page.items.lastOrNull { it is com.app.cadernodigital.core.model.AudioItem && it.contains(local) } as? com.app.cadernodigital.core.model.AudioItem
         if (item != null) {
             AudioPlayback.tap(this, item, local)
@@ -2470,7 +2471,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun insertImage(bytes: ByteArray) = insertImageAt(bytes, null)
 
     /** Insert an image, centred on [atContent] (or on the current page when null). */
-    fun insertImageAt(bytes: ByteArray, atContent: com.app.cadernodigital.core.geometry.Pt?, displayScale: Double = 1.0) {
+    fun insertImageAt(bytes: ByteArray, atContent: com.app.cadernodigital.core.geometry.Pt?, displayScale: Double = 1.0): ImageItem? {
         val file = runCatching {
             java.io.File.createTempFile("img", null, imageDir).apply { writeBytes(bytes) }
         }.getOrNull()
@@ -2478,7 +2479,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (file == null || size == null || size.width <= 0 || size.height <= 0) {
             file?.delete()
             message = appContext.getString(R.string.err_read_image)
-            return
+            return null
         }
         val index = (atContent?.let { state.pageIndexAtContent(it) } ?: state.currentPageIndex())
             .coerceIn(0, state.document.pages.lastIndex)
@@ -2510,6 +2511,27 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.document.dirty = true
         refreshContent()
         view.requestRender()
+        return item
+    }
+
+    /**
+     * Troca a imagem [old] por outra feita de [bytes] no mesmo lugar (mesmo canto de cima e giro, na
+     * escala [displayScale]), num passo só de desfazer. Usado para reeditar uma fórmula. Devolve a nova.
+     */
+    fun replaceImageWith(old: ImageItem, bytes: ByteArray, displayScale: Double): ImageItem? {
+        val page = state.document.pages.firstOrNull { p -> p.items.any { it === old } } ?: return null
+        val file = runCatching { java.io.File.createTempFile("img", null, imageDir).apply { writeBytes(bytes) } }.getOrNull() ?: return null
+        val size = imageCodec.probeFile(file.path)
+        if (size == null || size.width <= 0 || size.height <= 0) { file.delete(); return null }
+        val rect = Rect(old.rect.x, old.rect.y, size.width * displayScale, size.height * displayScale)
+        val item = ImageItem(ImageData(file, size.width, size.height), rect, angle = old.angle).also { it.layer = old.layer }
+        val before = page.items.toList()
+        val after = before.map { if (it === old) item else it }
+        controller.clearSelection()
+        val cmd = com.app.cadernodigital.core.history.ReplacePageItems(page, before, after)
+        cmd.redo()
+        applyLayerEdit(cmd)
+        return item
     }
 
     /**
@@ -2883,6 +2905,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         // Both surfaces' pads: the switch is about the device, not about one of them.
         pad.frontBuffering = !p.disableFrontBuffering
         infiniteOrNull?.pad?.frontBuffering = !p.disableFrontBuffering
+        // Previsão do traço (experimental): sem a opção não existe previsor e a tinta segue o caminho de sempre.
+        controller.penPrediction = if (p.penPrediction) (controller.penPrediction ?: com.app.cadernodigital.canvas.PenPrediction(view)) else null
         state.pageColorOverride = if (p.defaultTemplate == "color") p.pageColor else null
         val theme = "$palette|${state.pageColorOverride}"
         if (thumbnailTheme != theme) {
@@ -7160,7 +7184,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             joined?.file?.delete()
             if (joined == null && !importCancelled.get()) {
                 val password = lastImportError == com.app.cadernodigital.platform.PdfOpenError.PASSWORD
-                message = appContext.getString(if (password) R.string.err_pdf_password else R.string.err_insert_pdf)
+                // Com senha: pede a senha na hora e insere a cópia desbloqueada.
+                if (password) com.app.cadernodigital.ui.unlock.PdfSenhaInsercao.pedir(this, index, uri)
+                else message = appContext.getString(R.string.err_insert_pdf)
             }
             return
         }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pontos de ligação: editar depois de criada -->
+    <string name="acab_link_edit">Editar ligação</string>
+    <string name="acab_link_color">Cor</string>
+    <string name="acab_link_edited">Ligação atualizada.</string>
+    <string name="acab_link_edit_other_note">A ponta na outra nota mantém o nome e a cor de antes.</string>
+
+    <!-- PDF com senha ao inserir páginas numa nota -->
+    <string name="acab_pdf_insert_password">\"%1$s\" é protegido por senha. Digite a senha para inserir as páginas. A nota guarda uma cópia sem senha; o arquivo original não muda e a senha não é guardada.</string>
+    <string name="acab_pdf_insert">Inserir</string>
+
+    <!-- Nota adesiva solta na página -->
+    <string name="acab_sticky_here">Nota adesiva aqui</string>
+    <string name="acab_sticky_new">Nova nota adesiva</string>
+    <string name="acab_sticky_title">Nota adesiva</string>
+    <string name="acab_sticky_hint">Escreva a nota…</string>
+    <string name="acab_sticky_delete">Apagar</string>
+    <string name="acab_sticky_delete_q">Apagar esta nota adesiva?</string>
+    <string name="acab_sticky_delete_sub">O texto dela sai da página. Dá para trazer de volta com Desfazer.</string>
+    <string name="acab_sticky_removed">Nota adesiva apagada. Use Desfazer para trazê-la de volta.</string>
+
+    <!-- Solucionador: sistemas, 3º grau e x no denominador -->
+    <string name="acab_mat_forma3">Passe tudo para o lado esquerdo e junte os termos (equação de 3º grau): %1$s</string>
+    <string name="acab_mat_aproximado">%1$s (aproximado)</string>
+    <string name="acab_mat_sistema">Sistema: %1$s</string>
+    <string name="acab_mat_det">Determinante %1$s = %2$s = %3$s</string>
+    <string name="acab_mat_valor">Regra de Cramer: %1$s = %2$s = %3$s</string>
+    <string name="acab_mat_sist_impossivel">Sistema impossível: nenhum valor satisfaz todas as equações</string>
+    <string name="acab_mat_sist_indeterminado">Sistema indeterminado: há infinitas soluções</string>
+    <string name="acab_mat_raiz_racional">Testando os divisores do termo independente, x = %1$s zera o polinômio: é uma raiz.</string>
+    <string name="acab_mat_divisao">Dividindo por (x − %1$s) com Briot-Ruffini, sobra a equação de 2º grau: %2$s</string>
+    <string name="acab_mat_cardano">Sem raiz racional: pela fórmula de Cardano, p = %1$s, q = %2$s e o discriminante (q/2)² + (p/3)³ = %3$s.</string>
+    <string name="acab_mat_cardano_raizes">Raízes reais aproximadas (cálculo numérico): %1$s</string>
+    <string name="acab_mat_denominador">Com %1$s, multiplique os dois lados pelos denominadores: %2$s</string>
+    <string name="acab_mat_descartada">x = %1$s zera um denominador, então não vale.</string>
+    <string name="acab_mat_formula_atualizar">Atualizar</string>
+    <string name="acab_mat_erro_grau">Por enquanto resolvo equações até o 3º grau e sistemas 2×2 ou 3×3.</string>
+    <string name="acab_mat_erro_nao_polinomial">Só resolvo equações em que x aparece somado, multiplicado, em potências ou em frações simples (sem x em raízes ou funções).</string>
+
+    <!-- Previsão do traço (experimental) -->
+    <string name="acab_pref_prediction">Previsão do traço (experimental)</string>
+    <string name="acab_pref_prediction_help">Desenha à frente da caneta onde ela deve passar, para a tinta parecer mais grudada na ponta. Só a ponta prevista é desenhada; o traço salvo é sempre o que a caneta fez. Funciona com o front buffer ligado e sem o estabilizador.</string>
+</resources>

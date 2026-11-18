@@ -11,7 +11,7 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Barra lateral nova com ícones, seções e cartão Aparência (ver `docs/DESIGN.md`).
 - [x] **UUID + lastModifiedAt** em cada nota e tela infinita (no manifesto do arquivo); a restauração junta pelo UUID.
 - [x] UUID + lastModifiedAt nos demais itens persistidos (pastas, marcadores, etiquetas, lembretes, sessões de foco) quando forem criados.
-- [ ] Formato de arquivo das notas (pacote por nota: metadados JSON + traços binários + anexos).
+- [x] Formato de arquivo das notas: o `.xnote` já é o pacote por nota — um zip com `manifest.json` (metadados, `uuid`/`lastModifiedAt`, páginas, itens e traços), anexos como entradas próprias (`assets/` imagens, áudios, vídeos, PDF de origem, modelos) e o texto/marcações em entradas à parte. Os traços ficam como amostras numéricas dentro do manifesto comprimido, não num binário separado (decisão mantida: grava em fluxo, sem montar o arquivo na memória).
 - [x] Assinatura release lida de `keystore.properties` (fora do Git). Falta criar a chave nova.
 - [x] Tema (seguir o aparelho/claro/escuro/OLED, cor de destaque, Material You) e navegação base.
 
@@ -29,7 +29,7 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Importar PDF e anotar; exportar PDF (sempre pergunta a qualidade, máxima por padrão); imprimir. (6) (xnotes)
 - [x] Estender página nas 4 direções (botão Margens) e perguntar na exportação PDF; inserir espaço no meio. (5.2, 5.1) (xnotes)
 - [x] Estender a página arrastando a borda (Margens → "Arrastar as bordas": alças nos 4 lados; puxar estende, empurrar recolhe). (5.2)
-- [ ] Previsão de movimento da caneta (`androidx.input:input-motionprediction`); hoje só há o front buffer de baixa latência. Mexe no traço molhado (FrontInk/InteractionController): fazer só com o tablet e a caneta em mãos para medir. (3.2)
+- [x] Previsão de movimento da caneta (`androidx.input:input-motionprediction`) como opção **experimental desligada por padrão** (Configurações → "Previsão do traço (experimental)"): desenha só a ponta prevista no front buffer, nunca grava pontos previstos; sem a opção o caminho da tinta não muda. Falta medir com o tablet e a caneta em mãos antes de pensar em ligar por padrão. (3.2)
 - [x] Favoritos de página, "onde eu parei", marcador de leitura. (5.3)
 - [x] Abas de notas abertas. (1.3)
 - [x] Backup local com restauração por junção, automático diário, importar/salvar cópia. (12.1)
@@ -43,7 +43,7 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Planejadores com datas reais (anual/mensal/semanal/diário, feriados nacionais); galeria de modelos ao criar nota (xnotes). (7)
 - [x] Planejador completo do ano (2026, 2027 ou qualquer ano): capa, índice clicável, 12 meses, semanas e dias opcionais, abas laterais dos meses (áreas de toque guardadas no modelo de cada página); salvar página como modelo (menu da página → "Salvar como modelo" → Meus modelos). (7)
 - [x] Pontos de ligação: da seleção do laço ou do texto do PDF para outra página, outra nota (com página) ou site; volta (●) no destino; tocar segue; botão Voltar; painel "Ligações da nota"; ligações quebradas em cinza; links de PDFs importados funcionam (já vinha do xnotes). (5.4)
-- [ ] Pontos de ligação: links internos clicáveis no PDF exportado; nome/cor editáveis depois de criada; volta entre notas só aparece quando a outra nota é aberta. (5.4)
+- [x] Pontos de ligação: links clicáveis no PDF exportado (salto para a página e sites); nome/cor editáveis depois (lápis no cartão/painel, as duas pontas da mesma nota); a ponta na outra nota é gravada direto no arquivo dela na hora (a fila no aparelho fica de reserva). (5.4)
 - [x] Índice (sumário do PDF e, sem ele, títulos do texto digitado); tela infinita (.xcanvas); duas páginas lado a lado e layout de livro com capa (Exibir → Dupla / Com capa; rolagem horizontal página a página). (5.5, 5.1)
 - [x] Camadas por página nas notas com páginas (criar, renomear, ocultar, travar, reordenar arrastando ou por Subir/Descer, apagar com confirmação — os itens vão para a camada de baixo —, camada ativa, "Mover para a camada…" no menu do laço). Painel: Exibir → Camadas, ou toque longo na página → Camadas. Tudo entra no desfazer; arquivos antigos abrem com uma camada só; exportar PDF pergunta se inclui as ocultas. (5.5)
 - [ ] Camadas: limites conhecidos — marca-texto é composto ao vivo por cima de toda a tinta (como já era, ignora a ordem das camadas, mas respeita ocultar); inserir/tirar espaço fica bloqueado em página com camada oculta; exportar imagem/Word e compartilhar páginas saem só com as visíveis; tela infinita (.xcanvas) não tem camadas; desenhar com todas as camadas travadas cria traços já travados. (5.5)
@@ -56,14 +56,14 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Linha do tempo (aba Notas) e duas notas lado a lado (explorador → selecionar 2 notas → "Abrir lado a lado", tela dividida do editor). (1.3)
 - [x] PDF: grifar/sublinhar/riscar/ondulado no texto, comentário (nota) em cada marcação, filtros de cor só na exibição (inverter, sépia, contraste, brilho, manter imagens) — já vinham do xnotes; desbloquear PDFs em lote (Perfil → Desbloquear PDFs). (6)
 - [x] PDF com senha ao importar: pede a senha na hora (em vez de recusar), cria a nota com a cópia desbloqueada (original intacto, senha não guardada) e oferece salvar também a cópia sem senha. (6)
-- [ ] PDF: senha ao inserir páginas de outro PDF numa nota (ainda só avisa); nota adesiva solta no PDF fora de uma marcação (o motor de marcações é preso ao texto; por ora, usar os post-its). (6)
+- [x] PDF: pede a senha ao inserir páginas de um PDF protegido numa nota (insere a cópia desbloqueada, senha não guardada); nota adesiva solta como item próprio da página (toque longo → "Nota adesiva aqui": ícone que abre o texto, cor, apagar com confirmação, desfazer; sai no PDF exportado como nota). (6)
 - [x] Formas com preenchimento liso/transparente (xnotes), **degradê** (linear e radial) e **padrões** (hachura, xadrez, pontos, grade), editáveis depois na seleção; agrupar/desagrupar elementos (xnotes). (4)
 - [x] Guias inteligentes: ímã de alinhamento a bordas/centros dos outros elementos e da página ao mover e redimensionar; ângulos de 45° ao girar. (3.6)
-- [ ] Guias inteligentes: espaçamento igual com medida, mesmo tamanho, margens; degradê/padrão desenhados na tela infinita. (3.6, 4)
+- [x] Guias inteligentes: espaçamento igual (com a medida do vão em cm), mesmo tamanho ao redimensionar e margens espelhadas; degradê (linear/radial) e padrões desenhados na tela infinita (GL). (3.6, 4)
 - [x] Régua (xnotes), **esquadros de 45° e 30/60°** e **transferidor**: arrastáveis e giratórios, a caneta encosta e traça reto (ou em arco), com medida em cm e graus. (3.7)
 - [x] Lupa de escrita nas notas com páginas: faixa ampliada no rodapé, escreve grande e entra pequeno, avanço automático, nova linha, ampliação e barra própria. (3.5)
 - [x] Tinta neon (brilho) e tinta que desaparece (xnotes). (3.1)
-- [ ] Lupa de escrita na tela infinita. (3.5)
+- [x] Lupa de escrita na tela infinita (item Lupa na barra ou toque longo → Lupa de escrita): faixa ampliada, avanço automático, nova linha, ampliação, rola a tela; a folha é a largura à vista ao abrir. (3.5)
 - [x] Cronômetro Foco (Pomodoro/livre/temporizador) + estatísticas. (8)
 - [x] Widgets, papel de parede com nota, notificação fixa. (11)
 - [x] Exportação em lote; exportar Word/PPT/imagem/texto. (6)
@@ -79,7 +79,8 @@ Detalhes de cada item: `docs/ESPECIFICACAO.md` (os números entre parênteses s�
 - [x] Gravar aula com transcrição ao vivo + resumos. (9)
 - [x] LLM local: resumir, corrigir, formatar, "Pergunte às suas notas", flashcards/simulados, mapa mental. (10)
 - [x] Solucionador de matemática no aparelho: pelo laço (lê a escrita com o ML Kit) ou Inserir → Resolver conta; contas, potências, raízes, trigonometria (graus/radianos), log, %, fatorial e equações de 1º e 2º grau (Bhaskara) com passo a passo em pt-BR; insere como texto ou fórmula. Fórmulas LaTeX: Inserir → Fórmula (LaTeX) com atalhos e prévia (com o cursor no texto digitado vira fórmula editável; fora dele, imagem). (10, 4)
-- [ ] Solucionador: grau 3+, sistemas, x em funções/denominador e casos complexos pelo LLM local; editar depois uma fórmula inserida como imagem. (10, 4)
+- [x] Solucionador: sistemas lineares 2×2/3×3 (Cramer, com impossível/indeterminado), 3º grau (raiz racional + Briot-Ruffini, ou Cardano com aviso de aproximado), x no denominador (descarta raízes que zeram o denominador); fórmula inserida como imagem guarda o LaTeX e reabre o editor ao ser tocada. (10, 4)
+- [ ] Solucionador: grau 4+, x dentro de funções (sen x, √x, 2^x) e casos complexos pelo LLM local. (10)
 - [x] Enviar para o NotebookLM (explorador → Compartilhar → "Enviar para o NotebookLM…"): PDF ou texto pelo compartilhamento do Android, direto no app oficial quando instalado; sem API nem cliente não oficial. (10)
 
 ## Fase 4 — Importação e extras

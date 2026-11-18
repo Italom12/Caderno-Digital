@@ -535,6 +535,10 @@ fun PreferencesPane(
                 color = palette.textDim.toComposeColor(),
                 fontSize = 12.sp,
             )
+            CheckRow(stringResource(R.string.acab_pref_prediction), prefs.penPrediction) {
+                update(prefs.copy(penPrediction = it))
+            }
+            Text(stringResource(R.string.acab_pref_prediction_help), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
 
             }
             if (editor.treeSitterAvailable) {

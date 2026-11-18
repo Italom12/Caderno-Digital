@@ -154,6 +154,8 @@ dependencies {
     implementation(libs.mediapipe.tasks.genai)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.biometric)
+    // Previsão do movimento da caneta (opção experimental, desligada por padrão).
+    implementation(libs.androidx.input.motionprediction)
     implementation(libs.pdfbox.android)
     implementation(libs.androidsvg)
     implementation(libs.latex.base)
