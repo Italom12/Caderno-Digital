@@ -32,8 +32,17 @@ import kotlin.math.atan2
  */
 object ShapeTessellator {
 
-    fun tessellate(shape: ShapeItem, tolerance: Double = StrokeTessellator.DEFAULT_TOLERANCE): List<MeshPart> =
-        tessellate(shape.paths(), shape.fillRgba, shape.pen(), tolerance)
+    fun tessellate(shape: ShapeItem, tolerance: Double = StrokeTessellator.DEFAULT_TOLERANCE): List<MeshPart> {
+        val fill = shape.fillRgba
+        // Degradê ou padrão: o miolo vem de [FillStyleMesh]; as pontas cheias e o contorno seguem como sempre.
+        if (fill != null && shape.fillStyle != com.app.cadernodigital.core.shapes.FillStyle.SOLID && !shape.isFill && !shape.neon) {
+            val styled = runCatching {
+                FillStyleMesh.parts(shape.fillRings(tolerance.coerceIn(0.05, ShapeItem.FILL_RING_TOLERANCE)), shape.fillStyle, fill, tolerance)
+            }.getOrNull()
+            if (styled != null) return styled + tessellate(shape.paths(), null, shape.pen(), tolerance)
+        }
+        return tessellate(shape.paths(), fill, shape.pen(), tolerance)
+    }
 
     /** A connector's line and heads, drawn like an open shape's. */
     fun tessellate(connector: ConnectorItem, tolerance: Double = StrokeTessellator.DEFAULT_TOLERANCE): List<MeshPart> =
