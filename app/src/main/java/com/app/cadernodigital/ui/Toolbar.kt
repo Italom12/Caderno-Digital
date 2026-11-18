@@ -689,6 +689,7 @@ private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhot
     var stickersOpen by remember { mutableStateOf(false) }
     var postItOpen by remember { mutableStateOf(false) }
     val pickVideo = com.app.cadernodigital.ui.midia.VideoNaNota.rememberSeletor(editor)
+    val screenRecRow = com.app.cadernodigital.ui.midia.rememberLinhaGravarTela()
     InsertButton(
         owner = editor,
         imageRows = listOf(
@@ -700,7 +701,7 @@ private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhot
             InsertRow(com.app.cadernodigital.ui.midia.VideoNaNota.icone, stringResource(R.string.midia_video_menu)) { pickVideo() },
             InsertRow(androidx.compose.material.icons.Icons.Rounded.Functions, stringResource(R.string.mat_formula_menu)) { com.app.cadernodigital.ui.matematica.Matematica.abrirFormula(editor) },
             InsertRow(androidx.compose.material.icons.Icons.Rounded.Calculate, stringResource(R.string.mat_resolver_menu)) { com.app.cadernodigital.ui.matematica.Matematica.abrirSolucionador(editor) },
-        ),
+        ) + listOfNotNull(screenRecRow),
         onAudioFromFile = onInsertAudio,
         onRecord = onRecordAudio,
     ) {
