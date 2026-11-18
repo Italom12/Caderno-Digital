@@ -37,4 +37,8 @@
     <string name="acab_mat_formula_atualizar">Atualizar</string>
     <string name="acab_mat_erro_grau">Por enquanto resolvo equações até o 3º grau e sistemas 2×2 ou 3×3.</string>
     <string name="acab_mat_erro_nao_polinomial">Só resolvo equações em que x aparece somado, multiplicado, em potências ou em frações simples (sem x em raízes ou funções).</string>
+
+    <!-- Previsão do traço (experimental) -->
+    <string name="acab_pref_prediction">Previsão do traço (experimental)</string>
+    <string name="acab_pref_prediction_help">Desenha à frente da caneta onde ela deve passar, para a tinta parecer mais grudada na ponta. Só a ponta prevista é desenhada; o traço salvo é sempre o que a caneta fez. Funciona com o front buffer ligado e sem o estabilizador.</string>
 </resources>

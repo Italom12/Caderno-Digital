@@ -2905,6 +2905,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         // Both surfaces' pads: the switch is about the device, not about one of them.
         pad.frontBuffering = !p.disableFrontBuffering
         infiniteOrNull?.pad?.frontBuffering = !p.disableFrontBuffering
+        // Previsão do traço (experimental): sem a opção não existe previsor e a tinta segue o caminho de sempre.
+        controller.penPrediction = if (p.penPrediction) (controller.penPrediction ?: com.app.cadernodigital.canvas.PenPrediction(view)) else null
         state.pageColorOverride = if (p.defaultTemplate == "color") p.pageColor else null
         val theme = "$palette|${state.pageColorOverride}"
         if (thumbnailTheme != theme) {

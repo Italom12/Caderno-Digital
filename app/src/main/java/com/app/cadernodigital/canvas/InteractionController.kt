@@ -585,6 +585,9 @@ class InteractionController(
     /** Front-buffered wet ink, installed by the host when the device can do it. */
     var frontInk: FrontInk? = null
 
+    /** Previsão do traço (experimental); null com a opção desligada, e então nada muda no caminho da tinta. */
+    var penPrediction: PenPrediction? = null
+
     init {
         state.isLiftedItem = { item ->
             item === editingText || item === editingLabel || item in followed || frontInk?.holding(item) == true ||
@@ -675,6 +678,7 @@ class InteractionController(
     // --- touch entry point ---
 
     fun onTouch(e: MotionEvent): Boolean {
+        penPrediction?.record(e)
         if (touchTakenBack && e.actionMasked != MotionEvent.ACTION_DOWN) return true
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -1316,8 +1320,20 @@ class InteractionController(
             e.getX(idx).toDouble(), e.getY(idx).toDouble(),
             if (drawingIsStylus) e.getPressure(idx).toDouble() else 1.0, e.eventTime, force = false,
         )
+        penPrediction?.let { pp -> frontInk?.predicted = predictedPagePoints(pp) }
         frontInk?.wet(liveStroke, strokePageIndex)
         requestRender()
+    }
+
+    /**
+     * Os pontos previstos da caneta em espaço da página, só para desenhar a ponta no front buffer.
+     * Fora quando a tinta não segue a caneta ao pé da letra (estabilizador, régua) ou não é caneta.
+     */
+    private fun predictedPagePoints(pp: PenPrediction): List<Pt>? {
+        if (!drawingIsStylus || steadier != null || snapEngaged) return null
+        val pi = strokePageIndex ?: return null
+        if (state.pageRects.getOrNull(pi) == null) return null
+        return pp.predicted(drawingPointerId).map { state.toPageSpace(pi, state.viewportToContent(it)) }
     }
 
     private fun addStrokePoint(vx: Double, vy: Double, pressure: Double, timeMs: Long, force: Boolean) {
@@ -1485,6 +1501,8 @@ class InteractionController(
     }
 
     private fun endDraw(e: MotionEvent) {
+        // A ponta prevista sai antes de o traço ser entregue: só o que a caneta fez fica.
+        if (penPrediction != null) frontInk?.dropPrediction()
         // Drop the dwell timer before the final sample so the lift can't re-arm or fire a snap.
         cancelDwell()
         dwellEligible = false

@@ -77,6 +77,12 @@ class FrontInk(
     /** [tailPart] of the stroke just committed, waiting for a joiner or for the handover. */
     private var handoverTail: MeshPart? = null
 
+    /**
+     * A ponta prevista da caneta (espaço da página), desenhada depois do traço; null sem previsão,
+     * e então o caminho é exatamente o de sempre. Nunca entra no traço.
+     */
+    var predicted: List<Pt>? = null
+
     /** Whether this stroke's route has been chosen. */
     private var decided = false
 
@@ -158,7 +164,31 @@ class FrontInk(
         val tailFrom = (meshed - 1).coerceAtLeast(0)
         val tail = ItemMesher.meshRun(stroke, ribbon, tailFrom, ribbon.pointCount - tailFrom, arc)
         tailPart = tail
-        pad.setTail(if (tail == null) emptyList() else listOf(tail))
+        val tip = predicted?.let { predictedTip(stroke, ribbon, it) }
+        if (tip == null) {
+            pad.setTail(if (tail == null) emptyList() else listOf(tail))
+        } else {
+            pad.setTail(listOfNotNull(tail, tip))
+        }
+    }
+
+    /** A ponta prevista ligada ao último ponto do traço, até [PREDICTION_DP] na tela; null para a caneta tracejada. */
+    private fun predictedTip(stroke: Stroke, ribbon: com.app.cadernodigital.core.stroke.RibbonPoints, pts: List<Pt>): MeshPart? {
+        if (pts.isEmpty() || ribbon.pointCount == 0 || stroke.tool == com.app.cadernodigital.core.tools.Tool.DASHED) return null
+        val last = ribbon.pointCount - 1
+        val zoom = state.zoom.takeIf { it > 0.0 && it.isFinite() } ?: return null
+        return PenPrediction.tip(
+            Pt(ribbon.cx(last), ribbon.cy(last)), ribbon.hw(last), pts,
+            PREDICTION_DP * state.devicePxPerDp / zoom, stroke.renderColor,
+            com.app.cadernodigital.core.infinite.StrokeTessellator.DEFAULT_TOLERANCE,
+        )
+    }
+
+    /** Tira a ponta prevista do front buffer (ao levantar a caneta), deixando só o traço de verdade. */
+    fun dropPrediction() {
+        if (predicted == null) return
+        predicted = null
+        if (live && owner != null) pad.setTail(tailPart?.let { listOf(it) } ?: emptyList())
     }
 
     /**
@@ -174,6 +204,7 @@ class FrontInk(
 
     /** Give the pad back with nothing to hand over: a stroke abandoned, snapped to a shape, or gone. */
     fun abandon() {
+        predicted = null
         owner = null
         meshed = 0
         arc = 0.0
@@ -455,6 +486,9 @@ class FrontInk(
     private companion object {
         /** Points a run holds on the ordinary path, matching the wet cache's own bake size. */
         const val WET_RUN_POINTS = 96
+
+        /** Até onde a ponta prevista vai, em dp na tela. */
+        const val PREDICTION_DP = 36.0
 
         const val FRONT_RUN_POINTS = 8
 

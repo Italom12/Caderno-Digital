@@ -91,6 +91,8 @@ data class Preferences(
     val maxCacheResolution: Int = 2048,
     /** Whether wet ink keeps off the front buffer, so every stroke takes the ordinary canvas path. */
     val disableFrontBuffering: Boolean = false,
+    /** Previsão do traço (experimental): desenha só a ponta prevista da caneta no front buffer. Desligada por padrão. */
+    val penPrediction: Boolean = false,
     /** Open in fullscreen; null ⇒ auto (on unless the display has a camera cutout). */
     val startFullscreen: Boolean? = null,
     /** An imported Helix code theme's file path, or null for the built-in colours. */
@@ -181,6 +183,7 @@ data class Preferences(
         .put("canvas_max_zoom_percent", canvasMaxZoomPercent)
         .put("max_cache_resolution", maxCacheResolution)
         .put("disable_front_buffering", disableFrontBuffering)
+        .put("pen_prediction", penPrediction)
         .apply {
             put("material_mode", materialMode.id)
             put("caderno_look", 1)
@@ -347,6 +350,7 @@ data class Preferences(
                 canvasMaxZoomPercent = o.optInt("canvas_max_zoom_percent", 6400).coerceIn(200, 100000),
                 maxCacheResolution = o.optInt("max_cache_resolution", 2048).coerceIn(1024, 4096),
                 disableFrontBuffering = o.optBoolean("disable_front_buffering", false),
+                penPrediction = o.optBoolean("pen_prediction", false),
                 startFullscreen = if (o.has("start_fullscreen")) o.getBoolean("start_fullscreen") else null,
                 codeThemePath = o.optString("code_theme_path").ifEmpty { null },
                 codeThemeName = o.optString("code_theme_name").ifEmpty { null },
