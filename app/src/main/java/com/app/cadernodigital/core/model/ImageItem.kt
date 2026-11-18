@@ -43,6 +43,9 @@ class ImageItem(
     /** O vídeo que este cartão toca, ou null numa imagem comum (ver [VideoData]). */
     var video: VideoData? = null
 
+    /** O LaTeX de uma fórmula inserida como imagem, para reabrir o editor ao tocar nela; null numa imagem comum. */
+    var latex: String? = null
+
     override fun paint(r: Renderer) = r.drawImage(image, rect, orientation, angle, flip, part)
 
     override fun bounds(): Rect = if (angle == 0.0) rect else Rect.bounding(corners())

@@ -34,6 +34,7 @@
     <string name="acab_mat_cardano_raizes">Raízes reais aproximadas (cálculo numérico): %1$s</string>
     <string name="acab_mat_denominador">Com %1$s, multiplique os dois lados pelos denominadores: %2$s</string>
     <string name="acab_mat_descartada">x = %1$s zera um denominador, então não vale.</string>
+    <string name="acab_mat_formula_atualizar">Atualizar</string>
     <string name="acab_mat_erro_grau">Por enquanto resolvo equações até o 3º grau e sistemas 2×2 ou 3×3.</string>
     <string name="acab_mat_erro_nao_polinomial">Só resolvo equações em que x aparece somado, multiplicado, em potências ou em frações simples (sem x em raízes ou funções).</string>
 </resources>

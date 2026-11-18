@@ -220,6 +220,16 @@ class DocumentCodecTest {
         assertEquals(1, com.app.cadernodigital.core.model.NoteLinks.indexOf(read, to))
     }
 
+    @Test fun oLatexDeUmaFormulaImagemVaiEVolta() {
+        val doc = Document(dpi = 150)
+        doc.pages.add(Page(100.0, 100.0))
+        doc.pages[0].items.add(ImageItem(ImageData(imageFile(), 8, 8), Rect(0.0, 0.0, 8.0, 8.0)).apply { latex = "\\frac{a}{b}" })
+        doc.pages[0].items.add(ImageItem(ImageData(imageFile(), 8, 8), Rect(10.0, 0.0, 8.0, 8.0)))
+        val items = roundTrip(doc).pages[0].items.filterIsInstance<ImageItem>()
+        assertEquals("\\frac{a}{b}", items[0].latex)
+        assertNull(items[1].latex)
+    }
+
     @Test fun notasAdesivasSoltasVaoEVoltamDoArquivo() {
         val doc = Document(dpi = 150)
         doc.pages.add(Page(100.0, 100.0))

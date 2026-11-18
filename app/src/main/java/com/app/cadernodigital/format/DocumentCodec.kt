@@ -579,6 +579,8 @@ class DocumentCodec(
             j.name("video").value(videoAsset)
             j.name("video_ms").value(item.video?.durationMs ?: 0L)
         }
+        // Fórmula inserida como imagem: o LaTeX dela (campo opcional), para reeditar.
+        item.latex?.let { j.name("latex").value(it) }
         item.sync?.let { writeSync(j, it) }
         if (item.locked) j.name("locked").value(true)
         item.group?.let { j.name("group").value(it) }
@@ -1089,6 +1091,7 @@ class DocumentCodec(
         val part: Rect? = null,
         val video: String? = null,
         val videoMs: Long = 0L,
+        val latex: String? = null,
     ) : Pending(index, asset)
 
     private class PendingAudio(
@@ -1375,6 +1378,7 @@ class DocumentCodec(
         var durationMs = 0
         var video: String? = null
         var videoMs = 0L
+        var latex: String? = null
         var peaks: ByteArray? = null
         var rec: Int? = null
         var recMs = 0
@@ -1465,6 +1469,7 @@ class DocumentCodec(
                 "duration_ms" -> s.durationMs = intOr(p, 0)
                 "video" -> s.video = stringOrNull(p)?.takeIf { it.startsWith(VIDEO_ASSET) }
                 "video_ms" -> s.videoMs = doubleOr(p, 0.0).toLong()
+                "latex" -> s.latex = stringOrNull(p)?.takeIf { it.isNotBlank() }
                 "peaks" -> s.peaks = stringOrNull(p)?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
                 "rec" -> s.rec = intOrNull(p)
                 "rec_ms" -> s.recMs = intOr(p, 0)
@@ -1487,7 +1492,7 @@ class DocumentCodec(
                         PendingImage(
                             items.size + pending.size, asset, s.rect, s.srcW, s.srcH,
                             s.orientation, s.angle, Flip.fromId(s.flip), s.locked, s.id, sync, s.group, s.part,
-                            s.video, s.videoMs,
+                            s.video, s.videoMs, s.latex,
                         ).also { it.layer = s.layer },
                     )
                 }
@@ -1922,6 +1927,7 @@ class DocumentCodec(
                 it.group = spec.group
                 // Um vídeo que não veio no pacote deixa o cartão como imagem comum.
                 spec.video?.let { v -> videoFiles[v]?.let { f -> it.video = VideoData(f, v.substringAfterLast('.', "mp4"), spec.videoMs) } }
+                it.latex = spec.latex
             }
     }
 

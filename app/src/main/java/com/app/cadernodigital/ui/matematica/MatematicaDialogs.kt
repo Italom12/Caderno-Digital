@@ -77,7 +77,14 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
 /** Onde o resultado vai: a nota de [editor], a página [pageIndex], logo abaixo de [bounds] (espaço da página). */
-class AlvoMat(val editor: Editor, val pageIndex: Int, val bounds: Rect?, val texto: String)
+class AlvoMat(
+    val editor: Editor,
+    val pageIndex: Int,
+    val bounds: Rect?,
+    val texto: String,
+    /** Reedição: a fórmula (imagem) a trocar pela nova, no mesmo lugar. */
+    val substituir: com.app.cadernodigital.core.model.ImageItem? = null,
+)
 
 /**
  * O solucionador de matemática e o editor de fórmulas LaTeX (seções 4 e 10 da especificação).
@@ -96,6 +103,15 @@ object Matematica {
         formula = AlvoMat(editor, pageIndex, bounds, latex)
     }
 
+    /** Um toque de dedo em [local] da página: numa fórmula inserida como imagem, reabre o editor com o LaTeX dela. */
+    fun tocarFormula(editor: Editor, pageIndex: Int, items: List<com.app.cadernodigital.core.model.CanvasItem>, local: Pt): Boolean {
+        val img = items.lastOrNull { it is com.app.cadernodigital.core.model.ImageItem && it.latex != null && it.contains(local) }
+            as? com.app.cadernodigital.core.model.ImageItem ?: return false
+        if (img.locked) return false
+        formula = AlvoMat(editor, pageIndex, img.bounds(), img.latex.orEmpty(), substituir = img)
+        return true
+    }
+
     /** Tamanho (pt) da fórmula que entra como imagem. */
     private const val TAMANHO_PT = 16.0
 
@@ -108,7 +124,7 @@ object Matematica {
      */
     suspend fun inserirFormula(alvo: AlvoMat, latex: String): Boolean {
         val ed = alvo.editor
-        if (ed.flowEditingActive) {
+        if (ed.flowEditingActive && alvo.substituir == null) {
             ed.flowInsertMath(latex)
             return true
         }
@@ -118,8 +134,10 @@ object Matematica {
                 ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
             }
         } ?: return false
-        ed.insertImageAt(png, pontoAbaixo(alvo), 1.0 / ESCALA_BITMAP)
-        return true
+        val antiga = alvo.substituir
+        val nova = if (antiga != null) ed.replaceImageWith(antiga, png, 1.0 / ESCALA_BITMAP) else ed.insertImageAt(png, pontoAbaixo(alvo), 1.0 / ESCALA_BITMAP)
+        nova?.latex = latex
+        return nova != null
     }
 
     /** Vive mais que o diálogo, que fecha antes de a fórmula ser desenhada. */
@@ -445,7 +463,7 @@ private fun FormulaDialog(alvo: AlvoMat, onClose: () -> Unit) {
                 val latex = campo.text.trim()
                 onClose()
                 Matematica.inserirFormulaDepois(alvo, latex, inseridoMsg, falhouMsg)
-            }) { Text(stringResource(R.string.mat_formula_inserir)) }
+            }) { Text(stringResource(if (alvo.substituir != null) R.string.acab_mat_formula_atualizar else R.string.mat_formula_inserir)) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.mat_fechar)) } },
     )
