@@ -231,6 +231,7 @@ object Layering {
     }
 
     fun rename(page: Page, uuid: String, name: String, now: Long = System.currentTimeMillis()) {
+        if (page.layers.none { it.uuid == uuid && it.name != name }) return
         page.layers = page.layers.map { if (it.uuid == uuid) it.copy(name = name, lastModifiedAt = now) else it }
     }
 
@@ -249,7 +250,7 @@ object Layering {
     }
 
     fun setLocked(page: Page, uuid: String, locked: Boolean, now: Long = System.currentTimeMillis()) {
-        if (page.layers.none { it.uuid == uuid }) return
+        if (page.layers.none { it.uuid == uuid && it.locked != locked }) return
         val all = allItems(page)
         page.layers = page.layers.map { if (it.uuid == uuid) it.copy(locked = locked, lastModifiedAt = now) else it }
         rebuild(page, all)
