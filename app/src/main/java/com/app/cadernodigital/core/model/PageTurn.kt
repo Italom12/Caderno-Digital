@@ -58,7 +58,7 @@ object PageTurn {
             page.pdfTurn = normalize(page.pdfTurn + q)
         }
         page.rooms = Rooms.turned(page.rooms, page.width, page.height, q)
-        for (item in page.items) {
+        for (item in Layering.allItems(page)) { // as camadas ocultas giram junto
             if (item is TextItem || item is AudioItem) {
                 val c = item.bounds().center
                 val to = t.apply(c)
@@ -100,7 +100,7 @@ class PageShape private constructor(
 
     companion object {
         fun of(page: Page) = PageShape(
-            page.width, page.height, page.margins, page.markups, page.pdfTurn, page.rooms, page.items.map { it to it.snapshotGeometry() },
+            page.width, page.height, page.margins, page.markups, page.pdfTurn, page.rooms, Layering.allItems(page).map { it to it.snapshotGeometry() },
         )
 
         /** [page]'s shape without its items, for an edit that puts its items back itself. */

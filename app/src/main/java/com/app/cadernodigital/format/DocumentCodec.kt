@@ -15,7 +15,9 @@ import com.app.cadernodigital.core.model.ImageCrop
 import com.app.cadernodigital.core.model.ImageData
 import com.app.cadernodigital.core.model.ImageItem
 import com.app.cadernodigital.core.model.Orientation
+import com.app.cadernodigital.core.model.Layering
 import com.app.cadernodigital.core.model.Page
+import com.app.cadernodigital.core.model.PageLayer
 import com.app.cadernodigital.core.model.PagePattern
 import com.app.cadernodigital.core.model.PageTemplates
 import com.app.cadernodigital.core.model.PageSize
@@ -270,7 +272,7 @@ class DocumentCodec(
     internal fun imageAssets(doc: Document): List<Pair<String, File>> {
         val out = ArrayList<Pair<String, File>>()
         for (page in doc.pages) {
-            for (item in page.items) {
+            for (item in Layering.allItems(page)) {
                 if (item !is ImageItem) continue
                 // Readers match assets by manifest name (any extension); .svg keeps the bundle
                 // honest and older readers skip the item they can't decode.
@@ -288,7 +290,7 @@ class DocumentCodec(
     internal fun audioAssets(doc: Document): List<Pair<String, File>> {
         val out = ArrayList<Pair<String, File>>()
         for (page in doc.pages) {
-            for (item in page.items) {
+            for (item in Layering.allItems(page)) {
                 if (item !is AudioItem) continue
                 out.add("$AUDIO_ASSET%03d.%s".format(out.size, audioExt(item.audio.ext)) to item.audio.file)
             }
@@ -347,9 +349,11 @@ class DocumentCodec(
         if (page.cover) j.name("cover").value(true)
         page.linkId?.let { j.name("link_id").value(it) }
         j.name("items").beginArray()
+        // Todos os itens, os das camadas ocultas também, na ordem do desenho.
+        val all = Layering.allItems(page)
         // Ids only for what a connector on this page glues to; a page without connectors writes none.
-        val ids = GlueIds.of(page.items)
-        for (item in page.items) {
+        val ids = GlueIds.of(all)
+        for (item in all) {
             when (item) {
                 is Stroke -> writeStroke(j, item)
                 is ImageItem -> {
@@ -374,7 +378,26 @@ class DocumentCodec(
         writeMargins(j, page.margins)
         writeRooms(j, page.rooms)
         writeLinks(j, page.links)
+        writeLayers(j, page)
         j.endObject()
+    }
+
+    /** As camadas da página, só quando ela tem alguma (campos opcionais: builds antigos ignoram e mostram tudo). */
+    private fun writeLayers(j: JsonWrite, page: Page) {
+        if (page.layers.isEmpty()) return
+        j.name("layers").beginArray()
+        for ((i, l) in page.layers.withIndex()) {
+            j.beginObject()
+            j.name("uuid").value(l.uuid)
+            j.name("name").value(l.name)
+            if (!l.visible) j.name("visible").value(false)
+            if (l.locked) j.name("locked").value(true)
+            j.name("order").value(i)
+            j.name("last_modified_at").value(l.lastModifiedAt)
+            j.endObject()
+        }
+        j.endArray()
+        if (page.activeLayer.isNotEmpty()) j.name("active_layer").value(page.activeLayer)
     }
 
     /** Os pontos de ligação de uma página, escritos só quando há algum (campos opcionais, para builds antigos ignorarem). */
@@ -495,6 +518,7 @@ class DocumentCodec(
         s.sync?.let { writeSync(j, it) }
         if (s.locked) j.name("locked").value(true)
         s.group?.let { j.name("group").value(it) }
+        if (s.layer.isNotEmpty()) j.name("layer").value(s.layer)
         j.endObject()
     }
 
@@ -515,6 +539,7 @@ class DocumentCodec(
         item.sync?.let { writeSync(j, it) }
         if (item.locked) j.name("locked").value(true)
         item.group?.let { j.name("group").value(it) }
+        if (item.layer.isNotEmpty()) j.name("layer").value(item.layer)
         j.endObject()
     }
 
@@ -529,6 +554,7 @@ class DocumentCodec(
         if (a.audio.peaks.isNotEmpty()) j.name("peaks").value(java.util.Base64.getEncoder().encodeToString(a.audio.peaks))
         if (a.locked) j.name("locked").value(true)
         a.group?.let { j.name("group").value(it) }
+        if (a.layer.isNotEmpty()) j.name("layer").value(a.layer)
         j.endObject()
     }
 
@@ -555,6 +581,7 @@ class DocumentCodec(
         t.sync?.let { writeSync(j, it) }
         if (t.locked) j.name("locked").value(true)
         t.group?.let { j.name("group").value(it) }
+        if (t.layer.isNotEmpty()) j.name("layer").value(t.layer)
         j.endObject()
     }
 
@@ -630,6 +657,7 @@ class DocumentCodec(
         s.sync?.let { writeSync(j, it) }
         if (s.locked) j.name("locked").value(true)
         s.group?.let { j.name("group").value(it) }
+        if (s.layer.isNotEmpty()) j.name("layer").value(s.layer)
         j.endObject()
     }
 
@@ -654,6 +682,7 @@ class DocumentCodec(
         if (t.decorative) j.name("decorative").value(true)
         if (t.locked) j.name("locked").value(true)
         t.group?.let { j.name("group").value(it) }
+        if (t.layer.isNotEmpty()) j.name("layer").value(t.layer)
         j.endObject()
     }
 
@@ -714,6 +743,7 @@ class DocumentCodec(
         c.sync?.let { writeSync(j, it) }
         if (c.locked) j.name("locked").value(true)
         c.group?.let { j.name("group").value(it) }
+        if (c.layer.isNotEmpty()) j.name("layer").value(c.layer)
         j.endObject()
     }
 
@@ -924,6 +954,7 @@ class DocumentCodec(
                 if (item == null) {
                     dropped++
                 } else {
+                    item.layer = spec.layer
                     page.items.add(spec.index - dropped, item)
                     if (spec is PendingImage) glue.named(item, spec.id)
                 }
@@ -956,6 +987,9 @@ class DocumentCodec(
             }
             timing?.compactMs = (System.nanoTime() - compactStart) / 1_000_000L
         }
+        // Camadas por último: todos os itens já chegaram, então cada um vai para a sua (e os das
+        // ocultas saem da lista visível). Nota sem camadas não passa por aqui.
+        for ((page, layers, active) in m.pageLayers) Layering.install(page, layers, active)
         return doc
     }
 
@@ -976,10 +1010,15 @@ class DocumentCodec(
         val pages = ArrayList<Page>()
         val pageImages = ArrayList<Triple<Page, List<Pending>, GlueRead>>()
         val pageGlue = ArrayList<GlueRead>()
+        /** As camadas de cada página que tem, postas só depois que todos os itens dela chegaram. */
+        val pageLayers = ArrayList<Triple<Page, List<PageLayer>, String>>()
     }
 
     /** An item parsed before its asset entry has streamed out of the zip, and the slot it goes back to. */
-    private sealed class Pending(val index: Int, val asset: String)
+    private sealed class Pending(val index: Int, val asset: String) {
+        /** A camada do item (vazio = a padrão). */
+        var layer = ""
+    }
 
     private class PendingImage(
         index: Int,
@@ -1128,6 +1167,8 @@ class DocumentCodec(
             var rooms = emptyList<Room>()
             var linkId: String? = null
             var links = emptyList<com.app.cadernodigital.core.model.PageLink>()
+            var layers = emptyList<PageLayer>()
+            var activeLayer = ""
             val items = mutableListOf<CanvasItem>()
             val pending = ArrayList<Pending>()
             val glue = GlueRead()
@@ -1144,6 +1185,8 @@ class DocumentCodec(
                     "rooms" -> rooms = parseRooms(p)
                     "link_id" -> linkId = stringOrNull(p)?.takeIf { it.isNotBlank() }
                     "links" -> links = parseLinks(p)
+                    "layers" -> layers = parseLayers(p)
+                    "active_layer" -> activeLayer = stringOr(p, "")
                     "items" -> parseItems(p, items, pending, glue)
                     else -> p.skipValue()
                 }
@@ -1167,9 +1210,48 @@ class DocumentCodec(
             page.links = links
             m.pages.add(page)
             m.pageGlue.add(glue)
+            if (layers.isNotEmpty()) m.pageLayers.add(Triple(page, layers, activeLayer))
             if (pending.isNotEmpty()) m.pageImages.add(Triple(page, pending, glue))
         }
         p.endArray()
+    }
+
+    /** As camadas de uma página, na ordem do campo "order" (ou na da lista, sem ele). */
+    private fun parseLayers(p: JsonPull): List<PageLayer> {
+        if (p.peek() != JsonPull.Token.BEGIN_ARRAY) {
+            p.skipValue()
+            return emptyList()
+        }
+        val out = ArrayList<Pair<Int, PageLayer>>()
+        p.beginArray()
+        while (p.hasNext()) {
+            if (p.peek() != JsonPull.Token.BEGIN_OBJECT) {
+                p.skipValue()
+                continue
+            }
+            var uuid = ""
+            var name = ""
+            var visible = true
+            var locked = false
+            var order = out.size
+            var stamp = 0L
+            p.beginObject()
+            while (p.hasNext()) {
+                when (p.nextName()) {
+                    "uuid" -> uuid = stringOr(p, "")
+                    "name" -> name = stringOr(p, "")
+                    "visible" -> visible = boolOr(p, true)
+                    "locked" -> locked = boolOr(p, false)
+                    "order" -> order = intOr(p, out.size)
+                    "last_modified_at" -> stamp = longOr(p, 0L)
+                    else -> p.skipValue()
+                }
+            }
+            p.endObject()
+            if (uuid.isNotBlank()) out.add(order to PageLayer(uuid, name, visible, locked, stamp))
+        }
+        p.endArray()
+        return out.sortedBy { it.first }.map { it.second }
     }
 
     private fun parseItems(p: JsonPull, items: MutableList<CanvasItem>, pending: MutableList<Pending>, glue: GlueRead) {
@@ -1182,6 +1264,8 @@ class DocumentCodec(
     /** Union of every kind's fields, so an item parses in one pass whatever its key order. */
     private class ItemScratch {
         var locked = false
+        var layer = ""
+
         var decorative = false
         var group: Int? = null
         var kind: String? = null
@@ -1315,6 +1399,7 @@ class DocumentCodec(
                 "locked" -> s.locked = boolOr(p, false)
                 "decorative" -> s.decorative = boolOr(p, false)
                 "group" -> s.group = intOrNull(p)
+                "layer" -> s.layer = stringOr(p, "")
                 "rid" -> s.rid = intOr(p, 0)
                 "name" -> s.name = stringOr(p, "")
                 "duration_ms" -> s.durationMs = intOr(p, 0)
@@ -1340,14 +1425,14 @@ class DocumentCodec(
                         PendingImage(
                             items.size + pending.size, asset, s.rect, s.srcW, s.srcH,
                             s.orientation, s.angle, Flip.fromId(s.flip), s.locked, s.id, sync, s.group, s.part,
-                        ),
+                        ).also { it.layer = s.layer },
                     )
                 }
             }
             AudioItem.KIND -> {
                 val asset = s.asset
                 if (!asset.isNullOrEmpty()) {
-                    pending.add(PendingAudio(items.size + pending.size, asset, s.rect, s.rid, s.name, s.durationMs, s.peaks ?: ByteArray(0), s.locked, s.group))
+                    pending.add(PendingAudio(items.size + pending.size, asset, s.rect, s.rid, s.name, s.durationMs, s.peaks ?: ByteArray(0), s.locked, s.group).also { it.layer = s.layer })
                 }
             }
             TextItem.KIND -> items.add(
@@ -1374,6 +1459,7 @@ class DocumentCodec(
         if (s.locked && items.size > before) items[before].locked = true
         if (s.group != null && items.size > before) items[before].group = s.group
         if (sync != null && items.size > before) items[before].sync = sync
+        if (s.layer.isNotEmpty() && items.size > before) items[before].layer = s.layer
     }
 
     /** A tape, or null without the points it runs along. A strip or a rectangle keeps its axis's two ends. */

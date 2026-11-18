@@ -50,10 +50,10 @@ class PageCargo private constructor(
                 if (k != 1.0) rescale(page, k)
             }
         }
-        val items = copies.flatMap { it.items }
+        val items = copies.flatMap { Layering.allItems(it) }
         val rids = items.filterIsInstance<AudioItem>().mapTo(HashSet()) { it.rid }
         for (item in items) if (item.sync?.rid?.let { it !in rids } == true) item.sync = null
-        RecordingIds.adopt(items, target.pages.flatMap { it.items }, moves = true)
+        RecordingIds.adopt(items, target.pages.flatMap { Layering.allItems(it) }, moves = true)
         target.templates = templates.filterKeys { it !in target.templates } + target.templates
         target.templatePackages = templatePackages.filterKeys { it !in target.templatePackages } + target.templatePackages
         return copies
@@ -62,7 +62,7 @@ class PageCargo private constructor(
     /** Fresh copies of the pages as they were, for [home], the note they came from. */
     fun unpackHome(home: Document, measurer: TextMeasurer): List<Page> {
         val copies = pages.map { it.deepCopy(measurer) }
-        RecordingIds.adopt(copies.flatMap { it.items }, home.pages.flatMap { it.items }, moves = true)
+        RecordingIds.adopt(copies.flatMap { Layering.allItems(it) }, home.pages.flatMap { Layering.allItems(it) }, moves = true)
         return copies
     }
 
@@ -89,7 +89,7 @@ class PageCargo private constructor(
             page.height *= k
             page.rooms = Rooms.scaled(page.rooms, k)
             val t = Affine.scaleAbout(Pt.ZERO, k, k)
-            for (item in page.items) item.applyTransform(t)
+            for (item in Layering.allItems(page)) item.applyTransform(t) // as camadas ocultas também
             page.style.spacing?.let { page.style = page.style.copy(spacing = it * k) }
         }
     }

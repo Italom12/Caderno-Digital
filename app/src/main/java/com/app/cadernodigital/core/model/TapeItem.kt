@@ -103,6 +103,8 @@ class TapeItem(
     override val kind = KIND
     override val resizable = true
     override var locked = false
+    override var layer = ""
+    override var layerLocked = false
     override var group: Int? = null
 
     /** Swapped whole on every edit, never changed in place, so other threads see one shape or the next. */

@@ -7,7 +7,7 @@ package com.app.cadernodigital.core.model
 class Page(
     var width: Double,
     var height: Double,
-    val items: MutableList<CanvasItem> = mutableListOf(),
+    items: List<CanvasItem> = emptyList(),
     /** Index of the source-PDF page drawn as this page's background, or null. */
     var pdfPage: Int? = null,
     /** Per-page style override (paper colour + ruling); null fields inherit. See [PageStyle]. */
@@ -21,6 +21,33 @@ class Page(
     /** The room Insert space opened on it, sorted (see [Rooms]). Replaced whole, never mutated, so any thread can read it. */
     @Volatile var rooms: List<Room> = emptyList(),
 ) {
+    /**
+     * Os itens **visíveis** da página, de baixo para cima, já na ordem das camadas. Quem desenha,
+     * exporta, seleciona, apaga ou busca lê só esta lista, então uma camada oculta some de todos
+     * esses caminhos de uma vez: os itens dela ficam em [hiddenItems]. Ver [PageItems] e [Layering].
+     */
+    val items: PageItems = PageItems(this, items)
+
+    /** As camadas, de baixo para cima; vazia = uma camada só (toda nota antiga). Trocada inteira. */
+    @Volatile var layers: List<PageLayer> = emptyList()
+        internal set(value) {
+            field = value
+            layerRanks = HashMap<String, Int>(value.size * 2).also { m -> value.forEachIndexed { i, l -> m[l.uuid] = i } }
+        }
+
+    /** A posição de cada camada em [layers], pelo uuid. */
+    internal var layerRanks: Map<String, Int> = emptyMap()
+        private set
+
+    /** A camada onde entra o que se desenha (uuid); vazio ou desconhecido = a de cima disponível. */
+    var activeLayer: String = ""
+
+    /** Os itens das camadas ocultas, de baixo para cima; fora de [items] até a camada voltar. */
+    internal val stash: ArrayList<CanvasItem> = ArrayList()
+
+    /** Os itens das camadas ocultas (só leitura). */
+    val hiddenItems: List<CanvasItem> get() = stash
+
     /**
      * A process-unique, stable id (not persisted). Pages compare by identity, but Compose list keys
      * must be a Bundle-storable type, so the side panel keys its thumbnail rows by this — it stays

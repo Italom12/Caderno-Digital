@@ -39,6 +39,7 @@ fun CanvasItem.deepCopy(measurer: TextMeasurer): CanvasItem = when (this) {
     it.locked = locked
     it.sync = sync
     it.group = group
+    it.layer = layer // a cópia fica na mesma camada; quem cola em outra página a recoloca
 }
 
 /**
@@ -59,8 +60,14 @@ fun List<CanvasItem>.deepCopyAll(measurer: TextMeasurer): List<CanvasItem> {
 }
 
 /** A deep copy of a page — its items cloned ([deepCopyAll]) — keeping the size, PDF link, style, margins, markups and room. */
-fun Page.deepCopy(measurer: TextMeasurer): Page =
-    Page(width, height, items.deepCopyAll(measurer).toMutableList(), pdfPage, style, margins, markups, pdfTurn, rooms)
+fun Page.deepCopy(measurer: TextMeasurer): Page {
+    // Com as camadas: os itens das ocultas também vêm, cada um na sua camada.
+    val copies = Layering.allItems(this).deepCopyAll(measurer)
+    if (layers.isEmpty()) return Page(width, height, copies, pdfPage, style, margins, markups, pdfTurn, rooms)
+    return Page(width, height, emptyList(), pdfPage, style, margins, markups, pdfTurn, rooms).also {
+        Layering.install(it, layers, activeLayer, copies)
+    }
+}
 
 /**
  * A deep copy of a document: pages cloned, bookmarks copied, the source PDF file and styles shared
@@ -110,7 +117,13 @@ fun Document.snapshot(): Document {
 
 private fun Document.snapshotCopy(): Document = Document(
     pages = pages.mapTo(mutableListOf()) { p ->
-        Page(p.width, p.height, ArrayList(p.items), p.pdfPage, p.style, p.margins, p.markups, p.pdfTurn, p.rooms).also { it.cover = p.cover }
+        Page(p.width, p.height, ArrayList(p.items), p.pdfPage, p.style, p.margins, p.markups, p.pdfTurn, p.rooms).also {
+            it.cover = p.cover
+            // Os pontos de ligação também: sem isto o salvamento automático os perdia.
+            it.linkId = p.linkId
+            it.links = p.links
+            Layering.copyShallow(p, it) // as camadas e os itens das ocultas, para o arquivo não perdê-los
+        }
     },
     dpi = dpi,
     path = path,

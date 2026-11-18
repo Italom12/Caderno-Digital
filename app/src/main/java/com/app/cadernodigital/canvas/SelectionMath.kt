@@ -1,5 +1,6 @@
 package com.app.cadernodigital.canvas
 
+import com.app.cadernodigital.core.model.pinned
 import com.app.cadernodigital.core.geometry.Geometry
 import com.app.cadernodigital.core.geometry.Pt
 import com.app.cadernodigital.core.geometry.Rect
@@ -39,14 +40,14 @@ object SelectionMath {
      */
     fun bandMembers(items: List<CanvasItem>, band: Rect): List<CanvasItem> {
         val ring = Ring(corners(band))
-        return items.filter { !it.locked && ring.meets(it) }
+        return items.filter { !it.pinned && ring.meets(it) }
     }
 
     /** Lasso selection over a flat item list: the band's rule, with the loop as the ring. */
     fun lassoMembers(items: List<CanvasItem>, polygon: List<Pt>): List<CanvasItem> {
         if (polygon.size < 3) return emptyList()
         val ring = Ring(polygon)
-        return items.filter { !it.locked && ring.meets(it) }
+        return items.filter { !it.pinned && ring.meets(it) }
     }
 
     /**
@@ -81,7 +82,7 @@ object SelectionMath {
             if (!pr.outset(OFF_PAGE_SLACK).intersects(reach)) continue
             val local = Ring(ring.map { toPage(i, it) })
             for (item in pages[i].items) {
-                if (!item.locked && local.meets(item)) out.add(Selected(i, item))
+                if (!item.pinned && local.meets(item)) out.add(Selected(i, item))
             }
         }
         return out

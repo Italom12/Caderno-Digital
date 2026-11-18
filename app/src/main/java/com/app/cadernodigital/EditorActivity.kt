@@ -1399,6 +1399,7 @@ private fun EditorScreen(
             },
             onDismiss = { pendingPdfExport = null },
             askExtra = editor.active.noteOpen && editor.active.hasPageExtension,
+            askHidden = editor.active.noteOpen && com.app.cadernodigital.core.model.Layering.anyHidden(editor.active.state.document),
         )
     }
     exportProgress?.let { p ->

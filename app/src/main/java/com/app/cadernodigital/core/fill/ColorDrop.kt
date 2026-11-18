@@ -1,5 +1,6 @@
 package com.app.cadernodigital.core.fill
 
+import com.app.cadernodigital.core.model.pinned
 import com.app.cadernodigital.core.geometry.Pt
 import com.app.cadernodigital.core.history.RefillShapes
 import com.app.cadernodigital.core.infinite.MeshClip
@@ -112,7 +113,7 @@ object ColorDrop {
         for (i in items.indices.reversed()) {
             val item = items[i]
             if (!item.bounds().outset(reach).contains(at)) continue
-            if (isLine(item) && onLine(item, at, reach)) return item.takeUnless { it.locked }
+            if (isLine(item) && onLine(item, at, reach)) return item.takeUnless { it.pinned }
             if (hides(item, at)) return null
         }
         return null
@@ -126,7 +127,7 @@ object ColorDrop {
         // A shape whose inside is just this area takes the colour itself, so it moves with the shape.
         for (i in items.indices.reversed()) {
             val s = items[i] as? ShapeItem ?: continue
-            if (s.locked || !fillable(s) || !s.encloses(at)) continue
+            if (s.pinned || !fillable(s) || !s.encloses(at)) continue
             if (area.compare(s.fillRings(tol)).same) return DropAction.FillShape(s)
         }
         // Lying in a filled shape, it goes just above it, where that fill cannot hide it, and keeps off its outline.
@@ -144,7 +145,7 @@ object ColorDrop {
         val replaced = ArrayList<ShapeItem>()
         for (item in items) {
             val f = item as? ShapeItem ?: continue
-            if (!f.isFill || f.locked || !f.bounds().intersects(area.bounds)) continue
+            if (!f.isFill || f.pinned || !f.bounds().intersects(area.bounds)) continue
             val o = area.compare(f.fillRings(tol))
             if (o.same) return DropAction.Refill(f)
             if (o.covers) replaced.add(f)
@@ -159,7 +160,7 @@ object ColorDrop {
     private fun fillAt(items: List<CanvasItem>, at: Pt): ShapeItem? {
         for (i in items.indices.reversed()) {
             val f = items[i] as? ShapeItem ?: continue
-            if (f.isFill && !f.locked && f.contains(at)) return f
+            if (f.isFill && !f.pinned && f.contains(at)) return f
         }
         return null
     }

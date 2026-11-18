@@ -36,7 +36,7 @@ object Groups {
         val out = ArrayList(picked)
         for (t in all) {
             val i = item(t)
-            if (i.group in ids && !i.locked && have.add(i)) out.add(t)
+            if (i.group in ids && !i.pinned && have.add(i)) out.add(t)
         }
         return out
     }

@@ -100,6 +100,10 @@ object PdfImporter {
  */
 object PdfExporter {
 
+    /** Os itens que a página exporta: os das camadas visíveis, ou todos se o usuário pediu as ocultas. */
+    private fun exportItems(page: Page): List<com.app.cadernodigital.core.model.CanvasItem> =
+        com.app.cadernodigital.core.model.Layering.exportItems(page, PdfQuality.includeHidden)
+
     /**
      * The flow-text layer of an export: the flow, its layout over the document's pages, and which
      * of those pages a page of the export is ([indexOf] is null for a page the flow never reached,
@@ -246,7 +250,7 @@ object PdfExporter {
                     // Flow text counts as content too: a typed-only page must still annotate, and so
                     // must a margined one — its extra paper is written by growing the page's boxes —
                     // and one with room in it, whose PDF is laid in bands round it.
-                    if (page.items.isNotEmpty() || flow.bounds(page) != null || !ins.isZero || page.rooms.isNotEmpty()) {
+                    if (exportItems(page).isNotEmpty() || flow.bounds(page) != null || !ins.isZero || page.rooms.isNotEmpty()) {
                         frames[index] = annotatePage(ctx, srcDoc.getPage(index), page, ins, s, paintRuling, flow)
                     } else if (page.markups.isNotEmpty()) {
                         srcDoc.getPage(index).let { pd -> PdfMarkups.write(ctx, pd, page.markups, sourceFrame(pd, s)) }
@@ -254,7 +258,7 @@ object PdfExporter {
                 } else {
                     frames[index] = vectorBlankPage(ctx, page, ins, s, paperColor, paintRuling, flow) // a blank note page appended after the PDF
                 }
-                PdfItemRaster.releaseInkGeometry(page.items)
+                PdfItemRaster.releaseInkGeometry(exportItems(page))
                 onProgress(index + 1, total)
             }
             if (isCancelled()) return
@@ -289,7 +293,7 @@ object PdfExporter {
                 } else {
                     vectorBlankPage(ctx, page, ins, s, paperColor, paintRuling, flow)
                 }
-                PdfItemRaster.releaseInkGeometry(page.items)
+                PdfItemRaster.releaseInkGeometry(exportItems(page))
                 onProgress(index + 1, total)
             }
             if (isCancelled()) return
@@ -458,7 +462,7 @@ object PdfExporter {
         renderer.beginMark(Mark.Decoration)
         paintRuling(page, renderer) // page ruling sits behind the ink
         renderer.endMark()
-        PageLayers.paint(page.items.forExport(), {
+        PageLayers.paint(exportItems(page).forExport(), {
             flow.paint(page, renderer, cover, tagged = ctx.tags != null)
             for (link in flow.links(page)) renderer.addFlowLink(link)
         }) { item ->
@@ -553,9 +557,9 @@ object PdfExporter {
                     MarkupPainter.paint(renderer, page.markups, doc.dpi / 72.0) // on bare paper, beneath the ruling
                 }
                 paintRuling(page, renderer) // ruling behind ink
-                PageLayers.paint(page.items.forExport(), { flow.paint(page, renderer, cover) }) { it.paint(renderer) }
+                PageLayers.paint(exportItems(page).forExport(), { flow.paint(page, renderer, cover) }) { it.paint(renderer) }
                 pdf.finishPage(pdfPage)
-                PdfItemRaster.releaseInkGeometry(page.items)
+                PdfItemRaster.releaseInkGeometry(exportItems(page))
                 onProgress(index + 1, total)
             }
             if (isCancelled()) return

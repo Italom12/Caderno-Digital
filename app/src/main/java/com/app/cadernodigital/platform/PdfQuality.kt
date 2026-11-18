@@ -11,6 +11,9 @@ object PdfQuality {
     /** Se a área estendida das páginas (as bordas puxadas para fora) entra no PDF. */
     @Volatile var includeExtra: Boolean = true
 
+    /** Se as camadas ocultas entram no PDF. Por padrão não: sai o que se vê. */
+    @Volatile var includeHidden: Boolean = false
+
     private const val PREFS = "caderno_pdf"
 
     /** A escolha lembrada da área estendida, ou null se o app deve perguntar. */
