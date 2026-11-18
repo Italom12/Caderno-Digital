@@ -29,7 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.History
@@ -216,17 +215,8 @@ fun BackupScreen(editor: Editor, onImport: () -> Unit, onSaveCopy: () -> Unit, o
                 // WebDAV (Nextcloud, ownCloud, Koofr…): não precisa de chave de API.
                 WebDavCard(editor, onChanged = { reload++; onChanged() })
 
-                // Google Drive: precisa do cadastro no Google Cloud antes de funcionar.
-                Card {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconTile(Icons.Rounded.CloudOff)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(stringResource(R.string.backup_drive), color = palette.text.toComposeColor(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                            Text(stringResource(R.string.backup_drive_sub), color = palette.textDim.toComposeColor(), fontSize = 13.sp)
-                        }
-                    }
-                }
+                // Google Drive: funciona assim que o cliente OAuth Android for registrado (docs/CHAVES.md).
+                DriveCard(editor, onChanged = { reload++; onChanged() })
             }
         }
     }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup na nuvem: Google Drive (seção 12.1). -->
+<resources>
+    <string name="drive_title">Google Drive</string>
+    <string name="drive_sub_off">Guarde os backups em Meu Drive/%1$s. O app só enxerga os arquivos que ele mesmo criou.</string>
+    <string name="drive_sub_on">Conta Google vinculada</string>
+    <string name="drive_link">Vincular conta Google</string>
+    <string name="drive_linking">Conectando ao Google…</string>
+    <string name="drive_unlink">Desvincular</string>
+    <string name="drive_unlink_title">Desvincular o Google Drive?</string>
+    <string name="drive_unlink_text">O app deixa de enviar backups ao Drive neste aparelho. Os backups que já estão no seu Drive continuam lá; nada é apagado. Para tirar a permissão de vez, use a página de segurança da sua Conta Google.</string>
+    <string name="drive_upload_now">Fazer agora</string>
+    <string name="drive_uploading">Enviando ao Google Drive…</string>
+    <string name="drive_uploaded">Backup enviado ao Google Drive</string>
+    <string name="drive_restore">Restaurar (juntar)</string>
+    <string name="drive_restoring">Baixando e juntando…</string>
+    <string name="drive_auto">Incluir no backup automático</string>
+    <string name="drive_auto_sub">Quando o backup automático rodar, o mesmo arquivo também vai para o Drive.</string>
+    <string name="drive_wifi">Só pelo Wi-Fi</string>
+    <string name="drive_wifi_sub">Desligado, o envio automático também usa os dados móveis.</string>
+    <string name="drive_last_upload">Último envio deste aparelho: %1$s</string>
+    <string name="drive_latest">Último backup no Drive: %1$s · %2$s · %3$s</string>
+    <string name="drive_latest_loading">Procurando o último backup no Drive…</string>
+    <string name="drive_latest_none">Ainda não há backup no Drive.</string>
+    <string name="drive_device_unknown">aparelho desconhecido</string>
+    <string name="drive_list_title">Backups no Google Drive</string>
+    <string name="drive_list_loading">Carregando…</string>
+    <string name="drive_list_empty">Nenhum backup do Caderno Digital no Drive ainda.</string>
+    <string name="drive_no_folder">Escolha primeiro a pasta do caderno.</string>
+    <string name="drive_linked_ok">Google Drive vinculado</string>
+    <string name="drive_err_not_registered">O login do Google ainda não funciona porque o app não foi registrado no Google Cloud (falta o cliente OAuth Android com o pacote e o SHA-1 deste app). O passo a passo está em docs/CHAVES.md.</string>
+    <string name="drive_err_api_disabled">A Google Drive API não está ativada no projeto do Google Cloud. Veja docs/CHAVES.md.</string>
+    <string name="drive_err_no_space">Seu Google Drive está sem espaço.</string>
+    <string name="drive_err_auth">O Google recusou a permissão. Tente vincular a conta de novo.</string>
+    <string name="drive_err_denied">Permissão do Google não concedida.</string>
+    <string name="drive_err_not_found">O arquivo não foi encontrado no Drive.</string>
+    <string name="drive_err_net">Sem conexão com o Google. Confira a internet e tente de novo.</string>
+    <string name="drive_err_http">O Google Drive respondeu com erro %1$d.</string>
+    <string name="drive_err_generic">Não foi possível falar com o Google Drive.</string>
+</resources>

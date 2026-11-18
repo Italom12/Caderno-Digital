@@ -170,6 +170,8 @@ class DailyBackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         return runCatching { LocalBackups.create(applicationContext, root) }.fold({
             // Com o WebDAV ligado ao automático, o mesmo arquivo também vai para o servidor.
             com.app.cadernodigital.platform.webdav.WebDavBackup.afterAutoBackup(applicationContext, it)
+            // E para o Google Drive, se ele estiver ligado ao automático (sem tela; pula se faltar permissão).
+            com.app.cadernodigital.platform.cloud.DriveBackup.afterAutoBackup(applicationContext, it)
             Result.success()
         }, { Result.retry() })
     }

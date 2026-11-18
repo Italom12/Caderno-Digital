@@ -138,6 +138,8 @@ dependencies {
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.subject.segmentation)
     implementation(libs.androidx.work)
+    // Backup no Google Drive (12.1): só o AuthorizationClient do Google Identity; o Drive vai por REST.
+    implementation(libs.play.services.auth)
     // LLM local (Gemma) no aparelho: MediaPipe LLM Inference, Apache 2.0. O modelo é importado pelo usuário.
     implementation(libs.mediapipe.tasks.genai)
     implementation(libs.androidx.glance.appwidget)
