@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.Icon
@@ -61,7 +62,9 @@ import com.app.cadernodigital.core.model.PageLink
 import com.app.cadernodigital.core.model.Rgba
 import com.app.cadernodigital.core.pal.Pen
 import com.app.cadernodigital.core.pal.Renderer
+import com.app.cadernodigital.platform.LinkDelivery
 import com.app.cadernodigital.platform.LinkInbox
+import kotlinx.coroutines.launch
 import com.app.cadernodigital.ui.AlertDialog
 import com.app.cadernodigital.ui.Editor
 import com.app.cadernodigital.ui.theme.LocalPalette
@@ -85,6 +88,9 @@ class ArmedLink(
 /** O cartão aberto ao tocar num ponto de ligação: as ligações daquele lugar. */
 class LinkCard(val editor: Editor, val pageIndex: Int, val links: List<PageLink>, val at: Pt)
 
+/** Uma ligação aberta para trocar o nome e a cor. */
+class LinkEditing(val editor: Editor, val link: PageLink)
+
 /** Para onde o botão "Voltar" leva depois de seguir uma ligação. */
 class BackStep(val noteUuid: String, val noteUri: String?, val pageIndex: Int)
 
@@ -102,6 +108,7 @@ object LinksUi {
     var card by mutableStateOf<LinkCard?>(null)
     var back by mutableStateOf<BackStep?>(null)
     var panel by mutableStateOf<Editor?>(null)
+    var editing by mutableStateOf<LinkEditing?>(null)
     private var jump: Jump? = null
     private val editors = ArrayList<WeakReference<Editor>>()
 
@@ -199,10 +206,37 @@ object LinksUi {
             if (src != null) open.applyMarkupEdit(EditLinks.of(mapOf(src to src.links + go)))
             editor.message = editor.appCtx.getString(R.string.link_done)
         } else {
+            // Fica guardada como reserva e, em seguida, é gravada direto no arquivo da outra nota.
             LinkInbox.put(editor.appCtx, a.noteUuid, a.pageId, a.pageIndex, go)
-            editor.message = editor.appCtx.getString(R.string.link_done_other)
+            editor.message = editor.appCtx.getString(R.string.link_done)
+            deliverLater(editor, a, go)
         }
     }
+
+    /**
+     * Grava [go] direto no arquivo da nota de [a], que não está aberta, depois que as gravações em curso
+     * terminam (a troca de aba salva a nota que saiu). Se não der, a ponta entra quando a nota abrir.
+     */
+    private fun deliverLater(editor: Editor, a: ArmedLink, go: PageLink) {
+        val ctx = editor.appCtx
+        scope.launch {
+            var waited = 0
+            while (waited < 15_000 && liveEditors().any { it.savingNote }) {
+                kotlinx.coroutines.delay(200)
+                waited += 200
+            }
+            kotlinx.coroutines.delay(400)
+            // A nota pode ter sido aberta nesse meio tempo: aí quem entrega é a abertura.
+            if (liveEditors().any { it.noteOpen && it.state.document.uuid == a.noteUuid }) return@launch
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                LinkDelivery.deliver(ctx, a.noteUuid, a.noteUri, a.pageId, a.pageIndex, go)
+            }
+            if (ok) LinkInbox.remove(ctx, a.noteUuid, go.uuid)
+            else editor.message = ctx.getString(R.string.link_done_other)
+        }
+    }
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
 
     /** Põe na nota aberta em [editor] as pontas que esperavam por ela, e faz o salto pedido para ela. */
     fun onNoteOpened(editor: Editor) {
@@ -214,10 +248,12 @@ object LinksUi {
             for (w in waiting) {
                 val i = NoteLinks.indexOf(doc, w.pageId).takeIf { it >= 0 } ?: w.pageIndex.coerceIn(0, doc.pages.lastIndex)
                 val p = doc.pages[i]
+                // A ponta pode já ter sido entregue direto no arquivo: não entra duas vezes.
+                if (doc.pages.any { pg -> pg.links.any { it.uuid == w.link.uuid } }) continue
                 if (w.pageId != null && p.linkId == null) p.linkId = w.pageId
                 after[p] = (after[p] ?: p.links) + w.link
             }
-            editor.applyMarkupEdit(EditLinks.of(after))
+            if (after.isNotEmpty()) editor.applyMarkupEdit(EditLinks.of(after))
         }
         val j = jump
         if (j != null && j.noteUuid == doc.uuid) {
@@ -322,6 +358,19 @@ object LinksUi {
         editor.message = editor.appCtx.getString(R.string.link_removed)
     }
 
+    /** Troca o nome e a cor de [link] e da outra ponta dela nesta nota (desfazível). */
+    fun restyle(editor: Editor, link: PageLink, name: String, color: Rgba?) {
+        editing = null
+        val doc = editor.state.document
+        val ids = NoteLinks.withPair(link)
+        val now = System.currentTimeMillis()
+        val after = LinkedHashMap<Page, List<PageLink>>()
+        for (p in doc.pages) if (p.links.any { it.uuid in ids }) after[p] = com.app.cadernodigital.core.model.PageLinkEdit.restyled(p.links, ids, name, color, now)
+        if (after.isEmpty()) return
+        editor.applyMarkupEdit(EditLinks.of(after))
+        editor.message = editor.appCtx.getString(R.string.acab_link_edited)
+    }
+
     // --- desenhar ---
 
     private fun backTopRight(editor: Editor, pageIndex: Int): Pt? {
@@ -394,6 +443,7 @@ fun LinksHost(editor: Editor) {
     LinksUi.creating?.takeIf { it.editor === editor }?.let { CreateDialog(it) }
     LinksUi.card?.takeIf { it.editor === editor }?.let { LinkCardPopup(it) }
     if (LinksUi.panel === editor) LinksPanel(editor)
+    LinksUi.editing?.takeIf { it.editor === editor }?.let { EditLinkDialog(it) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(Modifier.padding(bottom = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (LinksUi.armed != null) ArmedBar(editor)
@@ -532,6 +582,9 @@ private fun LinkRow(editor: Editor, pageIndex: Int, l: PageLink, extra: String? 
             Text(l.name.ifBlank { stringResource(R.string.link_unnamed) }, color = palette.text.toComposeColor(), fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(extra, LinksUi.describe(editor, l)).joinToString(" · "), color = palette.textDim.toComposeColor(), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        Box(Modifier.size(40.dp).clip(CircleShape).clickable { LinksUi.card = null; LinksUi.editing = LinkEditing(editor, l) }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Edit, stringResource(R.string.acab_link_edit), tint = palette.textDim.toComposeColor(), modifier = Modifier.size(18.dp))
+        }
         Box(Modifier.size(40.dp).clip(CircleShape).clickable { LinksUi.remove(editor, pageIndex, l) }, contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Delete, stringResource(R.string.link_remove), tint = palette.textDim.toComposeColor(), modifier = Modifier.size(18.dp))
         }
@@ -560,5 +613,39 @@ private fun LinksPanel(editor: Editor) {
             }
         },
         confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.link_close)) } },
+    )
+}
+
+/** Trocar o nome e a cor de uma ligação já criada. */
+@Composable
+private fun EditLinkDialog(e: LinkEditing) {
+    val palette = LocalPalette.current
+    var name by remember(e) { mutableStateOf(e.link.name) }
+    var color by remember(e) { mutableStateOf(e.link.color) }
+    val close = { LinksUi.editing = null }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.acab_link_edit)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.link_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.acab_link_color), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (c in com.app.cadernodigital.core.model.PageLinkEdit.COLORS) {
+                        val on = c == color
+                        Box(
+                            Modifier.size(28.dp).clip(CircleShape).background((c ?: NoteLinks.DEFAULT_COLOR).toComposeColor())
+                                .border(if (on) 2.5.dp else 0.dp, palette.text.toComposeColor(), CircleShape)
+                                .clickable { color = c },
+                        )
+                    }
+                }
+                if (e.link.target is LinkTarget.Note) {
+                    Text(stringResource(R.string.acab_link_edit_other_note), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { LinksUi.restyle(e.editor, e.link, name, color) }) { Text(stringResource(R.string.link_save)) } },
+        dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.link_cancel), color = palette.textDim.toComposeColor()) } },
     )
 }

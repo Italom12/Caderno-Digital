@@ -263,6 +263,8 @@ object PdfExporter {
             }
             if (isCancelled()) return
             ctx.finish()
+            // Os pontos de ligação viram links clicáveis (uma página sem desenho fica onde o PDF a pôs).
+            PdfPageLinks.write(doc, srcDoc) { i -> frames[i] ?: if (i < n) sourceFrame(srcDoc.getPage(i), s) else null }
             PdfBands.moveDestinations(srcDoc, roomPages(doc, srcDoc, frames))
             PdfBookmarks.write(srcDoc, emptyList(), headingAnchors(doc, flow, ctx, frames, headingBookmarks))
             // Page work is near-instant on this path, so all the time is in writing the PDF — one
@@ -298,6 +300,7 @@ object PdfExporter {
             }
             if (isCancelled()) return
             ctx.finish()
+            PdfPageLinks.write(doc, outDoc) { i -> frames[i] }
             val sources = if (srcDoc != null) {
                 val at = Outline.pageMap(doc.pages.map { it.pdfPage })
                 PdfBookmarks.remapped(srcDoc) { i -> at[i]?.let { outDoc.getPage(it) } }

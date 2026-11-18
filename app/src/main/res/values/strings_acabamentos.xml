@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pontos de ligação: editar depois de criada -->
+    <string name="acab_link_edit">Editar ligação</string>
+    <string name="acab_link_color">Cor</string>
+    <string name="acab_link_edited">Ligação atualizada.</string>
+    <string name="acab_link_edit_other_note">A ponta na outra nota mantém o nome e a cor de antes.</string>
+
+    <!-- PDF com senha ao inserir páginas numa nota -->
+    <string name="acab_pdf_insert_password">\"%1$s\" é protegido por senha. Digite a senha para inserir as páginas. A nota guarda uma cópia sem senha; o arquivo original não muda e a senha não é guardada.</string>
+    <string name="acab_pdf_insert">Inserir</string>
+</resources>
