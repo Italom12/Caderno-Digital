@@ -1,0 +1,119 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.habitos-do-mes",
+  "name": "Hábitos do mês",
+  "description": "Uma fileira por hábito e uma coluna por dia do mês, para pintar o quadradinho.",
+  "tags": [
+    "rotina",
+    "saúde"
+  ],
+  "params": {
+    "habitos": {
+      "type": "integer",
+      "default": 12,
+      "min": 3,
+      "max": 25,
+      "label": "Quantos hábitos"
+    },
+    "dias": {
+      "type": "integer",
+      "default": 31,
+      "min": 28,
+      "max": 31,
+      "label": "Dias no mês"
+    }
+  },
+  "items": [
+    {
+      "type": "text",
+      "text": "Hábitos do mês",
+      "x": "12mm",
+      "y": "18mm",
+      "size": "5mm",
+      "weight": "bold"
+    },
+    {
+      "type": "group",
+      "inset": [
+        "28mm",
+        "10mm",
+        "14mm",
+        "10mm"
+      ],
+      "children": [
+        {
+          "type": "group",
+          "x": "40mm",
+          "w": "100% - 40mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "x",
+              "count": "dias",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "{i + 1}",
+                  "x": "50%",
+                  "y": "4mm",
+                  "size": "2.2mm",
+                  "align": "middle",
+                  "fill": "accent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "y": "6mm",
+          "h": "min(100% - 6mm, habitos * 9mm)",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "count": "habitos",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": 0,
+                  "opacity": 0.6
+                },
+                {
+                  "type": "group",
+                  "x": "40mm",
+                  "w": "100% - 40mm",
+                  "children": [
+                    {
+                      "type": "repeat",
+                      "axis": "x",
+                      "count": "dias",
+                      "children": [
+                        {
+                          "type": "rect",
+                          "x": "15%",
+                          "y": "20%",
+                          "w": "70%",
+                          "h": "60%",
+                          "rx": "0.6mm",
+                          "opacity": 0.7
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "hline",
+              "y": "100%",
+              "opacity": 0.6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

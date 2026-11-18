@@ -1,0 +1,72 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.capa-listras",
+  "name": "Capa listrada",
+  "description": "Listras verticais largas em duas cores, com etiqueta para o título.",
+  "kind": "cover",
+  "tags": [
+    "capa"
+  ],
+  "params": {
+    "fundo": {
+      "type": "color",
+      "default": "#1f3b4d",
+      "label": "Cor do fundo"
+    },
+    "detalhe": {
+      "type": "color",
+      "default": "#e9c46a",
+      "label": "Cor do desenho"
+    }
+  },
+  "items": [
+    {
+      "type": "rect",
+      "fill": "fundo",
+      "stroke": "none"
+    },
+    {
+      "type": "group",
+      "stroke": "detalhe",
+      "fill": "none",
+      "children": [
+        {
+          "type": "repeat",
+          "axis": "x",
+          "period": "14mm",
+          "children": [
+            {
+              "type": "rect",
+              "x": 0,
+              "w": "6mm",
+              "fill": "detalhe",
+              "stroke": "none",
+              "opacity": 0.85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "x": "18%",
+      "y": "14%",
+      "w": "64%",
+      "h": "17%",
+      "rx": "3mm",
+      "fill": "#fbf8f1",
+      "stroke": "detalhe",
+      "strokeWidth": "0.5mm"
+    },
+    {
+      "type": "hline",
+      "y": "14% + 11%",
+      "x1": "24%",
+      "x2": "76%",
+      "stroke": "detalhe",
+      "opacity": 0.4
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

@@ -1,0 +1,150 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.orcamento-mensal",
+  "name": "Orçamento mensal",
+  "description": "Entradas e saídas com descrição e valor, e um quadro de resumo do mês.",
+  "tags": [
+    "finanças"
+  ],
+  "params": {
+    "spacing": {
+      "type": "length",
+      "default": "8mm",
+      "min": "6mm",
+      "max": "12mm",
+      "label": "Altura da fileira",
+      "role": "spacing"
+    }
+  },
+  "items": [
+    {
+      "type": "text",
+      "text": "Orçamento do mês",
+      "x": "14mm",
+      "y": "18mm",
+      "size": "5mm",
+      "weight": "bold"
+    },
+    {
+      "type": "group",
+      "inset": [
+        "26mm",
+        "14mm",
+        "46mm",
+        "14mm"
+      ],
+      "children": [
+        {
+          "type": "repeat",
+          "axis": "x",
+          "count": 2,
+          "children": [
+            {
+              "type": "group",
+              "inset": [
+                "0",
+                "3mm"
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "text": [
+                    "Entradas",
+                    "Saídas"
+                  ],
+                  "x": 0,
+                  "y": "5mm",
+                  "size": "3.8mm",
+                  "weight": "bold",
+                  "fill": "accent"
+                },
+                {
+                  "type": "text",
+                  "text": "Valor",
+                  "x": "100%",
+                  "y": "5mm",
+                  "size": "2.8mm",
+                  "align": "end",
+                  "fill": "accent"
+                },
+                {
+                  "type": "hline",
+                  "y": "8mm",
+                  "stroke": "accent",
+                  "strokeWidth": "0.4mm"
+                },
+                {
+                  "type": "group",
+                  "y": "8mm",
+                  "h": "100% - 8mm",
+                  "children": [
+                    {
+                      "type": "repeat",
+                      "axis": "y",
+                      "period": "spacing",
+                      "children": [
+                        {
+                          "type": "hline",
+                          "y": "100%",
+                          "opacity": 0.6
+                        }
+                      ]
+                    },
+                    {
+                      "type": "vline",
+                      "x": "100% - 24mm",
+                      "opacity": 0.4
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "x": "14mm",
+      "y": "100% - 40mm",
+      "w": "100% - 28mm",
+      "h": "28mm",
+      "children": [
+        {
+          "type": "rect",
+          "rx": "3mm",
+          "stroke": "accent"
+        },
+        {
+          "type": "repeat",
+          "axis": "x",
+          "count": 3,
+          "children": [
+            {
+              "type": "text",
+              "text": [
+                "Total de entradas",
+                "Total de saídas",
+                "Saldo"
+              ],
+              "x": "6mm",
+              "y": "8mm",
+              "size": "3mm",
+              "weight": "bold",
+              "fill": "accent"
+            },
+            {
+              "type": "hline",
+              "y": "20mm",
+              "x1": "6mm",
+              "x2": "100% - 6mm",
+              "opacity": 0.6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

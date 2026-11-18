@@ -1,0 +1,149 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.fichamento",
+  "name": "Fichamento",
+  "description": "Cabeçalho com obra, autor e data, ideias principais pautadas e citações num quadro.",
+  "tags": [
+    "estudo",
+    "leitura"
+  ],
+  "params": {
+    "spacing": {
+      "type": "length",
+      "default": "8mm",
+      "min": "5mm",
+      "max": "12mm",
+      "label": "Espaçamento das linhas",
+      "role": "spacing"
+    },
+    "citacoes": {
+      "type": "length",
+      "default": "60mm",
+      "min": "30mm",
+      "max": "120mm",
+      "label": "Altura das citações"
+    }
+  },
+  "items": [
+    {
+      "type": "group",
+      "inset": [
+        "14mm",
+        "14mm"
+      ],
+      "children": [
+        {
+          "type": "group",
+          "fill": "accent",
+          "size": "3.2mm",
+          "weight": "bold",
+          "children": [
+            {
+              "type": "text",
+              "text": "Obra",
+              "x": 0,
+              "y": "5mm"
+            },
+            {
+              "type": "text",
+              "text": "Autor",
+              "x": 0,
+              "y": "14mm"
+            },
+            {
+              "type": "text",
+              "text": "Data",
+              "x": "70%",
+              "y": "14mm"
+            }
+          ]
+        },
+        {
+          "type": "hline",
+          "y": "6mm",
+          "x1": "14mm"
+        },
+        {
+          "type": "hline",
+          "y": "15mm",
+          "x1": "14mm",
+          "x2": "66%"
+        },
+        {
+          "type": "hline",
+          "y": "15mm",
+          "x1": "70% + 12mm"
+        },
+        {
+          "type": "text",
+          "text": "Ideias principais",
+          "x": 0,
+          "y": "28mm",
+          "size": "3.5mm",
+          "weight": "bold",
+          "fill": "accent"
+        },
+        {
+          "type": "group",
+          "y": "31mm",
+          "h": "100% - 31mm - citacoes - 8mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "period": "spacing",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": "100%",
+                  "opacity": 0.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Citações",
+          "x": 0,
+          "y": "100% - citacoes - 2mm",
+          "size": "3.5mm",
+          "weight": "bold",
+          "fill": "accent"
+        },
+        {
+          "type": "rect",
+          "y": "100% - citacoes",
+          "h": "citacoes",
+          "rx": "3mm",
+          "stroke": "accent"
+        },
+        {
+          "type": "group",
+          "y": "100% - citacoes",
+          "h": "citacoes",
+          "inset": [
+            "0",
+            "5mm"
+          ],
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "period": "spacing",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": "100%",
+                  "opacity": 0.35
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

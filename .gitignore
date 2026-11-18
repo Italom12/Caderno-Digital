@@ -39,3 +39,6 @@ build-log.txt
 web/node_modules/
 web/dist/
 .claude/worktrees/
+
+# Chaves de serviços (Loja etc.) — veja docs/CHAVES.md
+chaves.properties

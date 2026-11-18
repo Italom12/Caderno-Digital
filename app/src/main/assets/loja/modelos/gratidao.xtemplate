@@ -1,0 +1,160 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.gratidao",
+  "name": "Diário de gratidão",
+  "description": "Data, três coisas boas do dia, um destaque e uma intenção para amanhã.",
+  "tags": [
+    "diário",
+    "reflexão"
+  ],
+  "params": {
+    "spacing": {
+      "type": "length",
+      "default": "8mm",
+      "min": "6mm",
+      "max": "12mm",
+      "label": "Espaçamento das linhas",
+      "role": "spacing"
+    }
+  },
+  "items": [
+    {
+      "type": "group",
+      "inset": [
+        "16mm",
+        "16mm"
+      ],
+      "children": [
+        {
+          "type": "text",
+          "text": "Data",
+          "x": 0,
+          "y": "4mm",
+          "size": "3mm",
+          "weight": "bold",
+          "fill": "accent"
+        },
+        {
+          "type": "hline",
+          "y": "5mm",
+          "x1": "12mm",
+          "x2": "60mm"
+        },
+        {
+          "type": "text",
+          "text": "Hoje sou grato por",
+          "x": 0,
+          "y": "20mm",
+          "size": "4mm",
+          "weight": "bold"
+        },
+        {
+          "type": "group",
+          "y": "24mm",
+          "h": "36%",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "count": 3,
+              "children": [
+                {
+                  "type": "circle",
+                  "cx": "4mm",
+                  "cy": "7mm",
+                  "r": "3.5mm",
+                  "stroke": "accent"
+                },
+                {
+                  "type": "text",
+                  "text": "{i + 1}",
+                  "x": "4mm",
+                  "y": "7mm",
+                  "size": "3mm",
+                  "align": "middle",
+                  "baseline": "middle",
+                  "fill": "accent"
+                },
+                {
+                  "type": "group",
+                  "x": "12mm",
+                  "w": "100% - 12mm",
+                  "children": [
+                    {
+                      "type": "repeat",
+                      "axis": "y",
+                      "period": "spacing",
+                      "children": [
+                        {
+                          "type": "hline",
+                          "y": "100%",
+                          "opacity": 0.6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "O melhor momento do dia",
+          "x": 0,
+          "y": "24mm + 36% + 10mm",
+          "size": "4mm",
+          "weight": "bold"
+        },
+        {
+          "type": "group",
+          "y": "24mm + 36% + 12mm",
+          "h": "22%",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "period": "spacing",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": "100%",
+                  "opacity": 0.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Amanhã eu quero",
+          "x": 0,
+          "y": "24mm + 58% + 22mm",
+          "size": "4mm",
+          "weight": "bold"
+        },
+        {
+          "type": "group",
+          "y": "24mm + 58% + 24mm",
+          "h": "100% - 24mm - 58% - 24mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "period": "spacing",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": "100%",
+                  "opacity": 0.6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

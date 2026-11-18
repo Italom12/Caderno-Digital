@@ -15,6 +15,13 @@ val keystoreProperties = Properties().apply {
     if (hasReleaseSigning) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
+// Chaves opcionais (chaves.properties, fora do Git; veja docs/CHAVES.md). Ausente = string vazia.
+val chavesProperties = Properties().apply {
+    val f = rootProject.file("chaves.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun chave(nome: String): String = (chavesProperties.getProperty(nome) ?: "").trim().replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
     namespace = "com.app.cadernodigital"
     compileSdk = 36
@@ -27,6 +34,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Loja: catálogo remoto opcional (docs/LOJA.md).
+        buildConfigField("String", "LOJA_CATALOGO_URL", "\"${chave("LOJA_CATALOGO_URL")}\"")
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
@@ -95,6 +104,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Lists every values-* translation in the manifest so Android 13+ offers a per-app language.

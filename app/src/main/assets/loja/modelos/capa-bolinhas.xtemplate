@@ -1,0 +1,72 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.capa-bolinhas",
+  "name": "Capa de bolinhas",
+  "description": "Bolinhas desencontradas sobre fundo liso, com etiqueta para o título.",
+  "kind": "cover",
+  "tags": [
+    "capa"
+  ],
+  "params": {
+    "fundo": {
+      "type": "color",
+      "default": "#7f1d1d",
+      "label": "Cor do fundo"
+    },
+    "detalhe": {
+      "type": "color",
+      "default": "#f4a3a3",
+      "label": "Cor do desenho"
+    }
+  },
+  "items": [
+    {
+      "type": "rect",
+      "fill": "fundo",
+      "stroke": "none"
+    },
+    {
+      "type": "group",
+      "stroke": "detalhe",
+      "fill": "none",
+      "children": [
+        {
+          "type": "repeat",
+          "axis": "xy",
+          "period": "12mm",
+          "stagger": "6mm",
+          "children": [
+            {
+              "type": "dot",
+              "cx": "50%",
+              "cy": "50%",
+              "r": "2.2mm",
+              "fill": "detalhe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "x": "18%",
+      "y": "14%",
+      "w": "64%",
+      "h": "17%",
+      "rx": "3mm",
+      "fill": "#fbf8f1",
+      "stroke": "detalhe",
+      "strokeWidth": "0.5mm"
+    },
+    {
+      "type": "hline",
+      "y": "14% + 11%",
+      "x1": "24%",
+      "x2": "76%",
+      "stroke": "detalhe",
+      "opacity": 0.4
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

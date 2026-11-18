@@ -1,0 +1,87 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.capa-xadrez",
+  "name": "Capa xadrez",
+  "description": "Xadrez escocês de linhas cruzadas, com etiqueta para o título.",
+  "kind": "cover",
+  "tags": [
+    "capa"
+  ],
+  "params": {
+    "fundo": {
+      "type": "color",
+      "default": "#1b4332",
+      "label": "Cor do fundo"
+    },
+    "detalhe": {
+      "type": "color",
+      "default": "#95d5b2",
+      "label": "Cor do desenho"
+    }
+  },
+  "items": [
+    {
+      "type": "rect",
+      "fill": "fundo",
+      "stroke": "none"
+    },
+    {
+      "type": "group",
+      "stroke": "detalhe",
+      "fill": "none",
+      "children": [
+        {
+          "type": "hatch",
+          "angle": 0,
+          "period": "16mm",
+          "strokeWidth": "4mm",
+          "opacity": 0.45
+        },
+        {
+          "type": "hatch",
+          "angle": 90,
+          "period": "16mm",
+          "strokeWidth": "4mm",
+          "opacity": 0.45
+        },
+        {
+          "type": "hatch",
+          "angle": 0,
+          "period": "16mm",
+          "offset": "8mm",
+          "strokeWidth": "0.6mm",
+          "opacity": 0.8
+        },
+        {
+          "type": "hatch",
+          "angle": 90,
+          "period": "16mm",
+          "offset": "8mm",
+          "strokeWidth": "0.6mm",
+          "opacity": 0.8
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "x": "18%",
+      "y": "14%",
+      "w": "64%",
+      "h": "17%",
+      "rx": "3mm",
+      "fill": "#fbf8f1",
+      "stroke": "detalhe",
+      "strokeWidth": "0.5mm"
+    },
+    {
+      "type": "hline",
+      "y": "14% + 11%",
+      "x1": "24%",
+      "x2": "76%",
+      "stroke": "detalhe",
+      "opacity": 0.4
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

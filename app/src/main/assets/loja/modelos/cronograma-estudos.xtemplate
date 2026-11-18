@@ -1,0 +1,117 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.cronograma-estudos",
+  "name": "Cronograma de estudos",
+  "description": "Semana em sete colunas com faixas de hora, para distribuir as matérias.",
+  "tags": [
+    "estudo",
+    "planejador"
+  ],
+  "params": {
+    "inicio": {
+      "type": "integer",
+      "default": 7,
+      "min": 0,
+      "max": 20,
+      "label": "Primeira hora"
+    },
+    "horas": {
+      "type": "integer",
+      "default": 14,
+      "min": 4,
+      "max": 18,
+      "label": "Quantas horas"
+    }
+  },
+  "items": [
+    {
+      "type": "text",
+      "text": "Cronograma de estudos",
+      "x": "14mm",
+      "y": "18mm",
+      "size": "5mm",
+      "weight": "bold"
+    },
+    {
+      "type": "group",
+      "inset": [
+        "26mm",
+        "10mm",
+        "12mm",
+        "24mm"
+      ],
+      "children": [
+        {
+          "type": "group",
+          "y": "8mm",
+          "h": "100% - 8mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "count": "horas",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": 0,
+                  "opacity": 0.5
+                },
+                {
+                  "type": "text",
+                  "text": "{inicio + i:02}h",
+                  "x": "-2mm",
+                  "y": "4mm",
+                  "size": "2.6mm",
+                  "align": "end",
+                  "fill": "accent"
+                }
+              ]
+            },
+            {
+              "type": "hline",
+              "y": "100%",
+              "opacity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "axis": "x",
+          "count": 7,
+          "children": [
+            {
+              "type": "vline",
+              "x": 0,
+              "opacity": 0.5
+            },
+            {
+              "type": "text",
+              "text": [
+                "Seg",
+                "Ter",
+                "Qua",
+                "Qui",
+                "Sex",
+                "Sáb",
+                "Dom"
+              ],
+              "x": "50%",
+              "y": "5mm",
+              "size": "3mm",
+              "weight": "bold",
+              "align": "middle",
+              "fill": "accent"
+            }
+          ]
+        },
+        {
+          "type": "vline",
+          "x": "100%",
+          "opacity": 0.5
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

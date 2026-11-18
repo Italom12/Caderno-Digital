@@ -1,0 +1,164 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.refeicoes-da-semana",
+  "name": "Refeições da semana",
+  "description": "Os sete dias em fileiras e as refeições em colunas, com espaço para a lista de compras.",
+  "tags": [
+    "rotina",
+    "saúde"
+  ],
+  "items": [
+    {
+      "type": "text",
+      "text": "Refeições da semana",
+      "x": "12mm",
+      "y": "18mm",
+      "size": "5mm",
+      "weight": "bold"
+    },
+    {
+      "type": "group",
+      "inset": [
+        "26mm",
+        "10mm",
+        "60mm",
+        "10mm"
+      ],
+      "children": [
+        {
+          "type": "rect",
+          "rx": "2mm",
+          "opacity": 0.8
+        },
+        {
+          "type": "group",
+          "x": "24mm",
+          "w": "100% - 24mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "x",
+              "count": 4,
+              "children": [
+                {
+                  "type": "vline",
+                  "x": 0,
+                  "opacity": 0.5
+                },
+                {
+                  "type": "text",
+                  "text": [
+                    "Café",
+                    "Almoço",
+                    "Lanche",
+                    "Jantar"
+                  ],
+                  "x": "50%",
+                  "y": "6mm",
+                  "size": "3mm",
+                  "weight": "bold",
+                  "align": "middle",
+                  "fill": "accent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "y": "9mm",
+          "h": "100% - 9mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "count": 7,
+              "children": [
+                {
+                  "type": "hline",
+                  "y": 0,
+                  "opacity": 0.5
+                },
+                {
+                  "type": "text",
+                  "text": [
+                    "Seg",
+                    "Ter",
+                    "Qua",
+                    "Qui",
+                    "Sex",
+                    "Sáb",
+                    "Dom"
+                  ],
+                  "x": "4mm",
+                  "y": "50%",
+                  "size": "3mm",
+                  "weight": "bold",
+                  "baseline": "middle",
+                  "fill": "accent"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "x": "10mm",
+      "y": "100% - 54mm",
+      "w": "100% - 20mm",
+      "h": "44mm",
+      "children": [
+        {
+          "type": "text",
+          "text": "Comprar",
+          "x": 0,
+          "y": "4mm",
+          "size": "3.5mm",
+          "weight": "bold",
+          "fill": "accent"
+        },
+        {
+          "type": "group",
+          "y": "7mm",
+          "h": "100% - 7mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "x",
+              "count": 3,
+              "children": [
+                {
+                  "type": "repeat",
+                  "axis": "y",
+                  "period": "7mm",
+                  "fit": "round",
+                  "children": [
+                    {
+                      "type": "rect",
+                      "x": "1mm",
+                      "y": "50% - 1.75mm",
+                      "w": "3.5mm",
+                      "h": "3.5mm",
+                      "rx": "0.6mm"
+                    },
+                    {
+                      "type": "hline",
+                      "y": "100% - 0.5mm",
+                      "x1": "7mm",
+                      "x2": "100% - 4mm",
+                      "opacity": 0.5
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}
