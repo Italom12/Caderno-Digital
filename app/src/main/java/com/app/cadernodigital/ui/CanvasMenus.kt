@@ -194,6 +194,8 @@ fun SelectionMenu(
     onAi: (() -> Unit)? = null,
     /** "Criar ponto de ligação" a partir da seleção; só nas notas paginadas. */
     onLink: (() -> Unit)? = null,
+    /** "Mover para a camada…"; só nas notas paginadas (ver LayersUi). */
+    onMoveToLayer: (() -> Unit)? = null,
 ) {
     val rect = host.selectionMenuRect ?: return
     val palette = LocalPalette.current
@@ -260,6 +262,9 @@ fun SelectionMenu(
                     }
                     onLink?.let { link ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.link_create)) }, onClick = { overflowOpen = false; link() })
+                    }
+                    onMoveToLayer?.let { move ->
+                        DropdownMenuItem(text = { Text(stringResource(R.string.camadas_mover_para)) }, onClick = { overflowOpen = false; move() })
                     }
                     // A lone recording's own actions come first.
                     if (audio != null) {
@@ -672,6 +677,8 @@ fun LongPressMenu(
     onAi: ((com.app.cadernodigital.core.geometry.Pt) -> Unit)? = null,
     /** "Ligações da nota": o painel com os pontos de ligação; só nas notas paginadas. */
     onLinks: (() -> Unit)? = null,
+    /** "Camadas": o painel das camadas da página; só nas notas paginadas. */
+    onLayers: (() -> Unit)? = null,
 ) {
     val target = host.contextMenu ?: return
     val density = LocalDensity.current
@@ -708,6 +715,11 @@ fun LongPressMenu(
             onLinks?.let { links ->
                 DropdownMenuItem(text = { Text(stringResource(R.string.link_panel)) }, onClick = {
                     links(); host.dismissContextMenu()
+                })
+            }
+            onLayers?.let { layers ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.camadas)) }, onClick = {
+                    layers(); host.dismissContextMenu()
                 })
             }
         }

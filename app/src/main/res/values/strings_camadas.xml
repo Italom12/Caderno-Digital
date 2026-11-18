@@ -2,6 +2,7 @@
 <!-- Camadas por página (especificação 5.5). -->
 <resources>
     <string name="camadas">Camadas</string>
+    <string name="camadas_abrir">Abrir</string>
     <string name="camadas_da_pagina">Camadas da página %1$d</string>
     <string name="camadas_nova">Nova camada</string>
     <string name="camadas_nome_padrao">Camada %1$d</string>
@@ -36,6 +37,7 @@
     <string name="camadas_movidos">Itens movidos para “%1$s”.</string>
     <string name="camadas_oculta_marca">oculta</string>
     <string name="camadas_travada_marca">travada</string>
+    <string name="camadas_espaco_bloqueado">Mostre as camadas ocultas desta página para inserir ou tirar espaço.</string>
     <string name="camadas_pdf_ocultas">Incluir camadas ocultas</string>
     <string name="camadas_pdf_ocultas_sub">Por padrão o PDF sai só com as camadas visíveis.</string>
 </resources>

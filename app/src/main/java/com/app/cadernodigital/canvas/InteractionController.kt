@@ -428,6 +428,9 @@ class InteractionController(
 
     fun hasClipboardItems(): Boolean = ItemClipboard.clip != null
 
+    /** Avisa que uma ação não roda numa página com camada oculta (ver LayersUi). */
+    var onHiddenLayersBlock: (() -> Unit)? = null
+
     // SHAPE
     var shapeConfig: ShapeConfig = ShapeConfig()
         set(value) {
@@ -979,6 +982,12 @@ class InteractionController(
     /** Insert space's press: room opens or closes from here as the pen drags. */
     private fun beginInsertSpace(content: Pt) {
         clearSelection()
+        // Com camada oculta na página o espaço não abre: o que está oculto não andaria junto.
+        val pressed = state.pageIndexAtContent(content)?.let { state.document.pages.getOrNull(it) }
+        if (pressed != null && com.app.cadernodigital.core.model.Layering.anyHidden(pressed)) {
+            onHiddenLayersBlock?.invoke()
+            return
+        }
         if (insertSpace.press(content)) mode = PointerMode.ROOM
         requestRender()
     }
@@ -999,6 +1008,10 @@ class InteractionController(
         val button = roomButton ?: return
         roomButton = null
         if (up.distanceTo(roomButtonAt) > TAP_SLOP) return
+        state.document.pages.getOrNull(button.page)?.takeIf { com.app.cadernodigital.core.model.Layering.anyHidden(it) }?.let {
+            onHiddenLayersBlock?.invoke() // camada oculta: o que está nela não sairia junto
+            return
+        }
         if (insertSpace.closeRoom(button)) onContentChanged()
     }
 
