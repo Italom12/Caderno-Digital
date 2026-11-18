@@ -4262,7 +4262,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Delete the temp image files backing a transient document (thumbnail/export/cancelled open), so
      *  they don't pile up in [imageDir] until the next launch purge. Never called on the open note. */
     private fun deleteImageTemps(doc: Document) {
-        for (page in doc.pages) for (item in page.items) {
+        for (page in doc.pages) for (item in com.app.cadernodigital.core.model.Layering.allItems(page)) {
             if (item is ImageItem) runCatching { item.image.file.delete(); item.video?.file?.delete() }
             if (item is com.app.cadernodigital.core.model.AudioItem) runCatching { item.audio.file.delete() }
         }
@@ -6882,6 +6882,12 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         afterHistory(pagesBefore, viewed, regions = spanning(was, touchedRegions(command)), reshaped = command?.reshaped().orEmpty())
     }
 
+    /** Camadas: uma edição já feita na página vira um passo de desfazer, e a nota toda é repintada. */
+    fun applyLayerEdit(command: Command) {
+        history.push(command)
+        afterHistory(state.document.pages, viewedPage(), regions = null)
+    }
+
     /** Applies a markup edit (built, not yet applied) as one undo step. */
     fun applyMarkupEdit(command: Command) {
         command.redo()
@@ -7230,13 +7236,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Clear every item off the pages at [indices] but keep the pages and their backgrounds, as one undo step. */
     fun erasePages(indices: List<Int>) {
         val pages = indices.distinct().sorted().mapNotNull { pageAt(it) }
-        val removals = pages.flatMap { page -> page.items.map { page to it } }
+        val removals = pages.flatMap { page -> page.items.filter { !it.layerLocked }.map { page to it } }
         if (removals.isEmpty()) {
             message = appContext.getString(if (pages.size > 1) R.string.pages_already_empty else R.string.page_already_empty)
             return
         }
         for (page in pages) {
-            page.items.clear()
+            page.items.removeAll { !it.layerLocked } // camada travada não se apaga
             state.invalidatePage(page)
         }
         history.push(EraseItems(removals))

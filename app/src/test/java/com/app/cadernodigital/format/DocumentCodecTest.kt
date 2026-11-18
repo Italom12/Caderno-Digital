@@ -1352,6 +1352,65 @@ class DocumentCodecTest {
         assertEquals(3, back[1].group)
     }
 
+    @Test fun camadasIdaEVoltaComOcultaTravadaOrdemEImagem() {
+        val doc = Document(dpi = 150)
+        val page = Page(1240.0, 1754.0)
+        val a = Stroke(Tool.PEN, ToolDefaults.configFor(Tool.PEN), mutableListOf(Sample(1.0, 2.0, 1.0)))
+        val pic = ImageItem(ImageData(imageFile(), 20, 10), Rect(0.0, 0.0, 20.0, 10.0))
+        page.items.addAll(listOf(a, pic))
+        val top = com.app.cadernodigital.core.model.Layering.addLayer(page, "Rascunho", "Base", now = 42L)
+        val c = Stroke(Tool.PEN, ToolDefaults.configFor(Tool.PEN), mutableListOf(Sample(5.0, 6.0, 1.0)))
+        page.items.add(c)
+        val base = page.layers[0]
+        com.app.cadernodigital.core.model.Layering.setVisible(page, base.uuid, false)
+        com.app.cadernodigital.core.model.Layering.setLocked(page, top.uuid, true)
+        doc.pages.add(page)
+
+        val back = roundTrip(doc).pages[0]
+        assertEquals(listOf("Base", "Rascunho"), back.layers.map { it.name })
+        assertEquals(page.layers.map { it.uuid }, back.layers.map { it.uuid })
+        assertFalse(back.layers[0].visible)
+        assertTrue(back.layers[1].locked)
+        assertEquals(page.layers.map { it.lastModifiedAt }, back.layers.map { it.lastModifiedAt })
+        assertEquals(top.uuid, back.activeLayer)
+        // Só o da camada visível aparece; os da oculta (a imagem também) voltam guardados.
+        assertEquals(1, back.items.size)
+        assertTrue(back.items[0].layerLocked)
+        assertEquals(2, back.hiddenItems.size)
+        assertTrue(back.hiddenItems[1] is ImageItem)
+        assertTrue(back.hiddenItems.all { it.layer == base.uuid })
+    }
+
+    @Test fun camadasNaOrdemDoArquivoMesmoForaDeOrdemNaLista() {
+        val json = """{"format":"xnote","version":1,"dpi":150,"pages":[{"width":100,"height":100,"pdf_page":null,
+            "items":[{"kind":"text","pos":[1,1],"text":"x","layer":"b"},{"kind":"text","pos":[2,2],"text":"y","layer":"a"}],
+            "layers":[{"uuid":"b","name":"B","order":1},{"uuid":"a","name":"A","order":0}]}]}"""
+        val bundle = ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(bundle).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("manifest.json"))
+            z.write(json.toByteArray())
+            z.closeEntry()
+        }
+        val page = codec.read(ByteArrayInputStream(bundle.toByteArray()), imageDir = Files.createTempDirectory("xnotes-img").toFile()).pages[0]
+        assertEquals(listOf("A", "B"), page.layers.map { it.name })
+        // O desenho segue as camadas: o item de "a" (embaixo) vem primeiro.
+        assertEquals(listOf("a", "b"), page.items.map { it.layer })
+    }
+
+    @Test fun notaSemCamadasAbreComUmaSoENaoEscreveCamadas() {
+        val doc = Document.blank(count = 1)
+        doc.pages[0].items.add(Stroke(Tool.PEN, ToolDefaults.configFor(Tool.PEN), mutableListOf(Sample(1.0, 2.0, 1.0))))
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        val manifest = manifestOf(out.toByteArray())
+        assertFalse(manifest.contains("\"layers\""))
+        assertFalse(manifest.contains("\"layer\""))
+        val back = roundTrip(doc).pages[0]
+        assertTrue(back.layers.isEmpty())
+        assertEquals(1, back.items.size)
+        assertTrue(back.hiddenItems.isEmpty())
+    }
+
     // ---- Cartão de vídeo: campo opcional "video" na imagem ----
 
     @Test fun umCartaoDeVideoVoltaComOVideoADuracaoEOLugar() {

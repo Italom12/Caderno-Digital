@@ -45,13 +45,15 @@ import com.app.cadernodigital.ui.theme.toComposeColor
  * em vetor e imagens sem perda. "Arquivo menor" comprime só as fotos. [onConfirm] recebe se é compacto.
  */
 @Composable
-fun PdfQualityDialog(onConfirm: (compact: Boolean) -> Unit, onDismiss: () -> Unit, askExtra: Boolean = false) {
+fun PdfQualityDialog(onConfirm: (compact: Boolean) -> Unit, onDismiss: () -> Unit, askExtra: Boolean = false, askHidden: Boolean = false) {
     val palette = LocalPalette.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var compact by remember { mutableStateOf(false) }
     val remembered = remember { com.app.cadernodigital.platform.PdfQuality.rememberedExtra(ctx) }
     var extra by remember { mutableStateOf(remembered ?: true) }
     var keep by remember { mutableStateOf(remembered != null) }
+    // Camadas ocultas: por padrão o PDF sai só com o que se vê.
+    var hidden by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pdf_quality_title)) },
@@ -73,11 +75,21 @@ fun PdfQualityDialog(onConfirm: (compact: Boolean) -> Unit, onDismiss: () -> Uni
                         Text(stringResource(R.string.pdf_extra_remember), color = palette.textDim.toComposeColor(), fontSize = 13.sp)
                     }
                 }
+                if (askHidden) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.camadas_pdf_ocultas), color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.camadas_pdf_ocultas_sub), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                        }
+                        androidx.compose.material3.Switch(hidden, { hidden = it }, colors = appSwitchColors())
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 com.app.cadernodigital.platform.PdfQuality.includeExtra = extra
+                com.app.cadernodigital.platform.PdfQuality.includeHidden = askHidden && hidden
                 if (askExtra) com.app.cadernodigital.platform.PdfQuality.rememberExtra(ctx, if (keep) extra else null)
                 onConfirm(compact)
             }) { Text(stringResource(R.string.pdf_quality_export)) }

@@ -1406,6 +1406,7 @@ private fun EditorScreen(
             },
             onDismiss = { pendingPdfExport = null },
             askExtra = editor.active.noteOpen && editor.active.hasPageExtension,
+            askHidden = editor.active.noteOpen && com.app.cadernodigital.core.model.Layering.anyHidden(editor.active.state.document),
         )
     }
     exportProgress?.let { p ->
@@ -1795,15 +1796,18 @@ private fun EditorPane(
                                 onShareImage = actions.onShareImage,
                                 onAi = { com.app.cadernodigital.ui.ai.NoteAi.openForSelection(editor) },
                                 onLink = { com.app.cadernodigital.ui.links.LinksUi.startFromSelection(editor) },
+                                onMoveToLayer = { com.app.cadernodigital.ui.LayersUi.moveSelection(editor) },
                             )
                             com.app.cadernodigital.ui.CropOverlay(editor)
                             com.app.cadernodigital.ui.ScreenshotMenu(editor, onShare = actions.onShareImage)
                             com.app.cadernodigital.ui.TextStyleBar(editor)
                             com.app.cadernodigital.ui.LongPressMenu(editor, onInsertImageAt = { c -> actions.onInsertImage(editor, c) },
                                 onAi = { c -> com.app.cadernodigital.ui.ai.NoteAi.openAt(editor, c) },
-                                onLinks = { com.app.cadernodigital.ui.links.LinksUi.panel = editor })
+                                onLinks = { com.app.cadernodigital.ui.links.LinksUi.panel = editor },
+                                onLayers = { com.app.cadernodigital.ui.LayersUi.open(editor) })
                             com.app.cadernodigital.ui.ai.NoteAiSheet(editor)
                             com.app.cadernodigital.ui.links.LinksHost(editor)
+                            com.app.cadernodigital.ui.LayersHost(editor)
                             com.app.cadernodigital.ui.FlowEditMenu(editor)
                             com.app.cadernodigital.ui.PdfSelectionMenu(editor)
                             com.app.cadernodigital.ui.MarkupNotePeek(editor)

@@ -747,6 +747,13 @@ fun ViewMenuPopup(editor: Editor, onDismiss: () -> Unit) {
                 ModeChip(stringResource(R.string.view_cover), vs.mode == ViewingMode.COVER) { setMode(ViewingMode.COVER) }
             }
 
+            // Camadas da página: o painel abre por aqui (e pelo toque longo na página).
+            Spacer(Modifier.size(10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { StyleCaption(stringResource(R.string.camadas)) }
+                ModeChip(stringResource(R.string.camadas_abrir), false) { LayersUi.open(editor); onDismiss() }
+            }
+
             Spacer(Modifier.size(10.dp))
             ToggleRow(stringResource(R.string.caption_vertical_scrolling), vs.verticalScroll) { setVerticalScroll(it) }
             if (!vs.verticalScroll) {

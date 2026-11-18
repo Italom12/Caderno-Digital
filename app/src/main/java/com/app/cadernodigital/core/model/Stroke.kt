@@ -63,6 +63,8 @@ class Stroke(
     override val kind = KIND
     override val resizable = false
     override var locked = false
+    override var layer = ""
+    override var layerLocked = false
     override var group: Int? = null
     override var sync: SyncMark? = null
 
@@ -943,6 +945,7 @@ class Stroke(
             m,
         )
         s.cuts = cuts
+        s.layer = layer // um pedaço fica na camada do traço inteiro
         return s
     }
 

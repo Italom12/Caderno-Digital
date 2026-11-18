@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camadas por página (especificação 5.5). -->
+<resources>
+    <string name="camadas">Camadas</string>
+    <string name="camadas_abrir">Abrir</string>
+    <string name="camadas_da_pagina">Camadas da página %1$d</string>
+    <string name="camadas_nova">Nova camada</string>
+    <string name="camadas_nome_padrao">Camada %1$d</string>
+    <string name="camadas_ativa">Ativa: o que você desenha entra aqui</string>
+    <string name="camadas_tocar_ativar">Toque para desenhar nesta camada</string>
+    <string name="camadas_itens">%1$d itens</string>
+    <string name="camadas_um_item">1 item</string>
+    <string name="camadas_vazia">Vazia</string>
+    <string name="camadas_mostrar">Mostrar camada</string>
+    <string name="camadas_ocultar">Ocultar camada</string>
+    <string name="camadas_travar">Travar camada</string>
+    <string name="camadas_destravar">Destravar camada</string>
+    <string name="camadas_arrastar">Arraste para mudar a ordem</string>
+    <string name="camadas_mais">Mais opções da camada</string>
+    <string name="camadas_renomear">Renomear</string>
+    <string name="camadas_subir">Subir</string>
+    <string name="camadas_descer">Descer</string>
+    <string name="camadas_apagar">Apagar camada</string>
+    <string name="camadas_apagar_titulo">Apagar a camada “%1$s”?</string>
+    <string name="camadas_apagar_texto">Nada escrito é apagado: os %1$d itens dela passam para a camada “%2$s”.</string>
+    <string name="camadas_apagar_texto_vazia">A camada está vazia.</string>
+    <string name="camadas_apagar_confirmar">Apagar camada</string>
+    <string name="camadas_renomear_titulo">Nome da camada</string>
+    <string name="camadas_salvar">Salvar</string>
+    <string name="camadas_ultima_visivel">Deixe ao menos uma camada visível para continuar escrevendo.</string>
+    <string name="camadas_unica">Esta é a única camada da página.</string>
+    <string name="camadas_dica">Uma página começa com uma camada só. Crie outras para separar escrita, imagens e rascunhos: cada uma pode ser ocultada, travada e posta acima ou abaixo das outras.</string>
+    <string name="camadas_ordem_dica">A de cima aparece por cima.</string>
+    <string name="camadas_mover_para">Mover para a camada…</string>
+    <string name="camadas_mover_titulo">Mover para a camada</string>
+    <string name="camadas_mover_uma_pagina">Selecione itens de uma página só para mudar de camada.</string>
+    <string name="camadas_movidos">Itens movidos para “%1$s”.</string>
+    <string name="camadas_oculta_marca">oculta</string>
+    <string name="camadas_travada_marca">travada</string>
+    <string name="camadas_espaco_bloqueado">Mostre as camadas ocultas desta página para inserir ou tirar espaço.</string>
+    <string name="camadas_pdf_ocultas">Incluir camadas ocultas</string>
+    <string name="camadas_pdf_ocultas_sub">Por padrão o PDF sai só com as camadas visíveis.</string>
+</resources>

@@ -1511,6 +1511,11 @@ class CanvasState(
     /** Append a single just-committed stroke into an existing cache (cheap), else rebuild. */
     fun appendToCache(page: Page, item: CanvasItem) {
         if (item.isHighlighterInk()) return // composited live over the page, never cached
+        // Numa camada de baixo o item fica sob o que as de cima já desenharam: repinta a área em ordem.
+        if (page.layers.isNotEmpty() && page.items.lastOrNull() !== item) {
+            if (!repairRegion(page, item.paintBounds())) invalidatePage(page)
+            return
+        }
         appendToSharpInk(page, item) // keep the sharp viewport crisp without a full re-render
         if (pendingSharp) pendingSharpEdits.add(page to item.paintBounds().outset(SHARP_EDIT_PAD))
         val res = clampedRes(page)

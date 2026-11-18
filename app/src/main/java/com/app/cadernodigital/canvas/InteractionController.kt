@@ -1,5 +1,6 @@
 package com.app.cadernodigital.canvas
 
+import com.app.cadernodigital.core.model.pinned
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -426,6 +427,9 @@ class InteractionController(
     private var erasingWithFinger = false
 
     fun hasClipboardItems(): Boolean = ItemClipboard.clip != null
+
+    /** Avisa que uma ação não roda numa página com camada oculta (ver LayersUi). */
+    var onHiddenLayersBlock: (() -> Unit)? = null
 
     // SHAPE
     var shapeConfig: ShapeConfig = ShapeConfig()
@@ -978,6 +982,12 @@ class InteractionController(
     /** Insert space's press: room opens or closes from here as the pen drags. */
     private fun beginInsertSpace(content: Pt) {
         clearSelection()
+        // Com camada oculta na página o espaço não abre: o que está oculto não andaria junto.
+        val pressed = state.pageIndexAtContent(content)?.let { state.document.pages.getOrNull(it) }
+        if (pressed != null && com.app.cadernodigital.core.model.Layering.anyHidden(pressed)) {
+            onHiddenLayersBlock?.invoke()
+            return
+        }
         if (insertSpace.press(content)) mode = PointerMode.ROOM
         requestRender()
     }
@@ -998,6 +1008,10 @@ class InteractionController(
         val button = roomButton ?: return
         roomButton = null
         if (up.distanceTo(roomButtonAt) > TAP_SLOP) return
+        state.document.pages.getOrNull(button.page)?.takeIf { com.app.cadernodigital.core.model.Layering.anyHidden(it) }?.let {
+            onHiddenLayersBlock?.invoke() // camada oculta: o que está nela não sairia junto
+            return
+        }
         if (insertSpace.closeRoom(button)) onContentChanged()
     }
 
@@ -2009,7 +2023,7 @@ class InteractionController(
         val pageIndex = state.pageIndexAtContent(content)
         if (pageIndex != null) {
             val local = state.toPageSpace(pageIndex, content)
-            val hit = state.document.pages[pageIndex].items.lastOrNull { !it.locked && it.contains(local) }
+            val hit = state.document.pages[pageIndex].items.lastOrNull { !it.pinned && it.contains(local) }
             if (hit != null) {
                 if (selection.none { it.item === hit }) setSelection(listOf(Selected(pageIndex, hit)))
                 beginMove(content)
@@ -2652,7 +2666,7 @@ class InteractionController(
         val tape = tapeAt(pi, local) ?: return false
         val reach = OUTLINE_GRAB / state.zoom
         val above = items.subList(items.indexOf(tape) + 1, items.size)
-        return above.none { !it.locked && ((it is ShapeItem && it.touches(local, reach)) || (it is ConnectorItem && it.touches(local, reach))) }
+        return above.none { !it.pinned && ((it is ShapeItem && it.touches(local, reach)) || (it is ConnectorItem && it.touches(local, reach))) }
     }
 
     /** Peel back the tape at page point [local] on page [pi], or cover it again; false when there is none. Never an edit. */
@@ -2668,7 +2682,7 @@ class InteractionController(
     private fun selectShapeAt(pi: Int, local: Pt) {
         val reach = OUTLINE_GRAB / state.zoom
         val hit = state.document.pages.getOrNull(pi)?.items?.lastOrNull {
-            !it.locked && ((it is ShapeItem && it.touches(local, reach)) || (it is ConnectorItem && it.touches(local, reach)))
+            !it.pinned && ((it is ShapeItem && it.touches(local, reach)) || (it is ConnectorItem && it.touches(local, reach)))
         } ?: return
         setSelection(listOf(Selected(pi, hit)))
         refreshSelectionMenu()
@@ -2874,7 +2888,7 @@ class InteractionController(
         val pi = state.pageIndexAtContent(content) ?: return
         val local = state.toPageSpace(pi, content)
         val page = state.document.pages[pi]
-        val existing = page.items.lastOrNull { it is TextItem && it.contains(local) } as? TextItem
+        val existing = page.items.lastOrNull { it is TextItem && !it.layerLocked && it.contains(local) } as? TextItem
         if (existing != null) {
             startEditing(existing, pi, isNew = false)
             return
@@ -3255,7 +3269,7 @@ class InteractionController(
 
     /** True when the lone selection is a connector whose route can be planned afresh. */
     fun canRerouteSelection(): Boolean =
-        (loneConnector()?.item as? ConnectorItem)?.let { !it.locked && (it.routing.orthogonal || it.waypoints.isNotEmpty()) } == true
+        (loneConnector()?.item as? ConnectorItem)?.let { !it.pinned && (it.routing.orthogonal || it.waypoints.isNotEmpty()) } == true
 
     /** Plan the lone connector's route afresh round what is in its way, as one undo step. */
     fun rerouteSelection() {
@@ -3339,13 +3353,13 @@ class InteractionController(
     // --- shape labels ---
 
     /** True when the lone selection is a shape that can take a label. */
-    fun canLabelSelection(): Boolean = (selection.singleOrNull()?.item as? Labelled)?.let { it.takesLabel && !it.locked } == true
+    fun canLabelSelection(): Boolean = (selection.singleOrNull()?.item as? Labelled)?.let { it.takesLabel && !it.pinned } == true
 
     /** Type the lone selected shape's label. */
     fun labelSelection() {
         val sel = selection.singleOrNull() ?: return
         val shape = sel.item as? Labelled ?: return
-        if (shape.takesLabel && !shape.locked) startLabelEdit(shape, sel.pageIndex)
+        if (shape.takesLabel && !shape.pinned) startLabelEdit(shape, sel.pageIndex)
     }
 
     /**
@@ -3469,7 +3483,7 @@ class InteractionController(
         val pi = state.pageIndexAtContent(content) ?: return
         val local = state.toPageSpace(pi, content)
         val reach = OUTLINE_GRAB / state.zoom
-        val shape = state.document.pages[pi].items.lastOrNull { !it.locked && labelTargetHit(it, local, reach) } as? Labelled ?: return
+        val shape = state.document.pages[pi].items.lastOrNull { !it.pinned && labelTargetHit(it, local, reach) } as? Labelled ?: return
         if (shape in selectedBefore) return
         startLabelEdit(shape, pi)
     }
@@ -3520,7 +3534,7 @@ class InteractionController(
         // the only way back: it is out of reach of the band, the lasso and every tap.
         longPressLocked = hit?.takeIf { it.locked }
         longPressCandidate =
-            if (grabEligible && hit != null && !hit.locked) Selected(pageIndex!!, hit) else null
+            if (grabEligible && hit != null && !hit.pinned) Selected(pageIndex!!, hit) else null
         // An item on top wins; a free pointer on the bare PDF selects its text.
         val text = pdfText
         if (free && text != null && hit == null && pageIndex != null && state.document.pages[pageIndex].pdfPage != null) {
@@ -3824,7 +3838,7 @@ class InteractionController(
     fun selectAll() {
         val all = ArrayList<Selected>()
         state.document.pages.forEachIndexed { i, page ->
-            page.items.forEach { if (!it.locked) all.add(Selected(i, it)) }
+            page.items.forEach { if (!it.pinned) all.add(Selected(i, it)) }
         }
         setSelection(all)
     }

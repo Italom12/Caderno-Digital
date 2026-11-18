@@ -37,6 +37,8 @@ object ItemClipboard {
      */
     fun copiesFor(c: Clip, dpi: Int, home: Boolean, measurer: TextMeasurer): List<CanvasItem> {
         val copies = c.items.deepCopyAll(measurer)
+        // O que se cola entra na camada ativa da página de destino, como o que se desenha.
+        for (item in copies) item.layer = ""
         val k = dpi.toDouble() / c.dpi
         if (k != 1.0) {
             val t = Affine.scaleAbout(Pt.ZERO, k, k)

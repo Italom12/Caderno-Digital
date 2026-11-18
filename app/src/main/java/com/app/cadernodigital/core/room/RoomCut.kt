@@ -165,6 +165,7 @@ object RoomCut {
             Stroke(s).also {
                 it.cuts = farCuts
                 it.locked = s.locked
+                it.layer = s.layer
                 it.sync = s.sync
                 it.translate(dx, dy)
             }
@@ -186,6 +187,7 @@ object RoomCut {
         val far = farPart?.let { f ->
             ImageItem(p.image, ImageCrop.croppedRect(p, f), p.orientation, p.angle, p.flip, ImageCrop.partOf(p, f)).also {
                 it.locked = p.locked
+                it.layer = p.layer
                 it.sync = p.sync
                 it.translate(dx, dy)
             }

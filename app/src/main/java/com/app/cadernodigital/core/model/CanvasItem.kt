@@ -32,6 +32,22 @@ interface CanvasItem {
      */
     var locked: Boolean
 
+    /**
+     * A camada da página onde o item está (uuid de uma [PageLayer]); vazio = a camada padrão, de
+     * notas sem camadas. Salvo no arquivo. Ver [Layering].
+     */
+    var layer: String
+        get() = ""
+        set(_) {}
+
+    /**
+     * Se a camada do item está travada: não seleciona, não apaga, não move. Não é salvo no item
+     * (vem da camada); quem mantém é [Layering]. Ver [pinned].
+     */
+    var layerLocked: Boolean
+        get() = false
+        set(_) {}
+
     /** The moment of a recording this item was added at, or null. Kinds that never sync keep the default. */
     var sync: SyncMark?
         get() = null
@@ -98,6 +114,9 @@ interface Resizable {
     fun geometry(): GeoHandle
     fun setGeometry(handle: GeoHandle)
 }
+
+/** Preso no lugar: travado sozinho ou pela camada. O que seleciona, apaga ou move pergunta isto. */
+val CanvasItem.pinned: Boolean get() = locked || layerLocked
 
 /** [this] as an export draws it: without the items that never print (see [CanvasItem.exported]). */
 fun List<CanvasItem>.forExport(): List<CanvasItem> = if (all { it.exported }) this else filter { it.exported }
