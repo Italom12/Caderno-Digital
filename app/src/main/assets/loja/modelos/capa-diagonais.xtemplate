@@ -1,0 +1,71 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.capa-diagonais",
+  "name": "Capa diagonal",
+  "description": "Faixas diagonais finas e uma faixa larga embaixo, com etiqueta para o título.",
+  "kind": "cover",
+  "tags": [
+    "capa"
+  ],
+  "params": {
+    "fundo": {
+      "type": "color",
+      "default": "#3d348b",
+      "label": "Cor do fundo"
+    },
+    "detalhe": {
+      "type": "color",
+      "default": "#cdb4db",
+      "label": "Cor do desenho"
+    }
+  },
+  "items": [
+    {
+      "type": "rect",
+      "fill": "fundo",
+      "stroke": "none"
+    },
+    {
+      "type": "group",
+      "stroke": "detalhe",
+      "fill": "none",
+      "children": [
+        {
+          "type": "hatch",
+          "angle": 45,
+          "period": "7mm",
+          "strokeWidth": "0.8mm",
+          "opacity": 0.6
+        },
+        {
+          "type": "rect",
+          "y": "78%",
+          "h": "10%",
+          "fill": "detalhe",
+          "stroke": "none"
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "x": "18%",
+      "y": "14%",
+      "w": "64%",
+      "h": "17%",
+      "rx": "3mm",
+      "fill": "#fbf8f1",
+      "stroke": "detalhe",
+      "strokeWidth": "0.5mm"
+    },
+    {
+      "type": "hline",
+      "y": "14% + 11%",
+      "x1": "24%",
+      "x2": "76%",
+      "stroke": "detalhe",
+      "opacity": 0.4
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

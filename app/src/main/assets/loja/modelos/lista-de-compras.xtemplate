@@ -1,0 +1,126 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.lista-de-compras",
+  "name": "Lista de compras",
+  "description": "Duas colunas de itens com caixa de marcar, quantidade e preço.",
+  "tags": [
+    "finanças",
+    "listas"
+  ],
+  "params": {
+    "spacing": {
+      "type": "length",
+      "default": "9mm",
+      "min": "6mm",
+      "max": "14mm",
+      "label": "Altura da fileira",
+      "role": "spacing"
+    }
+  },
+  "items": [
+    {
+      "type": "text",
+      "text": "Lista de compras",
+      "x": "14mm",
+      "y": "18mm",
+      "size": "5mm",
+      "weight": "bold"
+    },
+    {
+      "type": "group",
+      "inset": [
+        "26mm",
+        "12mm",
+        "14mm",
+        "12mm"
+      ],
+      "children": [
+        {
+          "type": "repeat",
+          "axis": "x",
+          "count": 2,
+          "children": [
+            {
+              "type": "group",
+              "inset": [
+                "0",
+                "3mm"
+              ],
+              "children": [
+                {
+                  "type": "group",
+                  "fill": "accent",
+                  "size": "2.6mm",
+                  "weight": "bold",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Item",
+                      "x": "8mm",
+                      "y": "4mm"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Qtd.",
+                      "x": "100% - 22mm",
+                      "y": "4mm",
+                      "align": "middle"
+                    },
+                    {
+                      "type": "text",
+                      "text": "R$",
+                      "x": "100% - 7mm",
+                      "y": "4mm",
+                      "align": "middle"
+                    }
+                  ]
+                },
+                {
+                  "type": "group",
+                  "y": "6mm",
+                  "h": "100% - 6mm",
+                  "children": [
+                    {
+                      "type": "repeat",
+                      "axis": "y",
+                      "period": "spacing",
+                      "fit": "round",
+                      "children": [
+                        {
+                          "type": "rect",
+                          "x": "1mm",
+                          "y": "50% - 2mm",
+                          "w": "4mm",
+                          "h": "4mm",
+                          "rx": "0.7mm"
+                        },
+                        {
+                          "type": "hline",
+                          "y": "100%",
+                          "x1": "8mm",
+                          "opacity": 0.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "vline",
+                      "x": "100% - 28mm",
+                      "opacity": 0.3
+                    },
+                    {
+                      "type": "vline",
+                      "x": "100% - 15mm",
+                      "opacity": 0.3
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

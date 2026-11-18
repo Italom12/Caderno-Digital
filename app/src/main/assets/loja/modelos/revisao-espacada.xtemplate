@@ -1,0 +1,119 @@
+{
+  "xtemplate": 1,
+  "id": "com.app.cadernodigital.loja.revisao-espacada",
+  "name": "Revisão espaçada",
+  "description": "Tabela de assuntos com caixas para marcar as revisões de 1, 7, 15 e 30 dias.",
+  "tags": [
+    "estudo",
+    "listas"
+  ],
+  "params": {
+    "spacing": {
+      "type": "length",
+      "default": "10mm",
+      "min": "7mm",
+      "max": "16mm",
+      "label": "Altura da fileira",
+      "role": "spacing"
+    }
+  },
+  "items": [
+    {
+      "type": "text",
+      "text": "Revisão espaçada",
+      "x": "14mm",
+      "y": "18mm",
+      "size": "5mm",
+      "weight": "bold"
+    },
+    {
+      "type": "group",
+      "inset": [
+        "26mm",
+        "14mm",
+        "14mm",
+        "14mm"
+      ],
+      "children": [
+        {
+          "type": "group",
+          "fill": "accent",
+          "size": "3mm",
+          "weight": "bold",
+          "children": [
+            {
+              "type": "text",
+              "text": "Assunto",
+              "x": "2mm",
+              "y": "6mm"
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "axis": "none",
+          "count": 4,
+          "children": [
+            {
+              "type": "text",
+              "text": [
+                "1 dia",
+                "7 dias",
+                "15 dias",
+                "30 dias"
+              ],
+              "x": "58% + 12% * i",
+              "y": "6mm",
+              "align": "middle",
+              "size": "3mm",
+              "weight": "bold",
+              "fill": "accent"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "y": "9mm",
+          "h": "100% - 9mm",
+          "children": [
+            {
+              "type": "repeat",
+              "axis": "y",
+              "period": "spacing",
+              "fit": "round",
+              "children": [
+                {
+                  "type": "hline",
+                  "y": "100%",
+                  "opacity": 0.6
+                },
+                {
+                  "type": "repeat",
+                  "axis": "none",
+                  "count": 4,
+                  "children": [
+                    {
+                      "type": "rect",
+                      "x": "58% + 12% * i - 2.25mm",
+                      "y": "50% - 2.25mm",
+                      "w": "4.5mm",
+                      "h": "4.5mm",
+                      "rx": "0.8mm"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "vline",
+              "x": "52%",
+              "opacity": 0.4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "author": "Caderno Digital"
+}

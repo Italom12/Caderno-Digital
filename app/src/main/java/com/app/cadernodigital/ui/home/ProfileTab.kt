@@ -33,6 +33,8 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
@@ -69,6 +71,9 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, o
     if (extrasOpen == 2) com.app.cadernodigital.homescreen.HomeScreenTools(onClose = { extrasOpen = 0 }, onMessage = { editor.message = it })
     if (extrasOpen == 3) ImportWizard(editor) { extrasOpen = 0 }
     if (extrasOpen == 4) com.app.cadernodigital.ui.unlock.UnlockPdfsScreen { extrasOpen = 0 }
+    // Loja (pacotes próprios e editar modelos) e Exportar site.
+    if (extrasOpen == 50) com.app.cadernodigital.ui.loja.LojaScreen(editor) { extrasOpen = 0 }
+    if (extrasOpen == 51) com.app.cadernodigital.ui.loja.ExportarSiteScreen(editor) { extrasOpen = 0 }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = NAV_SPACE + 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -125,6 +130,8 @@ fun ProfileTab(editor: Editor, data: HomeData?, open: (BackstageView) -> Unit, o
                 LinkRow(Icons.Rounded.Widgets, stringResource(R.string.homescreen_title), stringResource(R.string.profile_homescreen_sub)) { extrasOpen = 2 }
                 LinkRow(Icons.Rounded.Download, stringResource(R.string.appimport_title), stringResource(R.string.appimport_profile_sub)) { extrasOpen = 3 }
                 LinkRow(Icons.Rounded.LockOpen, stringResource(R.string.unlock_title), stringResource(R.string.unlock_sub)) { extrasOpen = 4 }
+                LinkRow(Icons.Rounded.Storefront, stringResource(R.string.loja_titulo), stringResource(R.string.loja_perfil_sub)) { extrasOpen = 50 }
+                LinkRow(Icons.Rounded.Language, stringResource(R.string.loja_site_titulo), stringResource(R.string.loja_site_perfil_sub)) { extrasOpen = 51 }
                 LinkRow(Icons.Rounded.Delete, stringResource(R.string.trash), stringResource(R.string.home_profile_trash_sub)) { open(BackstageView.TRASH) }
                 LinkRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.home_profile_about_sub)) { open(BackstageView.ABOUT) }
             }

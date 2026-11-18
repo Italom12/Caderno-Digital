@@ -1,0 +1,423 @@
+{
+  "formato": 1,
+  "pacotes": [
+    {
+      "id": "caderno.marcadores",
+      "nome": "Marcadores de estudo",
+      "descricao": "Estrela, coração, certo, atenção, dúvida e outros sinais para destacar o que importa.",
+      "tipo": "adesivos",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "estrela",
+          "nome": "Estrela",
+          "tags": [
+            "destaque",
+            "favorito"
+          ],
+          "arquivo": "desenho:estrela?cor=#f4b400"
+        },
+        {
+          "id": "coracao",
+          "nome": "Coração",
+          "tags": [
+            "amor",
+            "gostei"
+          ],
+          "arquivo": "desenho:coracao?cor=#e5484d"
+        },
+        {
+          "id": "certo",
+          "nome": "Certo",
+          "tags": [
+            "feito",
+            "ok",
+            "concluído"
+          ],
+          "arquivo": "desenho:check?cor=#2f9e44"
+        },
+        {
+          "id": "atencao",
+          "nome": "Atenção",
+          "tags": [
+            "importante",
+            "alerta"
+          ],
+          "arquivo": "desenho:exclamacao?cor=#f76707"
+        },
+        {
+          "id": "duvida",
+          "nome": "Dúvida",
+          "tags": [
+            "pergunta",
+            "revisar"
+          ],
+          "arquivo": "desenho:interrogacao?cor=#4263eb"
+        },
+        {
+          "id": "seta",
+          "nome": "Seta",
+          "tags": [
+            "apontar",
+            "próximo"
+          ],
+          "arquivo": "desenho:seta?cor=#495057"
+        },
+        {
+          "id": "ideia",
+          "nome": "Ideia",
+          "tags": [
+            "lâmpada",
+            "insight"
+          ],
+          "arquivo": "desenho:lampada?cor=#fab005"
+        },
+        {
+          "id": "prazo",
+          "nome": "Prazo",
+          "tags": [
+            "relógio",
+            "hora",
+            "tempo"
+          ],
+          "arquivo": "desenho:relogio?cor=#1c7ed6"
+        },
+        {
+          "id": "bandeira",
+          "nome": "Bandeira",
+          "tags": [
+            "marco",
+            "meta"
+          ],
+          "arquivo": "desenho:bandeira?cor=#d6336c"
+        },
+        {
+          "id": "alvo",
+          "nome": "Alvo",
+          "tags": [
+            "objetivo",
+            "meta",
+            "foco"
+          ],
+          "arquivo": "desenho:alvo?cor=#c92a2a"
+        }
+      ]
+    },
+    {
+      "id": "caderno.etiquetas",
+      "nome": "Etiquetas",
+      "descricao": "Etiquetas com palavras prontas para marcar páginas e tarefas.",
+      "tipo": "adesivos",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "importante",
+          "nome": "Importante",
+          "tags": [
+            "etiqueta",
+            "destaque"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#e03131&texto=Importante"
+        },
+        {
+          "id": "revisar",
+          "nome": "Revisar",
+          "tags": [
+            "etiqueta",
+            "estudo"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#f08c00&texto=Revisar"
+        },
+        {
+          "id": "prova",
+          "nome": "Prova",
+          "tags": [
+            "etiqueta",
+            "estudo",
+            "teste"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#7048e8&texto=Prova"
+        },
+        {
+          "id": "feito",
+          "nome": "Feito",
+          "tags": [
+            "etiqueta",
+            "concluído"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#2f9e44&texto=Feito"
+        },
+        {
+          "id": "ideia",
+          "nome": "Ideia",
+          "tags": [
+            "etiqueta"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#e8a800&texto=Ideia"
+        },
+        {
+          "id": "urgente",
+          "nome": "Urgente",
+          "tags": [
+            "etiqueta",
+            "prazo"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#a61e4d&texto=Urgente"
+        },
+        {
+          "id": "lembrar",
+          "nome": "Lembrar",
+          "tags": [
+            "etiqueta",
+            "lembrete"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#1971c2&texto=Lembrar"
+        },
+        {
+          "id": "duvida",
+          "nome": "Dúvida",
+          "tags": [
+            "etiqueta",
+            "pergunta"
+          ],
+          "arquivo": "desenho:etiqueta?cor=#495057&texto=D%C3%BAvida"
+        }
+      ]
+    },
+    {
+      "id": "caderno.clima-humor",
+      "nome": "Clima e humor",
+      "descricao": "Tempo do dia e carinhas para o diário e o planejador.",
+      "tipo": "adesivos",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "sol",
+          "nome": "Sol",
+          "tags": [
+            "clima",
+            "tempo",
+            "dia"
+          ],
+          "arquivo": "desenho:sol?cor=#f59f00"
+        },
+        {
+          "id": "nuvem",
+          "nome": "Nuvem",
+          "tags": [
+            "clima",
+            "tempo",
+            "nublado"
+          ],
+          "arquivo": "desenho:nuvem?cor=#74c0fc"
+        },
+        {
+          "id": "chuva",
+          "nome": "Chuva",
+          "tags": [
+            "clima",
+            "tempo"
+          ],
+          "arquivo": "desenho:chuva?cor=#4dabf7"
+        },
+        {
+          "id": "lua",
+          "nome": "Lua",
+          "tags": [
+            "noite",
+            "dormir"
+          ],
+          "arquivo": "desenho:lua?cor=#5f3dc4"
+        },
+        {
+          "id": "arco-iris",
+          "nome": "Arco-íris",
+          "tags": [
+            "clima",
+            "alegria"
+          ],
+          "arquivo": "desenho:arcoiris"
+        },
+        {
+          "id": "feliz",
+          "nome": "Feliz",
+          "tags": [
+            "humor",
+            "carinha",
+            "alegre"
+          ],
+          "arquivo": "desenho:feliz?cor=#fcc419"
+        },
+        {
+          "id": "neutro",
+          "nome": "Neutro",
+          "tags": [
+            "humor",
+            "carinha"
+          ],
+          "arquivo": "desenho:neutro?cor=#ffd43b"
+        },
+        {
+          "id": "triste",
+          "nome": "Triste",
+          "tags": [
+            "humor",
+            "carinha"
+          ],
+          "arquivo": "desenho:triste?cor=#a5d8ff"
+        }
+      ]
+    },
+    {
+      "id": "caderno.estudos",
+      "nome": "Estudos",
+      "descricao": "Fichamento, cronograma da semana e revisão espaçada.",
+      "tipo": "modelos",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "fichamento",
+          "nome": "Fichamento",
+          "tags": [
+            "estudo",
+            "leitura"
+          ],
+          "arquivo": "asset:loja/modelos/fichamento.xtemplate"
+        },
+        {
+          "id": "cronograma-estudos",
+          "nome": "Cronograma de estudos",
+          "tags": [
+            "estudo",
+            "planejador"
+          ],
+          "arquivo": "asset:loja/modelos/cronograma-estudos.xtemplate"
+        },
+        {
+          "id": "revisao-espacada",
+          "nome": "Revisão espaçada",
+          "tags": [
+            "estudo"
+          ],
+          "arquivo": "asset:loja/modelos/revisao-espacada.xtemplate"
+        }
+      ]
+    },
+    {
+      "id": "caderno.rotina",
+      "nome": "Rotina",
+      "descricao": "Hábitos do mês, diário de gratidão e refeições da semana.",
+      "tipo": "modelos",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "habitos-do-mes",
+          "nome": "Hábitos do mês",
+          "tags": [
+            "rotina",
+            "saúde"
+          ],
+          "arquivo": "asset:loja/modelos/habitos-do-mes.xtemplate"
+        },
+        {
+          "id": "gratidao",
+          "nome": "Diário de gratidão",
+          "tags": [
+            "diário"
+          ],
+          "arquivo": "asset:loja/modelos/gratidao.xtemplate"
+        },
+        {
+          "id": "refeicoes-da-semana",
+          "nome": "Refeições da semana",
+          "tags": [
+            "rotina",
+            "saúde"
+          ],
+          "arquivo": "asset:loja/modelos/refeicoes-da-semana.xtemplate"
+        }
+      ]
+    },
+    {
+      "id": "caderno.financas",
+      "nome": "Finanças",
+      "descricao": "Orçamento do mês e lista de compras com preços.",
+      "tipo": "modelos",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "orcamento-mensal",
+          "nome": "Orçamento mensal",
+          "tags": [
+            "finanças"
+          ],
+          "arquivo": "asset:loja/modelos/orcamento-mensal.xtemplate"
+        },
+        {
+          "id": "lista-de-compras",
+          "nome": "Lista de compras",
+          "tags": [
+            "finanças",
+            "listas"
+          ],
+          "arquivo": "asset:loja/modelos/lista-de-compras.xtemplate"
+        }
+      ]
+    },
+    {
+      "id": "caderno.capas-geometricas",
+      "nome": "Capas geométricas",
+      "descricao": "Listras, bolinhas, xadrez e diagonais, em qualquer cor, com etiqueta para o título.",
+      "tipo": "capas",
+      "versao": 1,
+      "autor": "Caderno Digital",
+      "licenca": "MIT",
+      "itens": [
+        {
+          "id": "capa-listras",
+          "nome": "Capa listrada",
+          "tags": [
+            "capa"
+          ],
+          "arquivo": "asset:loja/modelos/capa-listras.xtemplate"
+        },
+        {
+          "id": "capa-bolinhas",
+          "nome": "Capa de bolinhas",
+          "tags": [
+            "capa"
+          ],
+          "arquivo": "asset:loja/modelos/capa-bolinhas.xtemplate"
+        },
+        {
+          "id": "capa-xadrez",
+          "nome": "Capa xadrez",
+          "tags": [
+            "capa"
+          ],
+          "arquivo": "asset:loja/modelos/capa-xadrez.xtemplate"
+        },
+        {
+          "id": "capa-diagonais",
+          "nome": "Capa diagonal",
+          "tags": [
+            "capa"
+          ],
+          "arquivo": "asset:loja/modelos/capa-diagonais.xtemplate"
+        }
+      ]
+    }
+  ]
+}
