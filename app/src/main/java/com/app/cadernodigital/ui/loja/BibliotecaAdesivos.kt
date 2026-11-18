@@ -90,8 +90,6 @@ fun BibliotecaAdesivos(editor: Editor, onAddStickers: () -> Unit, onDismiss: () 
     val lista by produceState<List<Pair<File, AdesivoMeta>>?>(null, AdesivosBiblioteca.versao, editor.stickers.size) {
         value = withContext(Dispatchers.IO) { AdesivosBiblioteca.listar(ctx) }
     }
-    if (loja) LojaScreen(editor) { loja = false }
-
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.widthIn(max = 720.dp).fillMaxWidth(0.94f).heightIn(max = 720.dp).clip(RoundedCornerShape(28.dp))
@@ -181,6 +179,8 @@ fun BibliotecaAdesivos(editor: Editor, onAddStickers: () -> Unit, onDismiss: () 
             dismissButton = { TextButton(onClick = { renomear = null }) { Text(stringResource(R.string.loja_cancelar)) } },
         )
     }
+    // Depois do diálogo dos adesivos, para abrir por cima dele.
+    if (loja) LojaScreen(editor) { loja = false }
 }
 
 @Composable
