@@ -1744,7 +1744,9 @@ private fun EditorPane(
                         )
                         com.app.cadernodigital.ui.CropOverlay(canvas)
                         com.app.cadernodigital.ui.TextStyleBar(canvas)
-                        com.app.cadernodigital.ui.LongPressMenu(canvas, onInsertImageAt = { c -> actions.onInsertCanvasImage(editor, c) })
+                        com.app.cadernodigital.ui.LongPressMenu(canvas, onInsertImageAt = { c -> actions.onInsertCanvasImage(editor, c) },
+                            onLens = { com.app.cadernodigital.ui.acabamentos.LenteInfinita.of(canvas).toggle() })
+                        com.app.cadernodigital.ui.acabamentos.LenteInfinitaHost(canvas)
                         com.app.cadernodigital.ui.CanvasDebugOverlay(canvas)
                     }
                 }

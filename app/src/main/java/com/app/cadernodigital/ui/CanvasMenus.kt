@@ -681,6 +681,8 @@ fun LongPressMenu(
     onLayers: (() -> Unit)? = null,
     /** "Nota adesiva aqui": uma nota solta no ponto tocado; só nas notas paginadas. */
     onSticky: ((com.app.cadernodigital.core.geometry.Pt) -> Unit)? = null,
+    /** "Lupa de escrita": abre/fecha a lupa; só na tela infinita (nas notas de páginas ela está na barra). */
+    onLens: (() -> Unit)? = null,
 ) {
     val target = host.contextMenu ?: return
     val density = LocalDensity.current
@@ -722,6 +724,11 @@ fun LongPressMenu(
             onLayers?.let { layers ->
                 DropdownMenuItem(text = { Text(stringResource(R.string.camadas)) }, onClick = {
                     layers(); host.dismissContextMenu()
+                })
+            }
+            onLens?.let { lens ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.lens_title)) }, onClick = {
+                    lens(); host.dismissContextMenu()
                 })
             }
             onSticky?.let { sticky ->
