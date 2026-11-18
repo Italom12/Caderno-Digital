@@ -1807,6 +1807,7 @@ private fun EditorPane(
                                 onLayers = { com.app.cadernodigital.ui.LayersUi.open(editor) })
                             com.app.cadernodigital.ui.ai.NoteAiSheet(editor)
                             com.app.cadernodigital.ui.links.LinksHost(editor)
+                            com.app.cadernodigital.ui.acabamentos.AcabamentosHost(editor)
                             com.app.cadernodigital.ui.LayersHost(editor)
                             com.app.cadernodigital.ui.FlowEditMenu(editor)
                             com.app.cadernodigital.ui.PdfSelectionMenu(editor)

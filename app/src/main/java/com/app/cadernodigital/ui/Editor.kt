@@ -7160,7 +7160,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             joined?.file?.delete()
             if (joined == null && !importCancelled.get()) {
                 val password = lastImportError == com.app.cadernodigital.platform.PdfOpenError.PASSWORD
-                message = appContext.getString(if (password) R.string.err_pdf_password else R.string.err_insert_pdf)
+                // Com senha: pede a senha na hora e insere a cópia desbloqueada.
+                if (password) com.app.cadernodigital.ui.unlock.PdfSenhaInsercao.pedir(this, index, uri)
+                else message = appContext.getString(R.string.err_insert_pdf)
             }
             return
         }
