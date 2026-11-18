@@ -883,6 +883,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 saveCanvasGuarded(uri, snapshot, title, doc)
             }
+            // Histórico de versões das telas infinitas, como o dos cadernos.
+            if (res != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { com.app.cadernodigital.platform.NoteVersions.afterSave(appContext, res.uri, snapshot.uuid, title) }
+            }
             if (res != null) {
                 if (infiniteOrNull?.document === doc) res.fork?.let { adoptCanvasFork(it) }
                 invalidateThumb(res.uri)
@@ -1784,6 +1788,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      */
     private fun tapAudio(pageIndex: Int, local: com.app.cadernodigital.core.geometry.Pt): Boolean {
         val page = state.document.pages.getOrNull(pageIndex) ?: return false
+        if (com.app.cadernodigital.ui.midia.VideoNaNota.tocar(page.items, local)) return true // cartão de vídeo
         val item = page.items.lastOrNull { it is com.app.cadernodigital.core.model.AudioItem && it.contains(local) } as? com.app.cadernodigital.core.model.AudioItem
         if (item != null) {
             AudioPlayback.tap(this, item, local)
@@ -4258,7 +4263,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      *  they don't pile up in [imageDir] until the next launch purge. Never called on the open note. */
     private fun deleteImageTemps(doc: Document) {
         for (page in doc.pages) for (item in page.items) {
-            if (item is ImageItem) runCatching { item.image.file.delete() }
+            if (item is ImageItem) runCatching { item.image.file.delete(); item.video?.file?.delete() }
             if (item is com.app.cadernodigital.core.model.AudioItem) runCatching { item.audio.file.delete() }
         }
         for (file in doc.templatePackages.values) runCatching { file.delete() }
@@ -4741,6 +4746,38 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
         val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.app.cadernodigital.core.util.DocumentKind.NOTE)
         return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
+    }
+
+    /** Mídia (platform/midia): uma nota nova com uma imagem por página ([images], já no disco); devolve o URI ou null. IO. */
+    fun createImagesNoteFile(treeUri: String, parentDocId: String, rawName: String, images: List<java.io.File>): String? {
+        val doc = blankDocument().also { stampNewNoteDefaults(it) }
+        if (!com.app.cadernodigital.platform.midia.MidiaArquivos.encherComImagens(doc, images)) return null
+        val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.app.cadernodigital.core.util.DocumentKind.NOTE)
+        return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) }
+    }
+
+    /** Mídia (ui/midia): o medidor de texto das caixas de texto desta nota. */
+    val itemMeasurer: com.app.cadernodigital.core.pal.TextMeasurer get() = textMeasurer
+
+    /**
+     * Mídia (ui/midia): põe o item que [build] faz (com a página e o centro da vista nela) na página em
+     * vista, com desfazer, e o deixa selecionado. Devolve a página e o item, ou null.
+     */
+    fun placeInView(build: (Page, com.app.cadernodigital.core.geometry.Pt) -> CanvasItem?): Pair<Page, CanvasItem>? {
+        val doc = state.document
+        if (doc.pages.isEmpty()) return null
+        val centre = state.viewportToContent(com.app.cadernodigital.core.geometry.Pt(state.viewportW / 2.0, state.viewportH / 2.0))
+        val index = (state.pageIndexAtContent(centre) ?: state.currentPageIndex()).coerceIn(0, doc.pages.lastIndex)
+        val page = doc.pages[index]
+        val item = build(page, state.toPageSpace(index, centre)) ?: return null
+        page.items.add(item)
+        state.appendToCache(page, item)
+        history.push(AddItem(page, item))
+        doc.dirty = true
+        refreshContent()
+        controller.selectPlaced(index, listOf(item))
+        view.requestRender()
+        return page to item
     }
 
     /** The text of the markdown file at [uri], or null when it cannot be read or is too big to be one. IO. */

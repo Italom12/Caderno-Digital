@@ -688,6 +688,7 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
 private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhoto: () -> Unit, onAddStickers: () -> Unit, onInsertAudio: () -> Unit, onRecordAudio: () -> Unit) {
     var stickersOpen by remember { mutableStateOf(false) }
     var postItOpen by remember { mutableStateOf(false) }
+    val pickVideo = com.app.cadernodigital.ui.midia.VideoNaNota.rememberSeletor(editor)
     InsertButton(
         owner = editor,
         imageRows = listOf(
@@ -696,6 +697,7 @@ private fun NoteInsertMenu(editor: Editor, onInsertImage: () -> Unit, onTakePhot
             InsertRow(XnotesIcons.paste, stringResource(R.string.paste_image)) { editor.pasteImage() },
             InsertRow(XnotesIcons.sticker, stringResource(R.string.stickers), more = true) { stickersOpen = true },
             InsertRow(XnotesIcons.sticker, stringResource(R.string.org_postit), more = true) { postItOpen = true },
+            InsertRow(com.app.cadernodigital.ui.midia.VideoNaNota.icone, stringResource(R.string.midia_video_menu)) { pickVideo() },
             InsertRow(androidx.compose.material.icons.Icons.Rounded.Functions, stringResource(R.string.mat_formula_menu)) { com.app.cadernodigital.ui.matematica.Matematica.abrirFormula(editor) },
             InsertRow(androidx.compose.material.icons.Icons.Rounded.Calculate, stringResource(R.string.mat_resolver_menu)) { com.app.cadernodigital.ui.matematica.Matematica.abrirSolucionador(editor) },
         ),

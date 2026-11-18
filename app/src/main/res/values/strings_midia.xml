@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mídia: recortes da web, imagens compartilhadas, vídeo na nota, gravação de tela e importação de imagens. -->
+<resources>
+    <!-- Recebido de outro app (compartilhar) -->
+    <string name="midia_recebido_titulo_texto">Guardar no Caderno</string>
+    <string name="midia_recebido_titulo_imagem">Imagem recebida</string>
+    <string name="midia_recebido_rapida">Criar nota rápida</string>
+    <string name="midia_recebido_rapida_sub">Com o título e o link, nas notas rápidas</string>
+    <string name="midia_recebido_rapida_feita">Nota rápida criada.</string>
+    <string name="midia_recebido_na_nota">Adicionar à nota aberta</string>
+    <string name="midia_recebido_na_nota_sub">Caixa de texto com o link clicável na página em vista</string>
+    <string name="midia_recebido_na_nota_feito">Adicionado à nota.</string>
+    <string name="midia_recebido_sem_nota">Abra um caderno para usar esta opção</string>
+    <string name="midia_recebido_nova_nota">Nova nota com a imagem</string>
+    <string name="midia_recebido_nova_nota_sub">Uma imagem por página, na pasta principal</string>
+    <string name="midia_recebido_inserir">Inserir na nota aberta</string>
+    <string name="midia_recebido_inserir_sub">No meio da página em vista</string>
+    <string name="midia_recebido_falhou">Não foi possível usar o que foi compartilhado.</string>
+    <plurals name="midia_recebido_imagens">
+        <item quantity="one">%1$d imagem</item>
+        <item quantity="other">%1$d imagens</item>
+    </plurals>
+    <string name="midia_nota_imagem">Imagem</string>
+
+    <!-- Vídeo na nota -->
+    <string name="midia_video_menu">Vídeo…</string>
+    <string name="midia_video_preparando">Preparando o vídeo…</string>
+    <string name="midia_video_inserido">Vídeo inserido. Toque nele com o dedo para assistir.</string>
+    <string name="midia_video_grande">Vídeo inserido. Ele é grande: a nota vai ocupar mais espaço e demorar mais para copiar e fazer backup.</string>
+    <string name="midia_video_demais">Vídeo grande demais: o limite é %1$d MB por vídeo.</string>
+    <string name="midia_video_ilegivel">Não foi possível ler este vídeo.</string>
+    <string name="midia_video_nao_toca">Este aparelho não consegue tocar este vídeo.</string>
+    <string name="midia_fechar">Fechar</string>
+
+    <!-- Gravação de tela -->
+    <string name="midia_tela_menu">Gravar a tela</string>
+    <string name="midia_tela_parar_menu">Parar a gravação da tela</string>
+    <string name="midia_tela_canal">Gravação de tela</string>
+    <string name="midia_tela_notificacao">Gravando a tela</string>
+    <string name="midia_tela_notificacao_sub">Toque em Parar para salvar o vídeo em Filmes/Caderno Digital</string>
+    <string name="midia_tela_parar">Parar</string>
+    <string name="midia_tela_salva">Gravação salva em Filmes/Caderno Digital.</string>
+    <string name="midia_tela_falhou">Não foi possível gravar a tela.</string>
+    <string name="midia_tela_sem_microfone">Gravando sem áudio: o microfone não foi permitido.</string>
+    <string name="midia_tela_nome">Caderno Digital %1$s</string>
+
+    <!-- Apresentação de tela infinita -->
+    <string name="midia_apresentar_geral">Visão geral</string>
+
+    <!-- Importar de outro app: imagens -->
+    <string name="midia_import_imagens">Imagens</string>
+</resources>

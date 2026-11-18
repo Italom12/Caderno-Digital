@@ -14,6 +14,7 @@ import com.app.cadernodigital.core.model.Document
 import com.app.cadernodigital.core.model.ImageCrop
 import com.app.cadernodigital.core.model.ImageData
 import com.app.cadernodigital.core.model.ImageItem
+import com.app.cadernodigital.core.model.VideoData
 import com.app.cadernodigital.core.model.Orientation
 import com.app.cadernodigital.core.model.Page
 import com.app.cadernodigital.core.model.PagePattern
@@ -257,6 +258,7 @@ class DocumentCodec(
     ): List<Pair<String, File>> {
         val out = ArrayList(images)
         out.addAll(audio)
+        out.addAll(videoAssets(doc).values) // os vídeos dos cartões de vídeo, se houver
         for (key in usedTemplateKeys(doc)) doc.templatePackages[key]?.let { out.add("$TEMPLATE_ASSET$key$TEMPLATE_EXT" to it) }
         doc.pdfFile?.let { out.add("assets/source.pdf" to it) }
         return out
@@ -296,6 +298,21 @@ class DocumentCodec(
         return out
     }
 
+    /**
+     * Os vídeos dos cartões de vídeo ([ImageItem.video]), na ordem em que o manifesto os cita, cada um
+     * com o nome da sua entrada no pacote. Por item (identidade), para o manifesto achar o nome certo.
+     */
+    internal fun videoAssets(doc: Document): java.util.IdentityHashMap<ImageItem, Pair<String, File>> {
+        val out = java.util.IdentityHashMap<ImageItem, Pair<String, File>>()
+        for (page in doc.pages) {
+            for (item in page.items) {
+                val v = (item as? ImageItem)?.video ?: continue
+                out[item] = "$VIDEO_ASSET%03d.%s".format(out.size, videoExt(v.ext)) to v.file
+            }
+        }
+        return out
+    }
+
     // --- model -> streaming json ---
 
     private fun writeManifest(j: JsonWrite, doc: Document, assets: List<Pair<String, File>>, audio: List<Pair<String, File>>) {
@@ -322,7 +339,8 @@ class DocumentCodec(
         j.name("pages").beginArray()
         val nextAsset = intArrayOf(0)
         val nextAudio = intArrayOf(0)
-        for (page in doc.pages) writePage(j, page, assets, nextAsset, audio, nextAudio)
+        val videos = videoAssets(doc)
+        for (page in doc.pages) writePage(j, page, assets, nextAsset, audio, nextAudio, videos)
         j.endArray()
         writeStyle(j, doc.style)
         writeMargins(j, doc.margins)
@@ -337,6 +355,7 @@ class DocumentCodec(
         nextAsset: IntArray,
         audio: List<Pair<String, File>>,
         nextAudio: IntArray,
+        videos: Map<ImageItem, Pair<String, File>> = emptyMap(),
     ) {
         j.beginObject()
         j.name("width").value(page.width)
@@ -356,7 +375,7 @@ class DocumentCodec(
                     // The name was decided by [imageAssets]' walk of these same items; taking it
                     // from there keeps the entry and the manifest agreeing by construction.
                     val name = assets.getOrNull(nextAsset[0]++)?.first ?: continue
-                    writeImage(j, item, name, ids[item])
+                    writeImage(j, item, name, ids[item], videos[item]?.first)
                 }
                 is AudioItem -> {
                     val name = audio.getOrNull(nextAudio[0]++)?.first ?: continue
@@ -498,7 +517,7 @@ class DocumentCodec(
         j.endObject()
     }
 
-    private fun writeImage(j: JsonWrite, item: ImageItem, assetName: String, id: Int?) {
+    private fun writeImage(j: JsonWrite, item: ImageItem, assetName: String, id: Int?, videoAsset: String? = null) {
         j.beginObject()
         j.name("kind").value(ImageItem.KIND)
         // Only on an item a connector glues to.
@@ -512,6 +531,11 @@ class DocumentCodec(
         if (item.angle != 0.0) j.name("angle").value(item.angle)
         if (item.flip != Flip.NONE) j.name("flip").value(item.flip.id)
         item.part?.let { j.name("part").beginArray().value(it.x).value(it.y).value(it.w).value(it.h).endArray() }
+        // Cartão de vídeo: campo opcional; quem não conhece mostra só a miniatura.
+        if (videoAsset != null) {
+            j.name("video").value(videoAsset)
+            j.name("video_ms").value(item.video?.durationMs ?: 0L)
+        }
         item.sync?.let { writeSync(j, it) }
         if (item.locked) j.name("locked").value(true)
         item.group?.let { j.name("group").value(it) }
@@ -809,6 +833,7 @@ class DocumentCodec(
         val packages = HashMap<String, File>()
         val imageFiles = HashMap<String, File>()
         val audioFiles = HashMap<String, File>()
+        val videoFiles = HashMap<String, File>()
         var pdfFile: File? = null
         ZipInputStream(input).use { zis ->
             var entry: ZipEntry? = zis.nextEntry
@@ -857,6 +882,13 @@ class DocumentCodec(
                             FileOutputStream(f).use { zis.copyTo(it) }
                             audioFiles[name] = f
                             timing?.assetsMs += (System.nanoTime() - started) / 1_000_000L
+                        }
+                    } else if (name.startsWith(VIDEO_ASSET)) {
+                        // O vídeo de um cartão vai para o disco como as imagens; nunca para a memória.
+                        if (imageDir != null) {
+                            val f = File.createTempFile("vid", null, imageDir)
+                            FileOutputStream(f).use { zis.copyTo(it) }
+                            videoFiles[name] = f
                         }
                     } else if (name.startsWith(TEMPLATE_ASSET) && name.endsWith(TEMPLATE_EXT)) {
                         // A packaged template goes to disk like an image, so its pictures never sit in the heap.
@@ -918,7 +950,7 @@ class DocumentCodec(
             var dropped = 0
             for (spec in specs) {
                 val item = when (spec) {
-                    is PendingImage -> materializeImage(spec, imageFiles)
+                    is PendingImage -> materializeImage(spec, imageFiles, videoFiles)
                     is PendingAudio -> materializeAudio(spec, audioFiles, m.dpi)
                 }
                 if (item == null) {
@@ -932,6 +964,8 @@ class DocumentCodec(
         // A recording whose item did not survive leaves its file behind; nothing else will delete it.
         val used = m.pageImages.flatMap { it.second }.filterIsInstance<PendingAudio>().map { it.asset }.toSet()
         for ((name, f) in audioFiles) if (name !in used) f.delete()
+        val usedVideos = m.pageImages.flatMap { it.second }.filterIsInstance<PendingImage>().mapNotNull { it.video }.toSet()
+        for ((name, f) in videoFiles) if (name !in usedVideos) f.delete()
         // Every page's items are in, so connectors can glue to whatever their ends name.
         for (glue in m.pageGlue) glue.resolve()
 
@@ -995,6 +1029,8 @@ class DocumentCodec(
         val sync: SyncMark?,
         val group: Int? = null,
         val part: Rect? = null,
+        val video: String? = null,
+        val videoMs: Long = 0L,
     ) : Pending(index, asset)
 
     private class PendingAudio(
@@ -1231,6 +1267,8 @@ class DocumentCodec(
         var rid = 0
         var name = ""
         var durationMs = 0
+        var video: String? = null
+        var videoMs = 0L
         var peaks: ByteArray? = null
         var rec: Int? = null
         var recMs = 0
@@ -1318,6 +1356,8 @@ class DocumentCodec(
                 "rid" -> s.rid = intOr(p, 0)
                 "name" -> s.name = stringOr(p, "")
                 "duration_ms" -> s.durationMs = intOr(p, 0)
+                "video" -> s.video = stringOrNull(p)?.takeIf { it.startsWith(VIDEO_ASSET) }
+                "video_ms" -> s.videoMs = doubleOr(p, 0.0).toLong()
                 "peaks" -> s.peaks = stringOrNull(p)?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
                 "rec" -> s.rec = intOrNull(p)
                 "rec_ms" -> s.recMs = intOr(p, 0)
@@ -1340,6 +1380,7 @@ class DocumentCodec(
                         PendingImage(
                             items.size + pending.size, asset, s.rect, s.srcW, s.srcH,
                             s.orientation, s.angle, Flip.fromId(s.flip), s.locked, s.id, sync, s.group, s.part,
+                            s.video, s.videoMs,
                         ),
                     )
                 }
@@ -1755,7 +1796,7 @@ class DocumentCodec(
         return size?.let { PageSizeChoice(it, orientation, clamp(width), clamp(height)) }
     }
 
-    private fun materializeImage(spec: PendingImage, imageFiles: Map<String, File>): ImageItem? {
+    private fun materializeImage(spec: PendingImage, imageFiles: Map<String, File>, videoFiles: Map<String, File> = emptyMap()): ImageItem? {
         val file = imageFiles[spec.asset] ?: return null
         var w = spec.srcW
         var h = spec.srcH
@@ -1771,6 +1812,8 @@ class DocumentCodec(
                 it.locked = spec.locked
                 it.sync = spec.sync
                 it.group = spec.group
+                // Um vídeo que não veio no pacote deixa o cartão como imagem comum.
+                spec.video?.let { v -> videoFiles[v]?.let { f -> it.video = VideoData(f, v.substringAfterLast('.', "mp4"), spec.videoMs) } }
             }
     }
 
@@ -2095,6 +2138,12 @@ class DocumentCodec(
 
         /** A recording is a STORED asset too, its format's extension after the number. */
         private const val AUDIO_ASSET = "assets/audio-"
+
+        /** O vídeo de um cartão de vídeo: entrada STORED, com a extensão do formato depois do número. */
+        internal const val VIDEO_ASSET = "assets/video-"
+
+        /** [ext] como a entrada do vídeo pode levar: curta e simples, senão "mp4". */
+        internal fun videoExt(ext: String): String = ext.lowercase().takeIf { Regex("[a-z0-9]{1,5}").matches(it) } ?: "mp4"
 
         /** [ext] as an entry may carry it: short and plain, or the generic "m4a". */
         internal fun audioExt(ext: String): String = ext.lowercase().takeIf { Regex("[a-z0-9]{1,5}").matches(it) } ?: "m4a"

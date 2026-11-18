@@ -78,6 +78,40 @@ object AppImport {
             tmp.delete()
         }
 
+        // Imagens soltas: fora de um zip, cada uma vira uma nota; dentro de um zip, as de uma mesma pasta
+        // viram uma nota só, uma por página (juntadas até o zip acabar, em arquivos temporários).
+        val tmpImgs = File(ctx.cacheDir, "importar_imagens/${java.util.UUID.randomUUID()}")
+        var zipAtual: String? = null
+        val imagensDoZip = LinkedHashMap<String, MutableList<Pair<String, File>>>() // pasta no zip -> (caminho, arquivo)
+
+        fun notaDeImagens(titulo: String, folder: String, imagens: List<Pair<String, File>>) {
+            if (imagens.isEmpty()) return
+            val fp = fingerprint("i", titulo, *imagens.map { (n, f) -> n.substringAfterLast('/') + ":" + f.length() }.toTypedArray())
+            if (seen.contains(fp) || !newSeen.add(fp)) { r.duplicates++; return }
+            onProgress(titulo)
+            if (editor.createImagesNoteFile(tree, folderFor(folder), titulo, imagens.map { it.second }) != null) r.notes++
+        }
+
+        fun imagem(path: String, bytes: ByteArray) {
+            tmpImgs.mkdirs()
+            val f = File.createTempFile("img", null, tmpImgs).apply { writeBytes(bytes) }
+            if (zipAtual == null) notaDeImagens(Importers.cleanName(path), "", listOf(path to f))
+            else imagensDoZip.getOrPut(path.substringBeforeLast('/', "")) { ArrayList() } += path to f
+        }
+
+        fun fecharZip() {
+            val zip = zipAtual ?: return
+            for ((dir, lista) in imagensDoZip) {
+                val ordem = com.app.cadernodigital.core.midia.ImagensSoltas.porPasta(lista.map { it.first })[dir].orEmpty()
+                val porCaminho = lista.toMap()
+                val folder = Importers.cleanFolder("$dir/x")
+                val titulo = folder.substringAfterLast('/').ifBlank { Importers.cleanName(zip) }
+                notaDeImagens(titulo, folder, ordem.mapNotNull { c -> porCaminho[c]?.let { c to it } })
+            }
+            imagensDoZip.clear()
+            zipAtual = null
+        }
+
         fun file(path: String, bytes: ByteArray) {
             val name = path.substringAfterLast('/')
             val ext = name.substringAfterLast('.', "").lowercase()
@@ -101,8 +135,9 @@ object AppImport {
                     textNote(Importers.TextNote(Importers.cleanName(name), md, folder))
                 }
                 "pdf" -> pdf(Importers.cleanName(name), folder, bytes)
+                "png", "jpg", "jpeg", "webp" -> if (com.app.cadernodigital.core.midia.ImagensSoltas.ehImagem(path) && !path.startsWith("__MACOSX/") && !name.startsWith(".")) imagem(path, bytes)
                 in CLOSED -> r.unsupported++
-                else -> Unit // imagens, anexos e o resto ficam de fora
+                else -> Unit // anexos e o resto ficam de fora
             }
         }
 
@@ -113,6 +148,7 @@ object AppImport {
             val isZip = lower.endsWith(".zip") || (!lower.endsWith(".docx") && !lower.endsWith(".pptx") && sniffZip(ctx, uri))
             runCatching {
                 if (isZip) {
+                    zipAtual = name
                     ctx.contentResolver.openInputStream(uri)?.use { input ->
                         val z = ZipInputStream(input)
                         // O Keep exporta cada nota em .json e .html: o .html fica de fora para não duplicar.
@@ -128,11 +164,16 @@ object AppImport {
                             e = z.nextEntry
                         }
                     }
+                    fecharZip()
                 } else {
                     ctx.contentResolver.openInputStream(uri)?.use { file(name, it.readBytes()) }
                 }
             }
+            // Um zip que falhou no meio ainda vira nota com as imagens que chegaram.
+            runCatching { fecharZip() }
+            zipAtual = null
         }
+        tmpImgs.deleteRecursively()
 
         // As notas do Keep viram notas rápidas, com as etiquetas criadas pelo nome.
         if (quickNotes.isNotEmpty()) {

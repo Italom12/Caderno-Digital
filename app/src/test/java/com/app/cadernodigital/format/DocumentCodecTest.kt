@@ -1351,4 +1351,91 @@ class DocumentCodecTest {
         assertEquals(TapePattern.SOLID, back[1].pattern)
         assertEquals(3, back[1].group)
     }
+
+    // ---- Cartão de vídeo: campo opcional "video" na imagem ----
+
+    @Test fun umCartaoDeVideoVoltaComOVideoADuracaoEOLugar() {
+        val doc = Document(dpi = 150)
+        val page = Page(1240.0, 1754.0)
+        val card = ImageItem(ImageData(imageFile(), 16, 9), Rect(10.0, 20.0, 320.0, 180.0)).apply {
+            video = com.app.cadernodigital.core.model.VideoData(imageFile(byteArrayOf(5, 6, 7, 8, 9)), "mp4", 61_500L)
+        }
+        page.items.add(Stroke(Tool.PEN, ToolConfig(), mutableListOf(Sample(1.0, 1.0, 1.0))))
+        page.items.add(card)
+        page.items.add(ImageItem(ImageData(imageFile(), 8, 8), Rect(0.0, 0.0, 8.0, 8.0)))
+        doc.pages.add(page)
+
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        val names = mutableListOf<String>()
+        ZipInputStream(ByteArrayInputStream(out.toByteArray())).use { zis ->
+            var e = zis.nextEntry
+            while (e != null) {
+                names.add(e.name)
+                if (e.name.startsWith("assets/video-")) assertEquals(java.util.zip.ZipEntry.STORED, e.method)
+                e = zis.nextEntry
+            }
+        }
+        assertTrue(names.contains("assets/video-000.mp4"))
+
+        val items = roundTrip(doc).pages[0].items
+        assertEquals(3, items.size)
+        val back = items[1] as ImageItem
+        val v = back.video
+        assertNotNull(v)
+        assertArrayEquals(byteArrayOf(5, 6, 7, 8, 9), v!!.file.readBytes())
+        assertEquals("mp4", v.ext)
+        assertEquals(61_500L, v.durationMs)
+        assertEquals(Rect(10.0, 20.0, 320.0, 180.0), back.rect)
+        assertNull((items[2] as ImageItem).video)
+    }
+
+    @Test fun semVideoOManifestoNaoGanhaOCampo() {
+        val doc = Document(dpi = 150)
+        doc.pages.add(Page(200.0, 200.0).apply { items.add(ImageItem(ImageData(imageFile(), 8, 8), Rect(0.0, 0.0, 8.0, 8.0))) })
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        assertFalse(manifestOf(out.toByteArray()).contains("video"))
+    }
+
+    @Test fun umCartaoCujoVideoSumiuDoPacoteViraImagemComum() {
+        val doc = Document(dpi = 150)
+        val card = ImageItem(ImageData(imageFile(), 8, 8), Rect(0.0, 0.0, 8.0, 8.0)).apply {
+            video = com.app.cadernodigital.core.model.VideoData(imageFile(), "webm", 1_000L)
+        }
+        doc.pages.add(Page(200.0, 200.0).apply { items.add(card) })
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        // Copia o pacote sem a entrada do vídeo.
+        val stripped = ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(stripped).use { zos ->
+            ZipInputStream(ByteArrayInputStream(out.toByteArray())).use { zis ->
+                var e = zis.nextEntry
+                while (e != null) {
+                    if (!e.name.startsWith("assets/video-")) {
+                        zos.putNextEntry(java.util.zip.ZipEntry(e.name))
+                        zis.copyTo(zos)
+                        zos.closeEntry()
+                    }
+                    e = zis.nextEntry
+                }
+            }
+        }
+        val imageDir = Files.createTempDirectory("xnotes-img").toFile()
+        val back = codec.read(ByteArrayInputStream(stripped.toByteArray()), imageDir = imageDir).pages[0].items
+        assertEquals(1, back.size)
+        assertNull((back[0] as ImageItem).video)
+    }
+
+    @Test fun osVideosVemDepoisDosAudiosNasEntradasGuardadas() {
+        val doc = Document(dpi = 150)
+        val page = Page(200.0, 200.0)
+        page.items.add(recording())
+        page.items.add(ImageItem(ImageData(imageFile(), 8, 8), Rect(0.0, 0.0, 8.0, 8.0)).apply {
+            video = com.app.cadernodigital.core.model.VideoData(imageFile(), "MP4", 10L)
+        })
+        doc.pages.add(page)
+        val entries = codec.storedEntries(doc, codec.imageAssets(doc)).map { it.first }
+        assertEquals(listOf("assets/image-000.png", "assets/audio-000.m4a", "assets/video-000.mp4"), entries)
+    }
 }

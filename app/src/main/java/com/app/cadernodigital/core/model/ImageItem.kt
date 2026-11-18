@@ -38,6 +38,9 @@ class ImageItem(
     override var group: Int? = null
     override var sync: SyncMark? = null
 
+    /** O vídeo que este cartão toca, ou null numa imagem comum (ver [VideoData]). */
+    var video: VideoData? = null
+
     override fun paint(r: Renderer) = r.drawImage(image, rect, orientation, angle, flip, part)
 
     override fun bounds(): Rect = if (angle == 0.0) rect else Rect.bounding(corners())

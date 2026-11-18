@@ -16,8 +16,8 @@ import com.app.cadernodigital.ui.versoes.NoteVersionsDialog
 /** As ferramentas da nota abertas pelo menu dela no explorador. */
 internal enum class NoteTool { VERSIONS, PRESENT }
 
-/** Só os cadernos (páginas) têm versões e apresentação; as telas infinitas ficam de fora por enquanto. */
-internal fun isPagedNote(e: BrowseEntry): Boolean = DocumentKind.ofName(e.name) == DocumentKind.NOTE
+/** Cadernos (páginas) e telas infinitas têm versões e apresentação (a tela infinita por visão geral e pontos de navegação). */
+internal fun isPagedNote(e: BrowseEntry): Boolean = DocumentKind.ofName(e.name).let { it == DocumentKind.NOTE || it == DocumentKind.CANVAS }
 
 /**
  * Abre a [tool] pedida para a nota [e]. Nota bloqueada pede o desbloqueio antes (nada dela aparece
@@ -36,7 +36,7 @@ internal fun NoteToolHost(editor: Editor, e: BrowseEntry, tool: NoteTool?, onRef
             return@LaunchedEffect
         }
         if (tool == NoteTool.PRESENT) {
-            PresentationActivity.start(ctx, e.documentUri)
+            PresentationActivity.start(ctx, e.documentUri, canvas = DocumentKind.ofName(e.name) == DocumentKind.CANVAS)
             onDone()
         } else allowed = true
     }

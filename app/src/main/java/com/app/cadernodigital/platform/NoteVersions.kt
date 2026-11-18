@@ -122,11 +122,13 @@ object NoteVersions {
         lastAt.clear()
     }
 
-    /** A miniatura da primeira página de [v] (feita uma vez e guardada ao lado). IO. */
+    /** A miniatura da primeira página de [v] (de uma tela infinita, o conteúdo todo), feita uma vez e guardada ao lado. IO. */
     fun thumbnail(ctx: Context, v: Version, heightPx: Int): Bitmap? {
         val png = File(v.file.parentFile, v.id + ".png")
         if (png.exists()) BitmapFactory.decodeFile(png.path)?.let { return it }
-        val bmp = StoredNotes.read(ctx, Uri.fromFile(v.file).toString())?.use { StoredNotes.renderPage(it, 0, heightPx) } ?: return null
+        val bmp = if (v.file.name.endsWith(".xcanvas")) {
+            com.app.cadernodigital.platform.midia.MidiaArquivos.miniaturaCanvas(ctx, v.file, heightPx) ?: return null
+        } else StoredNotes.read(ctx, Uri.fromFile(v.file).toString())?.use { StoredNotes.renderPage(it, 0, heightPx) } ?: return null
         runCatching { png.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 90, it) } }
         return bmp
     }

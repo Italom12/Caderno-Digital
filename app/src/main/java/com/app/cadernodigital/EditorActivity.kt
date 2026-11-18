@@ -151,6 +151,8 @@ class EditorActivity : androidx.fragment.app.FragmentActivity() {
     private var editor: Editor? = null
     // A PDF or markdown file handed to us by another app ("Open with" / Share); consumed once the editor is ready.
     private var pendingImport by mutableStateOf<Uri?>(null)
+    // Um link, texto ou imagem compartilhado por outro app: pergunta o que fazer (ui/midia).
+    private var pendingShare by mutableStateOf<com.app.cadernodigital.ui.midia.Recebido?>(null)
     // Whether the editor has composed; the first frame, and with it the system splash, waits for it.
     private var launched = false
 
@@ -166,6 +168,7 @@ class EditorActivity : androidx.fragment.app.FragmentActivity() {
         // or from Recents after the process died or the app was updated; it was handled the first time.
         val rebuilt = savedInstanceState != null || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
         if (!rebuilt) pendingImport = importUri(intent)
+        if (!rebuilt && pendingImport == null) pendingShare = com.app.cadernodigital.ui.midia.Recebidos.de(this, intent)
         if (!rebuilt) com.app.cadernodigital.homescreen.OpenNoteRequest.take(intent) // widget ou notificação fixa
         // An editor that a destroyed activity left behind may still be saving. This activity's is
         // built once that is done; on a cold start nothing is pending and the content is set at once.
@@ -222,6 +225,9 @@ class EditorActivity : androidx.fragment.app.FragmentActivity() {
                         ed.prefsVersion
                         // O Foco: a tela cheia do cronômetro e a pílula do tempo dentro da nota.
                         if (ready) com.app.cadernodigital.focus.FocusOverlays(ed)
+                        // Mídia: o que outro app compartilhou e o player dos cartões de vídeo.
+                        if (ready) pendingShare?.let { com.app.cadernodigital.ui.midia.RecebidoDialog(ed, it) { pendingShare = null } }
+                        com.app.cadernodigital.ui.midia.VideoNaNota.Player()
                         com.app.cadernodigital.ui.ReadingFilterOverlay(ed.preferences.readingFilter, ed.preferences.readingIntensity)
                         // Bloqueio do app e pedidos de desbloqueio de notas/pastas, por cima de tudo.
                         com.app.cadernodigital.security.LockOverlay()
@@ -326,6 +332,7 @@ class EditorActivity : androidx.fragment.app.FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         importUri(intent)?.let { pendingImport = it }
+        if (importUri(intent) == null) com.app.cadernodigital.ui.midia.Recebidos.de(this, intent)?.let { pendingShare = it }
         com.app.cadernodigital.homescreen.OpenNoteRequest.take(intent)
     }
 

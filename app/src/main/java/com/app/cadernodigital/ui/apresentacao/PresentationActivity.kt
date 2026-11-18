@@ -76,7 +76,7 @@ import kotlinx.coroutines.withContext
 class PresentationActivity : ComponentActivity() {
 
     private val ink = PresentationInk()
-    private var loaded: StoredNotes.Loaded? = null
+    private var loaded: Deck? = null
     private val renderLock = Mutex()
     private val cache = object : LruCache<Int, Bitmap>(4) {}
     private var renderHeight = 1600
@@ -88,6 +88,8 @@ class PresentationActivity : ComponentActivity() {
     private var externalName by mutableStateOf<String?>(null)
     private var lastTouch by mutableLongStateOf(System.currentTimeMillis())
     private var mode by mutableStateOf(PresentationInk.Mode.NAVIGATE)
+    /** O nome do quadro mostrado numa tela infinita ("Visão geral" ou o ponto de navegação). */
+    private var slideName by mutableStateOf<String?>(null)
 
     private var stage: PresentationStageView? = null
     private var presentation: StagePresentation? = null
@@ -120,7 +122,14 @@ class PresentationActivity : ComponentActivity() {
         setContent { Screen(view) }
 
         lifecycleScope.launch {
-            val l = withContext(Dispatchers.IO) { runCatching { StoredNotes.read(applicationContext, uri) }.getOrNull() }
+            val canvas = intent.getBooleanExtra(EXTRA_CANVAS, false)
+            val dm = resources.displayMetrics
+            val l = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (canvas) CanvasDeck.open(applicationContext, android.net.Uri.parse(uri), maxOf(dm.widthPixels, dm.heightPixels).toDouble(), minOf(dm.widthPixels, dm.heightPixels).toDouble(), getString(R.string.midia_apresentar_geral))
+                    else StoredNotes.read(applicationContext, uri)?.let { NoteDeck(it) }
+                }.getOrNull()
+            }
             if (l == null) { failed = true; return@launch }
             loaded = l
             count = l.pageCount
@@ -189,6 +198,7 @@ class PresentationActivity : ComponentActivity() {
             val bmp = render(index) ?: return@launch
             if (index != page) return@launch
             current = bmp
+            slideName = loaded?.name(index)
             stage?.bitmap = bmp
             presentation?.stage?.bitmap = bmp
             // As vizinhas já ficam prontas para virar sem espera.
@@ -202,7 +212,7 @@ class PresentationActivity : ComponentActivity() {
         cache.get(index)?.let { return it }
         return withContext(Dispatchers.IO) {
             renderLock.withLock {
-                cache.get(index) ?: loaded?.let { StoredNotes.renderPage(it, index, renderHeight) }?.also { cache.put(index, it) }
+                cache.get(index) ?: loaded?.render(index, renderHeight)?.also { cache.put(index, it) }
             }
         }
     }
@@ -249,6 +259,7 @@ class PresentationActivity : ComponentActivity() {
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 18.dp).alpha(a),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                slideName?.let { Text(it, color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp)) }
                 if (mode == PresentationInk.Mode.NAVIGATE && visible) {
                     Text(stringResource(R.string.present_hint), color = Color(0x99FFFFFF), fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
                 }
@@ -297,12 +308,53 @@ class PresentationActivity : ComponentActivity() {
         }
     }
 
+    /** O que é apresentado: as páginas de um caderno ou os quadros de uma tela infinita. */
+    private interface Deck : java.io.Closeable {
+        val pageCount: Int
+        fun render(index: Int, heightPx: Int): Bitmap?
+        fun name(index: Int): String? = null
+    }
+
+    private class NoteDeck(private val l: StoredNotes.Loaded) : Deck {
+        override val pageCount: Int get() = l.pageCount
+        override fun render(index: Int, heightPx: Int): Bitmap? = StoredNotes.renderPage(l, index, heightPx)
+        override fun close() = l.close()
+    }
+
+    /** Uma tela infinita: a visão geral e depois um quadro por ponto de navegação, na proporção da tela. */
+    private class CanvasDeck(
+        private val c: com.app.cadernodigital.platform.midia.MidiaArquivos.CanvasLido,
+        private val quadros: List<com.app.cadernodigital.core.midia.ApresentacaoCanvas.Quadro>,
+        private val aspect: Double,
+        private val overview: String,
+    ) : Deck {
+        override val pageCount: Int get() = quadros.size
+        override fun render(index: Int, heightPx: Int): Bitmap? {
+            val q = quadros.getOrNull(index) ?: return null
+            val w = (heightPx * aspect).toInt().coerceIn(1, 4096)
+            return com.app.cadernodigital.platform.midia.MidiaArquivos.desenharArea(c.doc, q.area, w, heightPx)
+        }
+        override fun name(index: Int): String? = quadros.getOrNull(index)?.let { it.nome ?: overview }
+        override fun close() = c.close()
+
+        companion object {
+            fun open(ctx: Context, uri: android.net.Uri, screenW: Double, screenH: Double, overview: String): CanvasDeck? {
+                val c = com.app.cadernodigital.platform.midia.MidiaArquivos.lerCanvas(ctx, uri) ?: return null
+                val q = com.app.cadernodigital.core.midia.ApresentacaoCanvas.quadros(c.doc.contentBounds(), c.doc.waypoints.toList(), screenW, screenH)
+                return CanvasDeck(c, q, screenW / screenH.coerceAtLeast(1.0), overview)
+            }
+        }
+    }
+
     companion object {
         const val EXTRA_URI = "uri"
         const val EXTRA_PAGE = "pagina"
+        const val EXTRA_CANVAS = "tela_infinita"
 
-        fun start(ctx: Context, uri: String, page: Int = 0) {
-            ctx.startActivity(Intent(ctx, PresentationActivity::class.java).putExtra(EXTRA_URI, uri).putExtra(EXTRA_PAGE, page))
+        fun start(ctx: Context, uri: String, page: Int = 0, canvas: Boolean = false) {
+            ctx.startActivity(
+                Intent(ctx, PresentationActivity::class.java).putExtra(EXTRA_URI, uri).putExtra(EXTRA_PAGE, page).putExtra(EXTRA_CANVAS, canvas),
+            )
         }
     }
 }
