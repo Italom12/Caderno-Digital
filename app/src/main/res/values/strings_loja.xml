@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loja, adesivos, acabamentos de capa, modelos editáveis e exportar site (pt-BR). -->
+<resources>
+    <!-- Capas: acabamentos -->
+    <string name="loja_capa_filtro">Filtro da imagem</string>
+    <string name="loja_capa_filtro_nenhum">Sem filtro</string>
+    <string name="loja_capa_filtro_pb">Preto e branco</string>
+    <string name="loja_capa_filtro_sepia">Sépia</string>
+    <string name="loja_capa_contraste">Contraste</string>
+    <string name="loja_capa_pos_livre">Livre</string>
+    <string name="loja_capa_pos_livre_dica">Arraste o dedo na prévia para levar o título aonde quiser.</string>
+    <string name="loja_capa_cor_titulo">Cor do título</string>
+    <string name="loja_capa_fonte">Fonte do título</string>
+    <string name="loja_capa_fonte_padrao">Padrão</string>
+    <string name="loja_capa_fonte_sem_serifa">Sem serifa</string>
+    <string name="loja_capa_fonte_serifa">Com serifa</string>
+    <string name="loja_capa_fonte_mao">Manuscrita</string>
+    <!-- Comuns -->
+    <string name="loja_cancelar">Cancelar</string>
+    <string name="loja_salvar">Salvar</string>
+    <string name="loja_fechar">Fechar</string>
+
+    <!-- Biblioteca de adesivos -->
+    <string name="loja_adesivos_titulo">Adesivos</string>
+    <string name="loja_adesivos_meus">Meus adesivos</string>
+    <string name="loja_adesivos_buscar">Buscar adesivos</string>
+    <string name="loja_adesivos_todos">Todos</string>
+    <string name="loja_adesivos_favoritos">Favoritos</string>
+    <string name="loja_adesivos_adicionar">Adicionar imagens</string>
+    <string name="loja_adesivos_loja">Mais na loja</string>
+    <string name="loja_adesivos_vazio">Nenhum adesivo ainda. Adicione imagens (ou um .zip) ou instale um pacote na loja.</string>
+    <string name="loja_adesivos_nada">Nenhum adesivo encontrado.</string>
+    <string name="loja_adesivos_dica">Toque para inserir. Toque e segure para favoritar, renomear ou remover.</string>
+    <string name="loja_adesivos_favoritar">Favoritar</string>
+    <string name="loja_adesivos_desfavoritar">Tirar dos favoritos</string>
+    <string name="loja_adesivos_renomear">Renomear</string>
+    <string name="loja_adesivos_remover">Remover</string>
+    <string name="loja_adesivos_remover_titulo">Remover o adesivo?</string>
+    <string name="loja_adesivos_remover_texto">Ele sai da biblioteca. As notas em que ele já foi usado não mudam.</string>
+    <string name="loja_adesivos_nome">Nome do adesivo</string>
+    <string name="loja_adesivos_sem_nome">Adesivo</string>
+
+    <!-- Loja -->
+    <string name="loja_titulo">Loja</string>
+    <string name="loja_perfil_sub">Modelos, capas e adesivos do Caderno Digital; edite os seus modelos</string>
+    <string name="loja_aba_pacotes">Pacotes</string>
+    <string name="loja_aba_meus_modelos">Editar modelos</string>
+    <string name="loja_tipo_modelos">Modelos</string>
+    <string name="loja_tipo_capas">Capas</string>
+    <string name="loja_tipo_adesivos">Adesivos</string>
+    <plurals name="loja_itens">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+    <string name="loja_instalar">Instalar</string>
+    <string name="loja_instalado">Instalado</string>
+    <string name="loja_atualizar">Atualizar</string>
+    <string name="loja_instalar_de_novo">Instalar de novo</string>
+    <string name="loja_instalou">Pacote “%1$s” instalado.</string>
+    <string name="loja_instalou_falhas">Pacote “%1$s” instalado; %2$d item(ns) não entraram.</string>
+    <string name="loja_erro_instalar">Não deu para instalar o pacote.</string>
+    <string name="loja_embutidos">Incluídos no app</string>
+    <string name="loja_embutidos_sub">Feitos pelo Caderno Digital. Instalam na hora, sem internet.</string>
+    <string name="loja_remoto">Catálogo online</string>
+    <string name="loja_remoto_carregar">Ver o catálogo online</string>
+    <string name="loja_remoto_carregando">Carregando o catálogo…</string>
+    <string name="loja_remoto_erro">Não deu para abrir o catálogo online. Verifique a internet e tente de novo.</string>
+    <string name="loja_remoto_vazio">O catálogo online não tem pacotes agora.</string>
+    <string name="loja_autor">por %1$s · licença %2$s</string>
+    <string name="loja_onde">Os modelos e as capas aparecem nos estilos da página e na galeria ao criar uma nota; os adesivos, em Inserir → Adesivos.</string>
+
+    <!-- Modelos editáveis -->
+    <string name="loja_modelos_dica">Escolha um modelo para editar. O original fica como está: o editado é salvo como um modelo novo, em Meus modelos.</string>
+    <string name="loja_modelos_buscar">Buscar modelos</string>
+    <string name="loja_modelo_capa">Capa</string>
+    <string name="loja_editor_titulo">Editar modelo</string>
+    <string name="loja_editor_nome">Nome do modelo</string>
+    <string name="loja_editor_nome_padrao">%1$s (editado)</string>
+    <string name="loja_editor_cores">Cores</string>
+    <string name="loja_editor_cor_linhas">Cor das linhas</string>
+    <string name="loja_editor_cor_destaque">Cor de destaque</string>
+    <string name="loja_editor_cor_da_pagina">A da página</string>
+    <string name="loja_editor_espessura">Espessura das linhas</string>
+    <string name="loja_editor_parametros">Ajustes do modelo</string>
+    <string name="loja_editor_salvar">Salvar como novo</string>
+    <string name="loja_editor_salvo">Modelo “%1$s” salvo em Meus modelos.</string>
+    <string name="loja_editor_erro">Não deu para salvar o modelo.</string>
+    <string name="loja_editor_sem_ajustes">Este modelo não tem outros ajustes além do nome, das cores e da espessura.</string>
+
+    <!-- Exportar site -->
+    <string name="loja_site_titulo">Exportar site</string>
+    <string name="loja_site_perfil_sub">Um .zip com as notas para abrir em qualquer navegador, sem internet</string>
+    <string name="loja_site_dica">Escolha as notas. O site sai num arquivo .zip: descompacte e abra o index.html em qualquer navegador, mesmo sem internet. Notas bloqueadas não entram.</string>
+    <string name="loja_site_todas">Marcar todas</string>
+    <string name="loja_site_nenhuma">Desmarcar todas</string>
+    <plurals name="loja_site_exportar">
+        <item quantity="one">Exportar %d nota</item>
+        <item quantity="other">Exportar %d notas</item>
+    </plurals>
+    <string name="loja_site_carregando">Procurando as notas…</string>
+    <string name="loja_site_vazio">Nenhuma nota encontrada na pasta do caderno.</string>
+    <string name="loja_site_bloqueada">Bloqueada</string>
+    <string name="loja_site_gerando">Gerando o site… %1$d de %2$d</string>
+    <plurals name="loja_site_pronto">
+        <item quantity="one">Site exportado com %d nota.</item>
+        <item quantity="other">Site exportado com %d notas.</item>
+    </plurals>
+    <string name="loja_site_pronto_puladas">Site exportado com %1$d nota(s); %2$d ficaram de fora (bloqueadas ou ilegíveis).</string>
+    <string name="loja_site_erro">Não deu para gerar o site.</string>
+    <string name="loja_site_arquivo">caderno-site.zip</string>
+    <string name="loja_site_html_titulo">Meu caderno</string>
+    <string name="loja_site_html_gerado">Gerado pelo Caderno Digital em %s</string>
+    <string name="loja_site_html_pagina">Página %d</string>
+    <string name="loja_site_html_paginas">%d página(s)</string>
+    <string name="loja_site_html_voltar">Voltar</string>
+    <string name="loja_site_html_texto">Texto</string>
+    <string name="loja_site_html_buscar">Buscar nas notas</string>
+    <string name="loja_site_html_nada">Nenhuma nota encontrada.</string>
+</resources>

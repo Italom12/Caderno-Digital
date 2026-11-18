@@ -12,6 +12,8 @@ import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import com.app.cadernodigital.core.capas.FiltroImagem
+import com.app.cadernodigital.core.pal.FontFace
 import com.app.cadernodigital.format.TemplatePackage
 import java.io.File
 import java.io.FileOutputStream
@@ -26,7 +28,8 @@ import kotlin.math.roundToInt
  */
 object CoverMaker {
     enum class Fill { SOLID, GRADIENT, IMAGE }
-    enum class TitleAt { TOP, MIDDLE, BOTTOM }
+    /** Onde fica o título; [FREE] usa [Spec.titleX]/[Spec.titleY] (arrastado na prévia). */
+    enum class TitleAt { TOP, MIDDLE, BOTTOM, FREE }
 
     data class Spec(
         val fill: Fill = Fill.SOLID,
@@ -46,6 +49,16 @@ object CoverMaker {
         val titleAt: TitleAt = TitleAt.TOP,
         val lightText: Boolean = true,
         val serif: Boolean = true,
+        /** Filtro da imagem (P&B ou sépia) e o contraste, de -1 a 1. Só valem para o fundo de imagem. */
+        val filter: FiltroImagem.Tipo = FiltroImagem.Tipo.NENHUM,
+        val contrast: Float = 0f,
+        /** Cor livre do título (ARGB); null usa [lightText]. */
+        val titleColor: Int? = null,
+        /** Fonte do título pelo nome do [FontCatalog]; null usa [serif]. */
+        val font: String? = null,
+        /** Centro do bloco do título com [TitleAt.FREE], de 0 a 1 em cada eixo. */
+        val titleX: Float = 0.5f,
+        val titleY: Float = 0.25f,
     )
 
     /** A capa [w]×[h] px. [image] é a foto do usuário (usada quando [Spec.fill] é IMAGE). */
@@ -87,7 +100,10 @@ object CoverMaker {
         val left = -(dw - w) * spec.focusX.coerceIn(0f, 1f)
         val top = -(dh - h) * spec.focusY.coerceIn(0f, 1f)
         val m = Matrix().apply { postScale(cover, cover); postTranslate(left, top) }
+        val filtro = FiltroImagem.matriz(spec.filter, spec.contrast)
+        if (filtro != null) paint.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(filtro))
         c.drawBitmap(src, m, paint)
+        paint.colorFilter = null
         if (src !== image) src.recycle()
     }
 
@@ -113,15 +129,20 @@ object CoverMaker {
     private fun drawTitle(c: Canvas, spec: Spec, w: Int, h: Int, spineW: Float) {
         if (spec.title.isBlank() && spec.subtitle.isBlank()) return
         val area = RectF(spineW + w * 0.08f, h * 0.08f, w - w * 0.08f, h - h * 0.08f)
-        val color = if (spec.lightText) Color.WHITE else Color.rgb(24, 24, 27)
+        val color = spec.titleColor ?: if (spec.lightText) Color.WHITE else Color.rgb(24, 24, 27)
+        // Sombra só para letra clara: em letra escura ela suja mais do que ajuda.
+        val shadow = Color.luminance(color) > 0.5f
         val face = if (spec.serif) Typeface.SERIF else Typeface.SANS_SERIF
+        fun typeface(bold: Boolean): Typeface = spec.font?.let { id ->
+            runCatching { FontCatalog.resolve(FontFace(id), bold, false).typeface }.getOrNull()
+        } ?: Typeface.create(face, if (bold) Typeface.BOLD else Typeface.NORMAL)
         fun layout(text: String, size: Float, bold: Boolean): StaticLayout? {
             if (text.isBlank()) return null
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.color = color
                 textSize = size
-                typeface = Typeface.create(face, if (bold) Typeface.BOLD else Typeface.NORMAL)
-                if (spec.lightText) setShadowLayer(size * 0.08f, 0f, size * 0.03f, Color.argb(90, 0, 0, 0))
+                typeface = typeface(bold)
+                if (shadow) setShadowLayer(size * 0.08f, 0f, size * 0.03f, Color.argb(90, 0, 0, 0))
             }
             return StaticLayout.Builder.obtain(text.trim(), 0, text.trim().length, tp, area.width().toInt().coerceAtLeast(1))
                 .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.05f).setMaxLines(4).build()
@@ -134,9 +155,18 @@ object CoverMaker {
             TitleAt.TOP -> area.top + h * 0.06f
             TitleAt.MIDDLE -> area.centerY() - total / 2
             TitleAt.BOTTOM -> area.bottom - total - h * 0.04f
+            TitleAt.FREE -> {
+                val (_, cy) = FiltroImagem.posicaoLivre(spec.titleX, spec.titleY, area.width() / w, total / h)
+                cy * h - total / 2
+            }
         }
+        // Na posição livre o bloco anda também na horizontal, preso dentro da capa.
+        val left = if (spec.titleAt == TitleAt.FREE) {
+            val (cx, _) = FiltroImagem.posicaoLivre(spec.titleX, spec.titleY, area.width() / w, total / h)
+            cx * w - area.width() / 2
+        } else area.left
         c.save()
-        c.translate(area.left, top)
+        c.translate(left, top)
         t?.draw(c)
         c.translate(0f, (t?.height ?: 0) + gap)
         s?.draw(c)

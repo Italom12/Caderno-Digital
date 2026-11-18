@@ -53,7 +53,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.app.cadernodigital.R
+import com.app.cadernodigital.core.capas.FiltroImagem
+import com.app.cadernodigital.core.pal.FontFace
 import com.app.cadernodigital.platform.CoverMaker
+import com.app.cadernodigital.platform.FontCatalog
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.input.pointer.pointerInput
 import com.app.cadernodigital.ui.Editor
 import com.app.cadernodigital.ui.theme.LocalPalette
 import com.app.cadernodigital.ui.theme.toComposeColor
@@ -123,6 +130,15 @@ fun CoverDesigner(editor: Editor, pageMm: Pair<Double, Double>, onDismiss: () ->
                 Box(Modifier.width(220.dp).aspectRatio(ratio).clip(RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp, topStart = 4.dp, bottomStart = 4.dp))
                     .background(palette.surface.toComposeColor()).border(1.dp, palette.border.toComposeColor(), RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp, topStart = 4.dp, bottomStart = 4.dp))) {
                     preview?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()) }
+                    // Arrastar o dedo na prévia leva o título para onde ele estiver (posição livre).
+                    Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                        fun mover(o: androidx.compose.ui.geometry.Offset) {
+                            val x = (o.x / size.width).coerceIn(0f, 1f)
+                            val y = (o.y / size.height).coerceIn(0f, 1f)
+                            spec = spec.copy(titleAt = CoverMaker.TitleAt.FREE, titleX = x, titleY = y)
+                        }
+                        detectDragGestures(onDragStart = { mover(it) }) { change, _ -> change.consume(); mover(change.position) }
+                    })
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Caption(stringResource(R.string.org_cover_background))
@@ -134,8 +150,8 @@ fun CoverDesigner(editor: Editor, pageMm: Pair<Double, Double>, onDismiss: () ->
                         }
                     }
                     if (spec.fill != CoverMaker.Fill.IMAGE) {
-                        Swatches(spec.color1) { spec = spec.copy(color1 = it) }
-                        if (spec.fill == CoverMaker.Fill.GRADIENT) Swatches(spec.color2) { spec = spec.copy(color2 = it) }
+                        Swatches(spec.color1, livre = true) { spec = spec.copy(color1 = it) }
+                        if (spec.fill == CoverMaker.Fill.GRADIENT) Swatches(spec.color2, livre = true) { spec = spec.copy(color2 = it) }
                     } else {
                         Chip(stringResource(R.string.org_cover_pick_image), false) { pick.launch("image/*") }
                         Caption(stringResource(R.string.org_cover_crop))
@@ -143,6 +159,13 @@ fun CoverDesigner(editor: Editor, pageMm: Pair<Double, Double>, onDismiss: () ->
                         SliderLine(stringResource(R.string.org_cover_pos_x), spec.focusX, 0f..1f) { spec = spec.copy(focusX = it) }
                         SliderLine(stringResource(R.string.org_cover_pos_y), spec.focusY, 0f..1f) { spec = spec.copy(focusY = it) }
                         Chip(stringResource(R.string.org_cover_blur), spec.blur) { spec = spec.copy(blur = !spec.blur) }
+                        Caption(stringResource(R.string.loja_capa_filtro))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Chip(stringResource(R.string.loja_capa_filtro_nenhum), spec.filter == FiltroImagem.Tipo.NENHUM) { spec = spec.copy(filter = FiltroImagem.Tipo.NENHUM) }
+                            Chip(stringResource(R.string.loja_capa_filtro_pb), spec.filter == FiltroImagem.Tipo.PRETO_E_BRANCO) { spec = spec.copy(filter = FiltroImagem.Tipo.PRETO_E_BRANCO) }
+                            Chip(stringResource(R.string.loja_capa_filtro_sepia), spec.filter == FiltroImagem.Tipo.SEPIA) { spec = spec.copy(filter = FiltroImagem.Tipo.SEPIA) }
+                        }
+                        SliderLine(stringResource(R.string.loja_capa_contraste), spec.contrast, -1f..1f) { spec = spec.copy(contrast = it) }
                     }
                     SliderLine(stringResource(R.string.org_cover_brightness), spec.brightness, -1f..1f) { spec = spec.copy(brightness = it) }
                     Caption(stringResource(R.string.org_cover_format))
@@ -157,12 +180,22 @@ fun CoverDesigner(editor: Editor, pageMm: Pair<Double, Double>, onDismiss: () ->
                         Chip(stringResource(R.string.org_cover_top), spec.titleAt == CoverMaker.TitleAt.TOP) { spec = spec.copy(titleAt = CoverMaker.TitleAt.TOP) }
                         Chip(stringResource(R.string.org_cover_middle), spec.titleAt == CoverMaker.TitleAt.MIDDLE) { spec = spec.copy(titleAt = CoverMaker.TitleAt.MIDDLE) }
                         Chip(stringResource(R.string.org_cover_bottom), spec.titleAt == CoverMaker.TitleAt.BOTTOM) { spec = spec.copy(titleAt = CoverMaker.TitleAt.BOTTOM) }
+                        Chip(stringResource(R.string.loja_capa_pos_livre), spec.titleAt == CoverMaker.TitleAt.FREE) { spec = spec.copy(titleAt = CoverMaker.TitleAt.FREE) }
+                    }
+                    if (spec.titleAt == CoverMaker.TitleAt.FREE) {
+                        Text(stringResource(R.string.loja_capa_pos_livre_dica), color = dim, fontSize = 12.sp)
+                        SliderLine(stringResource(R.string.org_cover_pos_x), spec.titleX, 0f..1f) { spec = spec.copy(titleX = it) }
+                        SliderLine(stringResource(R.string.org_cover_pos_y), spec.titleY, 0f..1f) { spec = spec.copy(titleY = it) }
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip(stringResource(R.string.org_cover_light_text), spec.lightText) { spec = spec.copy(lightText = true) }
-                        Chip(stringResource(R.string.org_cover_dark_text), !spec.lightText) { spec = spec.copy(lightText = false) }
-                        Chip(stringResource(R.string.org_cover_serif), spec.serif) { spec = spec.copy(serif = !spec.serif) }
+                        Chip(stringResource(R.string.org_cover_light_text), spec.titleColor == null && spec.lightText) { spec = spec.copy(lightText = true, titleColor = null) }
+                        Chip(stringResource(R.string.org_cover_dark_text), spec.titleColor == null && !spec.lightText) { spec = spec.copy(lightText = false, titleColor = null) }
+                        if (spec.font == null) Chip(stringResource(R.string.org_cover_serif), spec.serif) { spec = spec.copy(serif = !spec.serif) }
                     }
+                    Caption(stringResource(R.string.loja_capa_cor_titulo))
+                    Swatches(spec.titleColor ?: 0, livre = true, cores = TITLE_SWATCHES) { spec = spec.copy(titleColor = it) }
+                    Caption(stringResource(R.string.loja_capa_fonte))
+                    FontPick(spec.font) { spec = spec.copy(font = it) }
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -205,12 +238,56 @@ internal fun Chip(label: String, on: Boolean, onClick: () -> Unit) {
     ) { Text(label, color = if (on) palette.bg.toComposeColor() else palette.text.toComposeColor(), fontSize = 13.sp) }
 }
 
+/** Cores prontas para o título. */
+private val TITLE_SWATCHES = listOf(0xFFFFFFFF, 0xFF18181B, 0xFFF5F0E6, 0xFFE9C46A, 0xFFF4A261, 0xFF7F1D1D, 0xFF1B4332, 0xFF2F4858).map { it.toInt() }
+
+/** Escolha da fonte do título entre as do app e as importadas (sem as monoespaçadas). */
+@Composable
+private fun FontPick(current: String?, onPick: (String?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val padrao = stringResource(R.string.loja_capa_fonte_padrao)
+    val nomes = mapOf(
+        FontFace.SANS.id to stringResource(R.string.loja_capa_fonte_sem_serifa),
+        FontFace.SERIF.id to stringResource(R.string.loja_capa_fonte_serifa),
+        FontFace.HAND.id to stringResource(R.string.loja_capa_fonte_mao),
+    )
+    val escolhas = remember { FontCatalog.choices().filter { !it.mono } }
+    fun nome(id: String) = nomes[id] ?: id
+    Box {
+        Chip(current?.let(::nome) ?: padrao, current != null) { open = true }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+            DropdownMenuItem(text = { Text(padrao) }, onClick = { open = false; onPick(null) })
+            escolhas.forEach { c ->
+                DropdownMenuItem(text = { Text(nome(c.face.id)) }, onClick = { open = false; onPick(c.face.id) })
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Swatches(current: Int, onPick: (Int) -> Unit) {
+private fun Swatches(current: Int, livre: Boolean = false, cores: List<Int> = SWATCHES, onPick: (Int) -> Unit) {
     val palette = LocalPalette.current
+    var picker by remember { mutableStateOf(false) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SWATCHES.forEach { c ->
+        if (livre) Box {
+            // Cor livre: o seletor completo do app (paleta, espectro e código hex).
+            val fora = current !in cores && current != 0
+            Box(
+                Modifier.size(30.dp).clip(CircleShape).background(if (fora) Color(current) else palette.surface.toComposeColor())
+                    .border(if (fora) 3.dp else 1.dp, if (fora) palette.text.toComposeColor() else palette.border.toComposeColor(), CircleShape)
+                    .clickable { picker = true },
+                contentAlignment = Alignment.Center,
+            ) { if (!fora) Text("+", color = palette.text.toComposeColor(), fontSize = 16.sp) }
+            if (picker) androidx.compose.runtime.CompositionLocalProvider(com.app.cadernodigital.ui.LocalEyedropper provides false) {
+                com.app.cadernodigital.ui.ColorPickerPopup(
+                    initial = com.app.cadernodigital.core.model.Rgba((current shr 16) and 0xFF, (current shr 8) and 0xFF, current and 0xFF),
+                    recents = emptyList(),
+                    onDismiss = { picker = false },
+                ) { onPick(it.toArgb()) }
+            }
+        }
+        cores.forEach { c ->
             val on = c == current
             Box(
                 Modifier.size(30.dp).clip(CircleShape).background(Color(c))
