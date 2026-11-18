@@ -10,4 +10,5 @@ import com.app.cadernodigital.ui.Editor
 @Composable
 fun AcabamentosHost(editor: Editor) {
     com.app.cadernodigital.ui.unlock.PdfSenhaInsercaoHost(editor)
+    StickyNoteDialog(editor)
 }

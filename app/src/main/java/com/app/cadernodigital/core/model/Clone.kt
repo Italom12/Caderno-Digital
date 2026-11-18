@@ -122,6 +122,7 @@ private fun Document.snapshotCopy(): Document = Document(
             // Os pontos de ligação também: sem isto o salvamento automático os perdia.
             it.linkId = p.linkId
             it.links = p.links
+            it.stickies = p.stickies
             Layering.copyShallow(p, it) // as camadas e os itens das ocultas, para o arquivo não perdê-los
         }
     },

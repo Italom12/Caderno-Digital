@@ -116,8 +116,14 @@ object LinksUi {
     fun install(editor: Editor) {
         editors.removeAll { it.get() == null }
         if (editors.none { it.get() === editor }) editors += WeakReference(editor)
-        editor.controller.onPageLinkTap = { page, local, viewport -> onTap(editor, page, local, viewport) }
-        editor.controller.drawPageLinks = { r -> draw(editor, r) }
+        // As notas adesivas soltas usam os mesmos ganchos (toque e desenho por cima da página).
+        editor.controller.onPageLinkTap = { page, local, viewport ->
+            com.app.cadernodigital.ui.acabamentos.StickyNotesUi.onTap(editor, page, viewport) || onTap(editor, page, local, viewport)
+        }
+        editor.controller.drawPageLinks = { r ->
+            draw(editor, r)
+            com.app.cadernodigital.ui.acabamentos.StickyNotesUi.draw(editor, r)
+        }
     }
 
     // --- criar ---

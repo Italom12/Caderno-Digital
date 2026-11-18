@@ -10,6 +10,9 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.interactive.action.PDActionGoTo
 import com.tom_roush.pdfbox.pdmodel.interactive.action.PDActionURI
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationText
+import com.tom_roush.pdfbox.pdmodel.graphics.color.PDColor
+import com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceRGB
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitDestination
 
 /**
@@ -23,6 +26,7 @@ internal object PdfPageLinks {
      * onde cada página foi desenhada. Uma falha num link não derruba a exportação.
      */
     fun write(doc: Document, out: PDDocument, frameOf: (Int) -> PageFrame?) {
+        writeStickies(doc, out, frameOf)
         val placed = runCatching { PageLinkExport.of(doc) }.getOrDefault(emptyList())
         if (placed.isEmpty()) return
         val count = out.numberOfPages
@@ -46,6 +50,27 @@ internal object PdfPageLinks {
             val annots = page.annotations
             annots.add(link)
             page.annotations = annots
+        }
+    }
+
+    /** As notas adesivas soltas como notas do PDF (anotação de texto), no ponto do ícone. */
+    private fun writeStickies(doc: Document, out: PDDocument, frameOf: (Int) -> PageFrame?) {
+        val count = out.numberOfPages
+        doc.pages.forEachIndexed { i, page ->
+            if (page.stickies.isEmpty() || i >= count) return@forEachIndexed
+            val frame = frameOf(i) ?: return@forEachIndexed
+            val pd = out.getPage(i)
+            for (s in page.stickies) runCatching {
+                val at = frame.toUser(s.at.x, s.at.y)
+                val note = PDAnnotationText()
+                note.rectangle = PDRectangle((at.x - 10).toFloat(), (at.y - 10).toFloat(), 20f, 20f)
+                note.contents = s.text
+                note.name = PDAnnotationText.NAME_NOTE
+                note.color = PDColor(floatArrayOf(s.color.r / 255f, s.color.g / 255f, s.color.b / 255f), PDDeviceRGB.INSTANCE)
+                val annots = pd.annotations
+                annots.add(note)
+                pd.annotations = annots
+            }
         }
     }
 }

@@ -220,6 +220,26 @@ class DocumentCodecTest {
         assertEquals(1, com.app.cadernodigital.core.model.NoteLinks.indexOf(read, to))
     }
 
+    @Test fun notasAdesivasSoltasVaoEVoltamDoArquivo() {
+        val doc = Document(dpi = 150)
+        doc.pages.add(Page(100.0, 100.0))
+        doc.pages.add(Page(100.0, 100.0))
+        val s = com.app.cadernodigital.core.model.PageSticky("s1", com.app.cadernodigital.core.geometry.Pt(12.5, 30.0), "linha 1\n\"aspas\"", Rgba(10, 20, 30), 555L)
+        doc.pages[1].stickies = listOf(s)
+        val out = ByteArrayOutputStream()
+        codec.write(doc, out)
+        assertEquals(1, Regex("\"stickies\"").findAll(manifestOf(out.toByteArray())).count())
+        val read = roundTrip(doc)
+        assertTrue(read.pages[0].stickies.isEmpty())
+        val r = read.pages[1].stickies.single()
+        assertEquals("s1", r.uuid)
+        assertEquals(12.5, r.at.x, 1e-6)
+        assertEquals(30.0, r.at.y, 1e-6)
+        assertEquals("linha 1\n\"aspas\"", r.text)
+        assertEquals(Rgba(10, 20, 30), r.color)
+        assertEquals(555L, r.lastModifiedAt)
+    }
+
     @Test fun createdTimeRoundTripsAsIsoUtc() {
         val doc = Document(dpi = 150, created = 1_789_720_071_123L)
         doc.pages.add(Page(100.0, 100.0))

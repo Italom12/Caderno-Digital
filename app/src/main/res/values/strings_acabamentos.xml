@@ -9,4 +9,14 @@
     <!-- PDF com senha ao inserir páginas numa nota -->
     <string name="acab_pdf_insert_password">\"%1$s\" é protegido por senha. Digite a senha para inserir as páginas. A nota guarda uma cópia sem senha; o arquivo original não muda e a senha não é guardada.</string>
     <string name="acab_pdf_insert">Inserir</string>
+
+    <!-- Nota adesiva solta na página -->
+    <string name="acab_sticky_here">Nota adesiva aqui</string>
+    <string name="acab_sticky_new">Nova nota adesiva</string>
+    <string name="acab_sticky_title">Nota adesiva</string>
+    <string name="acab_sticky_hint">Escreva a nota…</string>
+    <string name="acab_sticky_delete">Apagar</string>
+    <string name="acab_sticky_delete_q">Apagar esta nota adesiva?</string>
+    <string name="acab_sticky_delete_sub">O texto dela sai da página. Dá para trazer de volta com Desfazer.</string>
+    <string name="acab_sticky_removed">Nota adesiva apagada. Use Desfazer para trazê-la de volta.</string>
 </resources>

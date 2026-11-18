@@ -64,6 +64,9 @@ class Page(
     /** Os pontos de ligação da página (ver [PageLink]). Trocada inteira, nunca mudada no lugar. */
     @Volatile var links: List<PageLink> = emptyList()
 
+    /** As notas adesivas soltas na página (ver [PageSticky]). Trocada inteira, nunca mudada no lugar. */
+    @Volatile var stickies: List<PageSticky> = emptyList()
+
     /** The [PdfKey] its PDF background is read by, or null without one. */
     val pdfKey: Int? get() = pdfPage?.let { PdfKey.of(it, pdfTurn) }
 

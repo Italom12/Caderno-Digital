@@ -1804,7 +1804,8 @@ private fun EditorPane(
                             com.app.cadernodigital.ui.LongPressMenu(editor, onInsertImageAt = { c -> actions.onInsertImage(editor, c) },
                                 onAi = { c -> com.app.cadernodigital.ui.ai.NoteAi.openAt(editor, c) },
                                 onLinks = { com.app.cadernodigital.ui.links.LinksUi.panel = editor },
-                                onLayers = { com.app.cadernodigital.ui.LayersUi.open(editor) })
+                                onLayers = { com.app.cadernodigital.ui.LayersUi.open(editor) },
+                                onSticky = { c -> com.app.cadernodigital.ui.acabamentos.StickyNotesUi.createAt(editor, c) })
                             com.app.cadernodigital.ui.ai.NoteAiSheet(editor)
                             com.app.cadernodigital.ui.links.LinksHost(editor)
                             com.app.cadernodigital.ui.acabamentos.AcabamentosHost(editor)
